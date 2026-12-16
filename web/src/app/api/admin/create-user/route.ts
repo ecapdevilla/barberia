@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 1. Verificar que el llamador esté autenticado y sea admin
+  // 1. Verificar que el llamador esté autenticado y sea master (desarrollador)
   const authHeader = req.headers.get("authorization") ?? "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!token) {
@@ -33,17 +33,17 @@ export async function POST(req: NextRequest) {
   const { data: profile, error: profileError } = await userClient
     .schema("barberia")
     .from("profiles")
-    .select("rol, activo, organizacion_id")
+    .select("rol, activo, organizacion_id, master")
     .eq("id", userData.user.id)
     .maybeSingle();
 
-  if (profileError || !profile || !profile.activo || profile.rol !== "admin") {
-    return NextResponse.json({ error: "No autorizado." }, { status: 403 });
+  if (profileError || !profile || !profile.activo || profile.master !== true) {
+    return NextResponse.json({ error: "No autorizado. Solo el master puede crear usuarios." }, { status: 403 });
   }
 
   const adminOrgId = profile.organizacion_id;
   if (!adminOrgId) {
-    return NextResponse.json({ error: "El admin no tiene organización asignada." }, { status: 400 });
+    return NextResponse.json({ error: "El usuario master no tiene organización asignada." }, { status: 400 });
   }
 
   // 2. Validar body
@@ -54,13 +54,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Body inválido." }, { status: 400 });
   }
 
-  const email = (body.email ?? "").trim();
+  const email = (body.email ?? "").trim().toLowerCase();
   const password = body.password ?? "";
-  const nombre = (body.nombre ?? "").trim() || email.split("@")[0];
+  const nombre = ((body.nombre ?? "").trim() || email.split("@")[0]).slice(0, 100);
   const rol = body.rol === "admin" ? "admin" : "barbero";
   const barberoId = body.barbero_id || null;
 
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !password || password.length < 8) {
+  if (
+    !email ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !password ||
+    password.length < 8 ||
+    password.length > 200
+  ) {
     return NextResponse.json(
       { error: "Email válido y contraseña (mín. 8 caracteres) son obligatorios." },
       { status: 400 }
@@ -72,6 +79,22 @@ export async function POST(req: NextRequest) {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  if (barberoId) {
+    const { data: barbero } = await admin
+      .schema("barberia")
+      .from("barberos")
+      .select("id")
+      .eq("id", barberoId)
+      .eq("organizacion_id", adminOrgId)
+      .maybeSingle();
+    if (!barbero) {
+      return NextResponse.json(
+        { error: "El barbero seleccionado no pertenece a tu organización." },
+        { status: 400 }
+      );
+    }
+  }
+
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
@@ -80,10 +103,11 @@ export async function POST(req: NextRequest) {
   });
 
   if (createError || !created?.user) {
-    return NextResponse.json(
-      { error: createError?.message ?? "No se pudo crear el usuario." },
-      { status: 400 }
-    );
+    const raw = createError?.message ?? "";
+    const msg = /already|exists|registered/i.test(raw)
+      ? "Ya existe un usuario con ese correo."
+      : raw || "No se pudo crear el usuario.";
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 
   const userId = created.user.id;
@@ -92,7 +116,7 @@ export async function POST(req: NextRequest) {
     .schema("barberia")
     .from("profiles")
     .upsert(
-      { id: userId, nombre, rol, barbero_id: barberoId, organizacion_id: adminOrgId, activo: true },
+      { id: userId, nombre, rol, barbero_id: barberoId, organizacion_id: adminOrgId, activo: true, master: false },
       { onConflict: "id" }
     );
 

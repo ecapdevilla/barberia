@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 // Subdominios: acme.barberia.com -> cookie org_slug=acme
 // El app resuelve el slug a organizacion despues del login.
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const host = req.headers.get("host") || "";
   // Extraer subdominio (ignorar www, app, localhost, vercel preview)
   const parts = host.split(".");

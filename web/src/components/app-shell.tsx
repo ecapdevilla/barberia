@@ -2240,8 +2240,8 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
       const [saving, setSaving] = useState(false);
       const [msg, setMsg] = useState<string | null>(null);
       const save = async () => {
-        if (!email.trim() || password.length < 6) {
-          setMsg("Email y contraseña (mín. 6) obligatorios.");
+        if (!email.trim() || password.length < 8) {
+          setMsg("Email y contraseña (mín. 8) obligatorios.");
           return;
         }
         setSaving(true);
@@ -2289,7 +2289,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="usuario@correo.com" />
             </div>
             <div className="field">
-              <label>Contraseña (mín. 6)</label>
+              <label>Contraseña (mín. 8)</label>
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" />
             </div>
             <div className="field">

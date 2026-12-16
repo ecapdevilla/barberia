@@ -61,9 +61,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Faltan datos obligatorios." }, { status: 400 });
   }
 
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRe.test(barberoId) || !uuidRe.test(servicioId)) {
+    return NextResponse.json({ error: "Barbero o servicio inválido." }, { status: 400 });
+  }
+  if (nombre.length < 2 || nombre.length > 100) {
+    return NextResponse.json({ error: "El nombre debe tener entre 2 y 100 caracteres." }, { status: 400 });
+  }
+  if (!/^[0-9+()\-\s]{7,25}$/.test(telefono)) {
+    return NextResponse.json({ error: "Teléfono inválido." }, { status: 400 });
+  }
+
   // Validar formato de fecha (YYYY-MM-DD) y hora (HH:MM)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) {
     return NextResponse.json({ error: "Formato de fecha/hora inválido." }, { status: 400 });
+  }
+
+  const [fy, fm, fd] = fecha.split("-").map(Number);
+  const fechaDt = new Date(Date.UTC(fy, fm - 1, fd));
+  if (
+    fechaDt.getUTCFullYear() !== fy ||
+    fechaDt.getUTCMonth() !== fm - 1 ||
+    fechaDt.getUTCDate() !== fd
+  ) {
+    return NextResponse.json({ error: "Fecha inválida." }, { status: 400 });
   }
 
   // Fecha no en el pasado
@@ -138,6 +159,12 @@ export async function POST(req: NextRequest) {
 
   const startMin = toMin(hora);
   const endMin = startMin + servicio.duracion;
+  if (startMin < 9 * 60 || endMin > 20 * 60 || startMin % 30 !== 0) {
+    return NextResponse.json(
+      { error: "Horario fuera de atención (09:00 a 20:00, bloques de 30 min)." },
+      { status: 400 }
+    );
+  }
   const horaFin = toHHMM(endMin);
 
   const overlap = (citasExistentes ?? []).some((c: { hora: string; hora_fin: string }) => {

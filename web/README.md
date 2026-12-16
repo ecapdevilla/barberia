@@ -1,28 +1,17 @@
-# Barbería El Corte — Sistema de Gestión
+# Barbería El Corte — Web
 
-Frontend en Next.js 14 (App Router) + TypeScript + Tailwind, con datos locales en este momento. La misión de migración a Supabase está documentada para quien lo tome.
+Aplicación de gestión de barberías construida con **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 3**, con backend en **Supabase** (PostgreSQL + RLS + Auth).
 
-## Estructura
-
-```
-web/
-├── src/
-│   ├── app/              # layout.tsx, page.tsx, globals.css
-│   ├── components/       # app-shell.tsx (toda la UI)
-│   └── lib/              # types.ts, utils.ts, seed.ts
-├── docs/                 # arquitectura.md, modelo-datos.md, migracion-supabase.md, supabase-barberia.md
-├── supabase/migrations/  # 0001 schema barberia + 0002 RLS/Auth
-├── .env.local.example
-├── next.config.mjs
-└── tailwind.config.ts
-```
+- **App en producción:** https://barberia-three-sigma.vercel.app
+- **Portal público de reservas:** `https://barberia-three-sigma.vercel.app/reservar/<slug>` (por ejemplo `/reservar/default`)
 
 ## Requisitos
 
-- Node.js 20 (`node -v`)
+- Node.js 22 (`node -v`; ver `.nvmrc`)
 - Git
+- Acceso al proyecto Supabase que contiene el esquema `barberia`
 
-## Instalación y ejecución
+## Configuración local
 
 ```bash
 npm install
@@ -30,54 +19,73 @@ cp .env.local.example .env.local   # en Windows: copy .env.local.example .env.lo
 npm run dev
 ```
 
-Abrir `http://localhost:3000`.
+Abrir http://localhost:3000.
 
-- Datos de prueba en `localStorage` (clave `barberia_el_corte_v1`). Para resetear, borrar esa clave en el navegador.
-- Verificación rápida: `npx tsc --noEmit` y `npm run lint` deben pasar (1 warning conocido de `useEffect` en `app-shell.tsx:283`).
+Variables de `.env.local`:
 
-## Vistas
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (pública) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable/anon key (pública, protegida por RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor**. Portal de reservas y creación de usuarios |
+| `NEXT_PUBLIC_APP_URL` | URL de la app (ej. `http://localhost:3000` o la de producción) |
+| `NEXT_PUBLIC_APP_NAME` | Nombre visible de la app |
 
-- Dashboard (ingresos servicios + productos)
-- Agenda (timeline por barbero, slots 09:00–20:00 cada 30 min)
-- Clientes (CRUD + búsqueda)
-- Servicios (CRUD)
-- Productos (inventario: precio, stock, categoría + alerta stock bajo)
-- Ventas (POS: descuenta stock, suma a caja)
-- Barberos
-- Caja (movimientos unificados servicio/producto + cierre)
-- Reportes (ingresos 7 días, rankings servicios y productos)
+> `.env*` está en `.gitignore`: nunca subas llaves al repositorio.
 
-## Despliegue (Vercel)
-
-1. Crear repositorio en GitHub y subir este proyecto (ver abajo).
-2. En vercel.com → **Add New → Project** → importar el repositorio → Framework preset **Next.js** (root directory `web` si el repo es monorepo, o raíz si subes `web` como raíz).
-3. En **Settings → Environment Variables** cargar `NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME`.
-4. Deploy → la app debe cargar sin errores de consola. Sin claves de Supabase aún funciona con `localStorage`.
-
-Notas: `npm run build` y `npm run dev` no deben correrse a la vez (corrompen `.next`). Para probar el build de producción, detén el dev server primero.
-
-## Subir a Git y darle acceso a tu primo
+## Scripts
 
 ```bash
-cd web
-git init
-git add .gitignore src docs package.json package-lock.json *.json *.mjs *.ts *.md .nvmrc .env.local.example
-git commit -m "feat: barberia next14 con productos y ventas"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/barberia.git
-git push -u origin main
+npm run dev      # servidor de desarrollo
+npm run build    # build de producción
+npm run start    # servir build de producción
+npm run lint     # ESLint (flat config)
+npx tsc --noEmit # verificación de tipos
 ```
 
-En GitHub: repo → **Settings → Collaborators → Add people** (correo de tu primo, rol **Write**). Si es externo sin cuenta en el repo, mejor **Settings → Collaborators** con su usuario o **Invite a organización**.
+## Estructura
 
-En GitHub también activa **Settings → Branches → Add rule** para `main`: requerir PR + 1 review.
+```text
+web/
+├── src/
+│   ├── app/                 # layout, página principal, /reservar/[slug], API routes
+│   ├── components/          # app-shell.tsx (UI principal), auth-screens.tsx
+│   ├── lib/                 # data.ts (acceso Supabase), types, utils, seed
+│   └── proxy.ts             # middleware de subdominios -> cookie org_slug
+├── supabase/migrations/     # 0001..0012 (esquema, RLS, RPCs, hardening)
+├── docs/                    # arquitectura y modelo de datos
+├── eslint.config.mjs
+└── next.config.mjs
+```
 
-## Para tu primo con IA (copiar/pegar)
+## Funcionalidades
 
-> Estoy migrando Barbería El Corte (Next.js 14 + TS + Tailwind en `web/`) a Supabase (Auth + DB + RLS). Lee primero `docs/arquitectura.md`, `docs/modelo-datos.md` y `docs/migracion-supabase.md`. El estado actual guarda en `localStorage` (clave `barberia_el_corte_v1`) con tipos en `src/lib/types.ts`. Primero verifica que `npm install && npm run dev` levanta en localhost:3000 y que `npx tsc --noEmit` pasa. Luego crea el proyecto Supabase, pega el SQL de `migracion-supabase.md`, configura `.env.local` (copiar de `.env.local.example`) y las variables en Vercel, y reemplaza el estado local por TanStack Query + Supabase manteniendo la UI y la validación anti-choque. No hardcodees URLs ni precios.
+- Dashboard, Agenda (citas por barbero), Clientes, Servicios, Productos (inventario/stock), Ventas POS, Caja/cierres, Gastos, Barberos, Liquidación, Reportes y Análisis con exportación CSV.
+- Portal público de reservas por organización: `/reservar/[slug]`.
+- Autenticación con Supabase Auth y perfiles por rol (`admin` / `barbero`).
+- Multi-tenant: `organizaciones`, `membresias`, cambio de organización activa e invitaciones controladas por el rol `master`.
+- Configuración: datos de la barbería, enlace de reservas, respaldo JSON, CSV y creación de usuarios (solo `master`).
 
-## Notas adicionales
+## Seguridad y base de datos
 
-- Para migrar a Supabase, seguir `docs/migracion-supabase.md` (tablas, RLS, middleware, envs).
-- Para producción se necesita Auth real y RLS; el cambio de rol actual es simulado.
-- Sin backend/RLS todavía no es apto para datos reales multi-usuario.
+- Todas las tablas viven en el esquema `barberia` y tienen **RLS activo**; las políticas filtran por `organizacion_id` y rol.
+- El esquema debe estar expuesto en Supabase (PostgREST `db_schemas`: `..., barberia`).
+- La creación de usuarios y las operaciones del portal público usan `SUPABASE_SERVICE_ROLE_KEY` **solo en el servidor** (API routes). Nunca debe llevar el prefijo `NEXT_PUBLIC_`.
+- Las funciones `SECURITY DEFINER` tienen `search_path` fijo y permisos mínimos.
+- Solo el perfil con `master = true` puede crear/editar/eliminar perfiles, generar invitaciones y usar `/api/admin/create-user` (reforzado en RLS + trigger + API).
+- Rate limit básico en memoria para reservas públicas; para escalar se recomienda un almacén compartido (Redis/Upstash).
+
+### Migraciones
+
+Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → `0012`) desde el SQL Editor de Supabase o con `psql` usando la cadena de conexión del proyecto. La migración `0012_profiles_master_hardening.sql` incluye el endurecimiento de perfiles/invitaciones.
+
+## Despliegue en Vercel
+
+- Proyecto Vercel: `barberia` (root directory `web`, framework Next.js).
+- Variables en Production/Preview: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`.
+- Deploy manual desde la raíz del repo: `vercel deploy --prod`.
+
+## Notas para mantenimiento
+
+- `docs/migracion-supabase.md` y `docs/supabase-barberia.md` son guías históricas de la migración a Supabase; el estado actual está documentado en `docs/arquitectura.md` y `docs/modelo-datos.md`.
+- La UI principal está concentrada en `src/components/app-shell.tsx`; una mejora futura recomendable es dividirla por vistas/módulos y añadir pruebas automatizadas (unitarias/E2E).
