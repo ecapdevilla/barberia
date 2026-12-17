@@ -2707,7 +2707,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
               <Menu />
             </button>
             <div>
-              <div className="topbar-title">{m.title}</div>
+              <h1 className="topbar-title">{m.title}</h1>
               <div className="topbar-sub">{view === "agenda" ? fmtDateLong(agendaDate) : m.sub}{state.organizacion ? " · " + state.organizacion.nombre : ""}</div>
             </div>
           </div>

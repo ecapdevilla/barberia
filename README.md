@@ -59,3 +59,11 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 - Las llaves sensibles (`SUPABASE_SERVICE_ROLE_KEY`) solo se usan en API routes del servidor y nunca se exponen al cliente.
 - `.env*` está ignorado por Git; no se deben commitear credenciales.
 - RLS activo en todas las tablas de `barberia`; escritura de perfiles y generación de invitaciones restringida al rol `master`.
+
+## Calidad, privacidad y documentación
+
+- Plan de fases, auditoría Playbook v2, operación y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/handoffs/`.
+- Reglas de trabajo para personas y agentes: `AGENTS.md`.
+- Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
+- Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.
+- Verificación mínima antes de publicar (en `web/`): `npm run lint`, `npx tsc --noEmit` y `npm run build`.

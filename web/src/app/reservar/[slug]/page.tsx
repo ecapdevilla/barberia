@@ -304,8 +304,11 @@ export default function ReservarPage() {
           </button>
         </form>
 
-        <p style={{ textAlign: "center", color: "#64748b", fontSize: 12, marginTop: 20 }}>
-          {org.nombre} · Reservas en línea
+        <p style={{ textAlign: "center", color: "#94a3b8", fontSize: 12, marginTop: 20 }}>
+          {org.nombre} · Reservas en línea ·{" "}
+          <a href="/privacidad" style={{ color: "#c4b5fd", textDecoration: "underline" }}>
+            Política de privacidad
+          </a>
         </p>
       </div>
     </div>
