@@ -4,8 +4,9 @@
 Aplicar el Playbook v2 a Barbería El Corte (Nivel 2). Fases 0 (documentación) y 1 (seguridad, privacidad y accesibilidad) completadas en local; pendiente verificar despliegue en producción y continuar con F2.
 
 ## Estado
-- Rama `main`; commits de F0/F1 y cierre documental (ver `git log --oneline -3`).
-- Completado: AGENTS.md, LICENSE, CHANGELOG, docs/ (plan, auditoría, operación, handoff), CSP en `web/next.config.mjs`, `/privacidad`, accesibilidad login/auth/panel.
+- Rama `main`; commits F0/F1 `8773dbc`, fix layout `5a24b72`, accesibilidad reservas `31ab754` + cierre documental (ver `git log --oneline -5`). Integrado sobre commit remoto `4cdca24`.
+- Completado: AGENTS.md, LICENSE, CHANGELOG, docs/ (plan, auditoría, operación, handoff), CSP en `web/next.config.mjs`, `/privacidad`, accesibilidad login/auth/panel y portal `/reservar/[slug]`; verificado en producción Vercel.
+- Evidencia en vivo: axe-core 0 violaciones en login (37 pases), privacidad (32) y reservas (37); CSP activa en las 3 rutas; consola sin errores.
 - En progreso: ninguno bloqueado.
 - Pendiente: F2 (Vitest + Playwright + GitHub Actions), F3 (backups/RPO-RTO, rate limit compartido, monitoreo, rendimiento, dividir app-shell), F4 (release y rollback).
 

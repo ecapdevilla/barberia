@@ -53,11 +53,12 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - `axe-core 4.10/4.14` login: 3 violaciones serias (`color-contrast` en `.auth-sub`), 3 moderadas (`landmark-one-main`, `page-has-heading-one`, `region` con 5 nodos).
 - Historial Git limpio de secretos (solo `web/.env.local.example`); `.env*.local` y `.vercel` ignorados; sin tags ni workflows.
 
-## 5. Evidencia tras Fases 0–1
-- Accesibilidad local con `axe-core 4.14.1`: `/` login **0 violaciones** (35 pases, 1 incompleto por gradiente), `/privacidad` **0 violaciones** (29 pases); consola sin errores.
-- Cabecera `Content-Security-Policy` presente en `/`, `/privacidad` y `/reservar/default` (servidor local de producción): `default-src 'self'`; `script-src 'self' 'unsafe-inline'`; `connect-src 'self' https://*.supabase.co wss://*.supabase.co`; `frame-ancestors 'self'`; `object-src 'none'`; `upgrade-insecure-requests`.
-- `/privacidad` compilada como ruta estática en el build; enlaces añadidos desde login y footer del portal público.
-- Lint, tipos y build en verde tras los cambios.
+## 5. Evidencia tras Fases 0–1 (producción verificada)
+- **Accesibilidad en vivo (Vercel, `axe-core 4.14.1`):** `/` login **0 violaciones** (37 pases, 1 incompleto por gradiente), `/privacidad` **0 violaciones** (32 pases), `/reservar/default` **0 violaciones** (37 pases, antes 2 críticas de etiquetas + 2 moderadas de estructura); `h1` y `main` presentes, enlace a `/privacidad` visible en login y reservas, consola sin errores.
+- **Cabecera `Content-Security-Policy` activa en producción** en `/`, `/privacidad` y `/reservar/default`: `default-src 'self'`; `script-src 'self' 'unsafe-inline'`; `style-src 'self' 'unsafe-inline'`; `img-src 'self' data: blob: https://*.supabase.co`; `connect-src 'self' https://*.supabase.co wss://*.supabase.co`; `frame-ancestors 'self'`; `object-src 'none'`; `upgrade-insecure-requests`. Se mantienen HSTS, X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy y Permissions-Policy.
+- `/privacidad` publicada (HTTP 200, título correcto) y enlazada desde login y pie del portal de reservas.
+- Se integró el commit remoto `4cdca24` (crédito de desarrollo) y se corrigieron regresiones de codificación/BOM en `layout.tsx` (`5a24b72`).
+- Lint, tipos y build en verde tras todos los cambios; commits `8773dbc`, `5a24b72`, `31ab754` desplegados en Vercel.
 
 ## 6. Próxima reauditoría
 Al cerrar F2 (pruebas + CI) y luego trimestralmente. Objetivo: superar 61 % (Sólido) cerrando D4, D5, D7 y D13.

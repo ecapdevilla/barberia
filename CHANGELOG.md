@@ -15,7 +15,11 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 ### Accesibilidad (WCAG 2.2 AA)
 - Login y pantallas de autenticación con landmark `role="main"`, un único `h1` por pantalla y contraste corregido en textos secundarios (`.auth-sub`, `.auth-footer`).
 - Título de vista del panel principal convertido en `h1` (`.topbar-title`).
-- Resultado `axe-core` local: **0 violaciones** en login (35 pases) y privacidad (29 pases); antes 3 fallos serios de contraste y 3 moderados de estructura.
+- Portal de reservas `/reservar/[slug]`: `role="main"` en todas las ramas, etiquetas asociadas (`htmlFor`/`id`) a los campos de servicio, barbero, fecha, nombre y teléfono, y contraste de textos secundarios corregido.
+- Resultado `axe-core` en producción: **0 violaciones** en login (37 pases), privacidad (32) y reservas (37); antes había 3 fallos serios de contraste, 3 moderados de estructura en login y 2 críticas + 2 moderadas en reservas.
+
+### Correcciones
+- Integración del crédito de desarrollo del commit remoto `4cdca24`: se corrigió la codificación/BOM que dañaba título y descripción en `layout.tsx` y se ubicó como pie fijo discreto y accesible sin romper el layout (`5a24b72`).
 
 ### Versión base (0.x)
 - Sistema de gestión multi-organización con Supabase Auth + RLS, agenda, clientes, servicios, productos, ventas POS, caja, gastos, barberos, liquidación, reportes, análisis, portal público `/reservar/[slug]` y 12 migraciones SQL de esquema/seguridad.

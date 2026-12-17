@@ -30,7 +30,10 @@ Fecha de inicio: 2026-12-17.
 - [x] **CSP** en `web/next.config.mjs`: `default-src 'self'`, scripts/estilos inline de Next, `connect-src`/`img-src` solo self + `*.supabase.co`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`, `upgrade-insecure-requests` en producción.
 - [x] **Política de privacidad** `/privacidad` (datos de personal, clientes y reservas; finalidad, seguridad, conservación y derechos) y enlaces desde login y footer del portal público.
 - [x] **Accesibilidad login/auth:** `role="main"`, `h1` en títulos de pantallas, contraste de `.auth-sub`/`.auth-footer` corregido, títulos del panel en `<h1>`, `type="button"` en botones de cierre de sesión.
-- [x] Evidencia local: `npm run lint` OK, `npx tsc --noEmit` OK, `npm run build` OK; `axe-core 4.14.1`: login 0 violaciones (35 pases) y privacidad 0 violaciones (29 pases); cabecera CSP verificada en servidor local.
+- [x] **Portal de reservas (`/reservar/[slug]`):** `role="main"` en todas las ramas, etiquetas asociadas (`htmlFor`/`id`) a servicio, barbero, fecha, nombre y teléfono, contraste de textos secundarios corregido.
+- [x] Evidencia local: `npm run lint` OK, `npx tsc --noEmit` OK, `npm run build` OK; `axe-core 4.14.1` local: login 0 violaciones, privacidad 0 violaciones.
+- [x] Evidencia en producción (Vercel): CSP presente en `/`, `/privacidad` y `/reservar/default`; `axe-core 4.14.1` en vivo: login 0 violaciones (37 pases), privacidad 0 (32 pases), portal de reservas 0 (37 pases); sin errores de consola; enlace a `/privacidad` visible en login y reservas.
+- [x] Integración con commit remoto `4cdca24` (crédito de desarrollo): se corrigió la codificación/BOM que había dañado título/descripción y se reubicó el crédito como pie fijo discreto sin romper el layout (`5a24b72`).
 
 **Evidencia de cierre:** ver bitácora y `docs/AUDITORIA_PLAYBOOK.md`.
 
@@ -58,9 +61,10 @@ Fecha de inicio: 2026-12-17.
 
 | Fecha | Fase | Hito | Commit | Evidencia |
 |---|---|---|---|---|
-| 2026-12-17 | F0 | Documentación base: AGENTS, plan, auditoría, operación, handoff, changelog y licencia | (commit de F0/F1) | Archivos creados en raíz y `docs/` |
-| 2026-12-17 | F1 | CSP, política de privacidad `/privacidad`, accesibilidad login/auth/panel | (commit de F0/F1) | lint/tsc/build OK; axe login 0 (35 pases) y privacidad 0 (29); CSP verificada en local |
-| 2026-12-17 | F0–F1 | Verificación en producción tras despliegue Vercel | (commit de cierre) | (se registra tras verificar en vivo) |
+| 2026-12-17 | F0–F1 | Documentación base, CSP, `/privacidad` y accesibilidad login/auth/panel (integrado sobre `4cdca24`) | `8773dbc` | lint/tsc/build OK; axe local login 0 (35 pases) y privacidad 0 (29); CSP local verificada |
+| 2026-12-17 | F1 | Corrección de codificación/BOM del layout remoto, crédito fijo accesible y paddings | `5a24b72` | Título/descripción UTF-8 correctos; build OK |
+| 2026-12-17 | F1 | Accesibilidad del portal de reservas: `role="main"`, etiquetas asociadas y contraste | `31ab754` | axe en vivo `/reservar/default`: 0 violaciones, 37 pases, `h1`/`main` y enlace a privacidad OK |
+| 2026-12-17 | F0–F1 | Verificación en producción (Vercel) | (commit de cierre) | CSP activa en `/`, `/privacidad`, `/reservar/default`; axe en vivo: login 0 (37 pases), privacidad 0 (32), reservas 0 (37); consola sin errores |
 
 ## Riesgos abiertos
 - Sin pruebas automatizadas ni CI (F2) y sin monitoreo/backups documentados (F3).
