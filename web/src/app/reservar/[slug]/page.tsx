@@ -136,7 +136,7 @@ export default function ReservarPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9" }}>
+      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9" }}>
         <div>Cargando...</div>
       </div>
     );
@@ -144,7 +144,7 @@ export default function ReservarPage() {
 
   if (error || !org) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
+      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
         <div style={{ textAlign: "center" }}>
           <h1 style={{ fontSize: 24, fontWeight: 800 }}>Barbería no encontrada</h1>
           <p style={{ color: "#94a3b8" }}>{error || "Verifica el enlace."}</p>
@@ -155,7 +155,7 @@ export default function ReservarPage() {
 
   if (success) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
+      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
         <div style={{ maxWidth: 420, textAlign: "center" }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
           <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>¡Cita agendada!</h1>
@@ -168,7 +168,7 @@ export default function ReservarPage() {
             <div style={{ marginBottom: 8 }}><strong>Fecha:</strong> {success.fecha}</div>
             <div><strong>Hora:</strong> {success.hora} – {success.hora_fin}</div>
           </div>
-          <p style={{ color: "#64748b", fontSize: 12, marginTop: 20 }}>
+          <p style={{ color: "#94a3b8", fontSize: 12, marginTop: 20 }}>
             Recibirás confirmación del equipo. Si necesitas cancelar, comunícate con la barbería.
           </p>
         </div>
@@ -180,18 +180,19 @@ export default function ReservarPage() {
   const hoy = new Date().toISOString().split("T")[0];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
+    <div role="main" style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{org.nombre}</h1>
           <p style={{ color: "#94a3b8", marginTop: 4 }}>Reserva tu cita en línea</p>
-          {org.direccion && <p style={{ color: "#64748b", fontSize: 13, marginTop: 2 }}>{org.direccion}</p>}
+          {org.direccion && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 2 }}>{org.direccion}</p>}
         </div>
 
         <form onSubmit={submit} style={{ background: "#12121c", border: "1px solid #262636", borderRadius: 16, padding: 20 }}>
           <div style={{ marginBottom: 14 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Servicio</label>
+            <label htmlFor="reserva-servicio" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Servicio</label>
             <select
+              id="reserva-servicio"
               value={servicioId}
               onChange={(e) => { setServicioId(e.target.value); setHora(""); }}
               style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
@@ -206,8 +207,9 @@ export default function ReservarPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Barbero</label>
+            <label htmlFor="reserva-barbero" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Barbero</label>
             <select
+              id="reserva-barbero"
               value={barberoId}
               onChange={(e) => { setBarberoId(e.target.value); setHora(""); }}
               style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
@@ -220,8 +222,9 @@ export default function ReservarPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Fecha</label>
+            <label htmlFor="reserva-fecha" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Fecha</label>
             <input
+              id="reserva-fecha"
               type="date"
               min={hoy}
               value={fecha}
@@ -252,14 +255,15 @@ export default function ReservarPage() {
                     {s}
                   </button>
                 ))}
-                {slots.length === 0 && <span style={{ color: "#64748b", fontSize: 13 }}>Sin horarios disponibles para este día.</span>}
+                {slots.length === 0 && <span style={{ color: "#94a3b8", fontSize: 13 }}>Sin horarios disponibles para este día.</span>}
               </div>
             </div>
           )}
 
           <div style={{ marginBottom: 14 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu nombre</label>
+            <label htmlFor="reserva-nombre" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu nombre</label>
             <input
+              id="reserva-nombre"
               type="text"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
@@ -269,8 +273,9 @@ export default function ReservarPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu teléfono</label>
+            <label htmlFor="reserva-telefono" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu teléfono</label>
             <input
+              id="reserva-telefono"
               type="tel"
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
