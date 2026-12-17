@@ -1,25 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { supabaseFetch } from "@/lib/fetch-timeout";
+import { logServer } from "@/lib/logger";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
-// Rate limiting simple en memoria (por IP). Para producción usar Upstash/Redis.
-const rateMap = new Map<string, { count: number; reset: number }>();
+// Rate limit: almacén compartido Upstash si está configurado; fallback en memoria.
 const RATE_LIMIT = 10; // reservas por ventana
-const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hora
-
-function checkRate(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateMap.get(ip);
-  if (!entry || now > entry.reset) {
-    rateMap.set(ip, { count: 1, reset: now + RATE_WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= RATE_LIMIT) return false;
-  entry.count++;
-  return true;
-}
+const RATE_WINDOW_SEC = 60 * 60; // 1 hora
 
 export async function POST(req: NextRequest) {
   if (!supabaseUrl || !serviceRoleKey) {
@@ -27,10 +17,12 @@ export async function POST(req: NextRequest) {
   }
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!checkRate(ip)) {
+  const limit = await checkRateLimit(`reservar:${ip}`, { limit: RATE_LIMIT, windowSec: RATE_WINDOW_SEC });
+  if (!limit.allowed) {
+    logServer("warn", "reserva.rate_limited", { backend: limit.backend, retryAfterSec: limit.retryAfterSec });
     return NextResponse.json(
       { error: "Demasiadas reservas. Intenta más tarde." },
-      { status: 429 }
+      { status: 429, headers: limit.retryAfterSec ? { "Retry-After": String(limit.retryAfterSec) } : undefined }
     );
   }
 
@@ -95,6 +87,7 @@ export async function POST(req: NextRequest) {
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: supabaseFetch() },
   });
 
   // 1. Resolver organización por slug
@@ -107,6 +100,7 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
 
   if (orgError || !org) {
+    if (orgError) logServer("error", "reserva.organizacion_fallida", { code: orgError.code, message: orgError.message });
     return NextResponse.json({ error: "Barbería no encontrada." }, { status: 404 });
   }
 
@@ -197,6 +191,7 @@ export async function POST(req: NextRequest) {
       .select("id")
       .single();
     if (clienteError || !nuevoCliente) {
+      logServer("error", "reserva.cliente_fallido", { code: clienteError?.code, message: clienteError?.message });
       return NextResponse.json({ error: "No se pudo registrar el cliente." }, { status: 500 });
     }
     clienteId = nuevoCliente.id;
@@ -221,6 +216,7 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (citaError || !cita) {
+    logServer("error", "reserva.cita_fallida", { code: citaError?.code, message: citaError?.message });
     return NextResponse.json(
       { error: citaError?.message ?? "No se pudo crear la cita." },
       { status: 500 }

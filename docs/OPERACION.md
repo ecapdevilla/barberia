@@ -1,44 +1,76 @@
 # Operación — Barbería El Corte
 
-Runbook corto para desplegar, verificar, revertir y recuperar el sistema.
+Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 
 ## Arquitectura operativa
 - **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel (proyecto `barberia`, root directory `web`): https://barberia-three-sigma.vercel.app
-- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido. 12 migraciones SQL en `web/supabase/migrations/`.
-- **Variables de entorno (Vercel Production/Preview):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`.
-- **Costo:** Vercel + Supabase según plan vigente del titular.
+- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 12 migraciones SQL en `web/supabase/migrations/`.
+- **Rate limit:** Upstash Redis REST opcional (`UPSTASH_REDIS_REST_*`) con fallback a memoria por instancia.
+- **Monitoreo:** `/api/health` + workflow `.github/workflows/monitor.yml` cada 30 min (GitHub Actions); logs estructurados JSON en Vercel Runtime Logs.
+- **Costo:** Vercel + Supabase (+ Upstash free tier si se configura) según plan vigente del titular.
+
+## Variables de entorno
+| Variable | Entorno | Uso |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Cliente/servidor | URL del proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cliente/servidor | Anon key protegida por RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor** | Portal de reservas y API admin; nunca en `NEXT_PUBLIC_*` |
+| `NEXT_PUBLIC_APP_URL` | Cliente | URL pública de la app |
+| `NEXT_PUBLIC_APP_NAME` | Cliente | Nombre visible |
+| `UPSTASH_REDIS_REST_URL` | Servidor (opcional) | Rate limit compartido |
+| `UPSTASH_REDIS_REST_TOKEN` | Servidor (opcional) | Token de Upstash |
+| `SUPABASE_TIMEOUT_MS` | Servidor (opcional) | Timeout de llamadas a Supabase (por defecto 8000 ms) |
+| `SUPABASE_RETRIES` | Servidor (opcional) | Reintentos de GET/HEAD (por defecto 1; mutaciones nunca se reintentan) |
+
+`.env.local` es local y está ignorado por Git; en Vercel se configuran en Production/Preview.
 
 ## Desarrollo local
 1. Requisitos: Node.js 22+ y acceso al proyecto Supabase.
 2. `cd web && npm ci` (o `npm install`).
 3. Copiar `web/.env.local.example` a `web/.env.local` y completar variables (nunca commitear).
 4. `npm run dev` → http://localhost:3000.
-5. Verificación: `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+5. Verificación: `npm run verify` (lint, tipos, secretos, tests, build y presupuesto de bundle) y `npm run test:e2e` (en local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`).
 
 ## Desplegar y verificar
 - **Despliegue:** push a `main` (Vercel construye `web/`) o `vercel deploy --prod` desde la raíz del repo.
-- **Verificación post-despliegue:** abrir `/` (login), `/privacidad`, `/reservar/default`; comprobar cabeceras (`Content-Security-Policy`, HSTS, X-Frame-Options, nosniff) y consola sin errores; probar login y una reserva de prueba si hay datos de prueba disponibles.
-- **Migraciones Supabase:** aplicar en orden desde el SQL Editor o `psql`; antes de cambios destructivos, backup y aprobación humana.
+- **Verificación automática post-despliegue:** `cd web && npm run check:prod` comprueba `/api/health`, `/`, `/privacidad` y `/reservar/default` (HTTP 200, texto esperado, CSP, `frame-ancestors 'self'`, `X-Content-Type-Options: nosniff`). Se ejecuta manualmente o en cualquier momento.
+- **Verificación manual:** abrir `/` (login), `/privacidad`, `/reservar/default`; revisar consola sin errores; probar login y una reserva de prueba si hay datos de prueba disponibles.
+- **Migraciones Supabase:** aplicar en orden desde el SQL Editor o `psql`; antes de cambios destructivos, backup lógico (`npm run backup`) + backup de Supabase y aprobación humana.
+
+## Monitoreo y alertas
+- **Health check:** `GET /api/health` responde `{ status: "ok", service: "barberia", commit, uptime_sec, timestamp }` con `Cache-Control: no-store`; no consulta datos ni expone secretos.
+- **Monitor programado:** `.github/workflows/monitor.yml` se ejecuta cada 30 minutos (`*/30 * * * *`) y por demanda; corre `node web/scripts/check-production.mjs` contra producción. Si falla, GitHub notifica al responsable por correo (notificación de workflow fallido) y muestra el resumen en el run.
+- **Limitación:** GitHub puede retrasar cron en horas pico y desactiva workflows programados tras 60 días sin actividad del repositorio; revisar mensualmente. Si se requiere SLA estricto, conectar un monitor externo (Better Stack/UptimeRobot) apuntando a `/api/health` y `/`.
+- **Logs de errores:** las API routes emiten líneas JSON con `{"ts","level","service":"barberia","event",...}` usando `web/src/lib/logger.ts`. Buscar en Vercel → proyecto `barberia` → Logs por eventos: `reserva.rate_limited`, `reserva.organizacion_fallida`, `reserva.cliente_fallido`, `reserva.cita_fallida`, `admin.config_incompleta`, `admin.usuario_no_creado`, `admin.perfil_fallido`. No se registran secretos, cuerpos ni datos personales.
+- **Errores de cliente:** revisar consola del navegador y Vercel Web Analytics/Runtime Logs; E2E + axe cubren las rutas públicas.
+- **Rendimiento:** presupuesto de bundle en `web/scripts/check-budget.mjs` (se ejecuta en `verify` y CI) y métricas en `docs/RENDIMIENTO.md`.
 
 ## Rollback
 - **Código:** `git revert <sha>` + push a `main` (Vercel redespliega), o en Vercel promover el despliegue anterior desde Deployments → Promote to Production / Instant Rollback.
 - **Base de datos:** las migraciones deben ser expand–contract; si una migración rompe, aplicar script de roll-forward documentado; restaurar backup solo con aprobación humana.
-- **Última prueba de rollback:** pendiente (Fase 4).
+- **Rollback ensayado:** Fase 4 (pendiente de registrar drill con fecha, commit y verificación).
 
-## Backups y recuperación (a completar en Fase 3)
-- Supabase ofrece backups según el plan; **definir y documentar**: frecuencia, retención, copia fuera del sitio, RPO/RTO, procedimiento de restauración paso a paso y última prueba de restore con evidencia.
-- Mientras tanto: exportar respaldo JSON desde Configuración de la app y conservar copia de migraciones en Git.
+## Backups y recuperación
+Ver `docs/BACKUPS_Y_RECUPERACION.md` (RPO/RTO, respaldo lógico `npm run backup`, procedimientos de restauración y estado del drill). Resumen:
+- Respaldo lógico manual/programado: `cd web && npm run backup` (exporta 14 tablas, valida checksum; salida en `../backups/` ignorada por Git). **Contiene datos personales:** almacenar cifrado y fuera del repo.
+- Antes de cualquier migración: ejecutar `npm run backup` y verificar backup de Supabase Dashboard.
+- Restauración total: Supabase Dashboard → Backups/PITR a proyecto nuevo, actualizar variables en Vercel y verificar con `npm run check:prod` + login + reserva de prueba.
 
 ## Incidentes frecuentes
 | Síntoma | Causa probable | Acción |
 |---|---|---|
+| Monitor falla en `health` | Deploy roto o caída de Vercel | Revisar último deployment en Vercel; rollback al anterior |
+| Monitor falla en CSP/cabeceras | Cambio en `next.config.mjs` o proxy/CDN | Revisar cabeceras con `curl -sI`; comparar con configuración esperada; revertir |
 | Login falla o sesión no carga | Variables Supabase o CSP bloqueando conexión | Revisar consola/red y cabecera CSP; confirmar `connect-src` a `*.supabase.co` |
-| Reserva pública devuelve error | `SUPABASE_SERVICE_ROLE_KEY` ausente o rate limit | Revisar variables de entorno en Vercel y logs de función |
+| Reserva pública devuelve 429 | Rate limit alcanzado (10 reservas/hora por IP) | Revisar logs `reserva.rate_limited`; validar si es abuso o tráfico legítimo; ajustar límite si aplica |
+| Reserva pública devuelve 500/404 | `SUPABASE_SERVICE_ROLE_KEY` ausente, organización inactiva o error de BD | Revisar logs `reserva.*` y variables de entorno en Vercel |
 | No aparecen datos de una organización | RLS/membresía o cookie `org_slug` | Revisar perfil/membresía en Supabase y `proxy.ts` |
 | Pantalla en blanco tras deploy | Error de build/JS | Revisar logs de Vercel y hacer rollback al deployment anterior |
+| Lentitud o timeout en reservas | Supabase lento o Upstash caído | Revisar logs; el fallback a memoria mantiene el servicio; confirmar estado de Supabase/Upstash |
 
-## Monitoreo y mantenimiento
-- **Fase 2:** agregar CI (lint, tipos, build, tests, secretos, axe).
-- **Fase 3:** agregar monitoreo de disponibilidad/alertas, observabilidad de errores y presupuesto de rendimiento.
-- **Revisión trimestral:** dependencias (`npm outdated`/`npm audit`), revisión de RLS, CV de variables/llaves, backups y scorecard del Playbook.
+## Mantenimiento
+- **Revisión trimestral:** dependencias (`npm outdated`, `npm audit`), revisión de RLS, rotación de llaves/variables, backups y scorecard del Playbook.
+- **Semanal:** backup lógico (`npm run backup`) fuera del repositorio; revisar runs del monitor.
+- **Mensual:** confirmar que el cron del monitor sigue activo; revisar hallazgos de CodeQL en Security.
+- **Política de dependencias:** actualizar parches de seguridad en ≤ 7 días para severidad alta/crítica; `npm audit --omit=dev` bloquea CI ante vulnerabilidades altas; Dependabot/actualizaciones mayores se planifican en una fase de mantenimiento.
 - Responsable y soporte: Estiben Rafael Capdevilla Pacheco — estiben.capdevilla@gmail.com.

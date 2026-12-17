@@ -30,17 +30,28 @@ Variables de `.env.local`:
 | `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor**. Portal de reservas y creación de usuarios |
 | `NEXT_PUBLIC_APP_URL` | URL de la app (ej. `http://localhost:3000` o la de producción) |
 | `NEXT_PUBLIC_APP_NAME` | Nombre visible de la app |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Opcionales. Rate limit compartido para `/api/reservar`; si faltan usa memoria local por instancia |
+| `SUPABASE_TIMEOUT_MS` | Opcional. Timeout de llamadas a Supabase (por defecto 8000 ms) |
+| `SUPABASE_RETRIES` | Opcional. Reintentos de GET/HEAD (por defecto 1; las mutaciones nunca se reintentan) |
 
 > `.env*` está en `.gitignore`: nunca subas llaves al repositorio.
 
 ## Scripts
 
 ```bash
-npm run dev      # servidor de desarrollo
-npm run build    # build de producción
-npm run start    # servir build de producción
-npm run lint     # ESLint (flat config)
-npx tsc --noEmit # verificación de tipos
+npm run dev           # servidor de desarrollo
+npm run build         # build de producción
+npm run start         # servir build de producción
+npm run lint          # ESLint (flat config)
+npm run typecheck     # tsc --noEmit
+npm run test          # Vitest (unitarias/componente/API)
+npm run test:e2e      # Playwright + axe (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
+npm run check:secrets # escaneo de secretos en el repo
+npm run check:budget  # presupuesto de JS cliente tras el build
+npm run check:prod    # disponibilidad, health y cabeceras de producción
+npm run audit:prod    # npm audit --omit=dev --audit-level=high
+npm run backup        # respaldo lógico JSON del esquema barberia (requiere .env.local)
+npm run verify        # lint + tipos + secretos + tests + build + presupuesto
 ```
 
 ## Estructura
@@ -48,14 +59,17 @@ npx tsc --noEmit # verificación de tipos
 ```text
 web/
 ├── src/
-│   ├── app/                 # layout, página principal, /reservar/[slug], API routes
-│   ├── components/          # app-shell.tsx (UI principal), auth-screens.tsx
-│   ├── lib/                 # data.ts (acceso Supabase), types, utils, seed
+│   ├── app/                 # layout, página principal, /privacidad, /reservar/[slug], /api/*
+│   ├── components/          # app-shell.tsx (contenedor), auth-screens.tsx, views/*View.tsx (13 vistas)
+│   ├── lib/                 # data.ts, types, utils, rate-limit, fetch-timeout, logger, supabase/client
 │   └── proxy.ts             # middleware de subdominios -> cookie org_slug
+├── scripts/                 # check-secrets, check-budget, check-production, backup-supabase
+├── tests/                   # unit/*.test.ts(x) y e2e/public.spec.ts
 ├── supabase/migrations/     # 0001..0012 (esquema, RLS, RPCs, hardening)
 ├── docs/                    # arquitectura y modelo de datos
 ├── eslint.config.mjs
-└── next.config.mjs
+├── next.config.mjs
+└── playwright.config.ts
 ```
 
 ## Funcionalidades
@@ -73,7 +87,9 @@ web/
 - La creación de usuarios y las operaciones del portal público usan `SUPABASE_SERVICE_ROLE_KEY` **solo en el servidor** (API routes). Nunca debe llevar el prefijo `NEXT_PUBLIC_`.
 - Las funciones `SECURITY DEFINER` tienen `search_path` fijo y permisos mínimos.
 - Solo el perfil con `master = true` puede crear/editar/eliminar perfiles, generar invitaciones y usar `/api/admin/create-user` (reforzado en RLS + trigger + API).
-- Rate limit básico en memoria para reservas públicas; para escalar se recomienda un almacén compartido (Redis/Upstash).
+- Rate limit de reservas públicas: 10 por hora e IP con almacén compartido Upstash Redis REST si está configurado, y fallback a memoria local por instancia si falta o falla el almacén.
+- API routes con timeout de 8 s y reintento acotado solo en GET/HEAD; las mutaciones (POST/PATCH/DELETE) nunca se reintentan. Errores relevantes se registran como logs JSON estructurados sin datos personales (`src/lib/logger.ts`).
+- `/api/health` para monitoreo de disponibilidad; `.github/workflows/monitor.yml` verifica producción cada 30 minutos.
 
 ### Migraciones
 
@@ -88,4 +104,5 @@ Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → 
 ## Notas para mantenimiento
 
 - `docs/migracion-supabase.md` y `docs/supabase-barberia.md` son guías históricas de la migración a Supabase; el estado actual está documentado en `docs/arquitectura.md` y `docs/modelo-datos.md`.
-- La UI principal está concentrada en `src/components/app-shell.tsx`; una mejora futura recomendable es dividirla por vistas/módulos y añadir pruebas automatizadas (unitarias/E2E).
+- La UI principal se dividió en `src/components/views/` (13 vistas); Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic`. `app-shell.tsx` conserva estado, sesión, modales y acciones.
+- Backups/RPO-RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`; operación: `docs/OPERACION.md`.

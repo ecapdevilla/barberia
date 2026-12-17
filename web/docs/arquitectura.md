@@ -5,14 +5,18 @@
 - **Frontend:** Next.js 16.5.2 (App Router) + React 19 + TypeScript + Tailwind CSS 3 + lucide-react.
 - **Backend/Auth:** Supabase (PostgreSQL 17 + PostgREST + GoTrue + RLS), esquema `barberia` dentro del proyecto compartido `uprtvwsmxtrdjnwimiux`.
 - **Despliegue:** Vercel (root directory `web`), URL de producción https://barberia-three-sigma.vercel.app.
+- **Rate limit / resiliencia:** Upstash Redis REST opcional con fallback a memoria; timeout y reintento seguro solo para GET/HEAD.
 
 ## Rutas y capas
 
-- `/` → `src/app/page.tsx` renderiza `AppShell`, que resuelve sesión/perfil y muestra login, onboarding o la app de gestión (vistas por estado interno: dashboard, agenda, clientes, ventas, caja, gastos, barberos, liquidación, servicios, productos, reportes, análisis, configuración).
+- `/` → `src/app/page.tsx` renderiza `AppShell`, que resuelve sesión/perfil y muestra login, onboarding o la app de gestión. Las 13 vistas viven en `src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic`.
+- `/privacidad` → página estática de política de privacidad.
 - `/reservar/[slug]` → portal público de reservas de una organización (client component que consume `/api/reservar/*`).
-- `src/app/api/reservar/*` → API pública (info, slots, crear reserva). Usa `SUPABASE_SERVICE_ROLE_KEY` solo en servidor y valida fechas/horarios/teléfono.
-- `src/app/api/admin/create-user` → crea usuario en Auth + perfil + membresía; exige JWT válido de un perfil `master`.
+- `/api/health` → health check de disponibilidad (sin datos ni secretos), usado por el monitor programado.
+- `/api/reservar/*` → API pública (info, slots, crear reserva). Usa `SUPABASE_SERVICE_ROLE_KEY` solo en servidor, valida fechas/horarios/teléfono, aplica rate limit y timeout/reintento seguro.
+- `/api/admin/create-user` → crea usuario en Auth + perfil + membresía; exige JWT válido de un perfil `master`.
 - `src/lib/data.ts` → capa de acceso a datos del cliente Supabase (schema `barberia`), CRUD y RPCs.
+- `src/lib/rate-limit.ts`, `src/lib/fetch-timeout.ts`, `src/lib/logger.ts` → rate limit compartido/fallback, fetch resiliente y logs JSON sin PII.
 - `src/proxy.ts` → detecta subdominios y escribe cookie `org_slug` para resolución de organización.
 
 ## Modelo de seguridad
@@ -22,6 +26,12 @@
 - Perfiles e invitaciones: escritura solo para `master`; trigger `trg_profiles_guard` impide que un no-master asigne `master=true`.
 - El portal público y la creación de usuarios dependen de `SUPABASE_SERVICE_ROLE_KEY`, configurada solo en Vercel/servidor.
 - `anon` no tiene permisos de esquema sobre `barberia`; el acceso público pasa por las API routes.
+
+## Operación y calidad
+- CI (`.github/workflows/ci.yml`): lint, tipos, secretos, `npm audit --omit=dev`, SBOM CycloneDX, Vitest, build, presupuesto de bundle y Playwright + axe.
+- SAST (`.github/workflows/codeql.yml`): CodeQL JavaScript/TypeScript en push/PR/semanal.
+- Monitor (`.github/workflows/monitor.yml`): `scripts/check-production.mjs` cada 30 min contra producción.
+- Backups/RPO/RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`.
 
 ## Convenciones
 

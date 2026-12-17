@@ -42,3 +42,8 @@ next-env.d.ts
 /coverage
 /blob-report
 
+
+# SBOM / reportes generados
+/artifacts
+/sbom.cdx.json
+

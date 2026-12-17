@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, tipos, pruebas, build y E2E
+    name: Lint, tipos, pruebas, build, seguridad y E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: web
@@ -42,10 +42,25 @@ jobs:
         run: npm run typecheck
       - name: Escaneo de secretos
         run: npm run check:secrets
+      - name: Auditoría de dependencias de producción (npm audit)
+        run: npm run audit:prod
+      - name: Generar SBOM (CycloneDX)
+        run: |
+          mkdir -p artifacts
+          npm sbom --omit=dev --sbom-format=cyclonedx > artifacts/sbom.cdx.json
+          node -e "const fs=require('fs');const b=JSON.parse(fs.readFileSync('artifacts/sbom.cdx.json','utf8'));if(b.bomFormat!=='CycloneDX'||!Array.isArray(b.components))process.exit(1);console.log('SBOM CycloneDX componentes:',b.components.length)"
+      - name: Publicar SBOM como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: web/artifacts/sbom.cdx.json
+          retention-days: 30
       - name: Pruebas unitarias (Vitest)
         run: npm run test
       - name: Build de producción
         run: npm run build
+      - name: Presupuesto de rendimiento (bundle JS)
+        run: npm run check:budget
       - name: Instalar Chromium para Playwright
         run: npx playwright install --with-deps chromium
       - name: Pruebas E2E y accesibilidad (Playwright + axe)

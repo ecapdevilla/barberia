@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de Barbería El Corte se documentan en este archivo.
 
+## [Sin publicar] — 2026-12-17 · Fase 3: rendimiento, observabilidad y operación
+
+### Añadido
+- **Rate limit compartido y resiliencia:** `web/src/lib/rate-limit.ts` usa Upstash Redis REST (`SET ... EX NX` + `INCR`) si está configurado y cae a memoria local si falta o falla; `web/src/lib/fetch-timeout.ts` añade timeout de 8 s y reintento seguro solo para GET/HEAD (`supabaseFetch`); nunca se reintentan mutaciones. Nuevas variables `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SUPABASE_TIMEOUT_MS`, `SUPABASE_RETRIES`.
+- **Health check y monitoreo:** `GET /api/health` (sin datos ni secretos) y `.github/workflows/monitor.yml` cada 30 min con `scripts/check-production.mjs` (HTTP 200, health, texto esperado, CSP, `frame-ancestors`, nosniff).
+- **Observabilidad de errores:** `web/src/lib/logger.ts` emite logs JSON de una línea con denylist de campos sensibles/datos personales; integrado en API routes de reservas y admin.
+- **Presupuesto de rendimiento:** `web/scripts/check-budget.mjs` verifica JS cliente por ruta tras el build (integrado en `verify` y CI); límites documentados en `docs/RENDIMIENTO.md`.
+- **División de `app-shell.tsx`:** 13 vistas movidas a `web/src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación con `next/dynamic`. `app-shell.tsx` pasa de ~134 KB / 2.776 líneas a ~73 KB / 1.692 líneas; primer render de `/` de 831.935 a 810.287 bytes raw.
+- **Backups y recuperación:** `web/scripts/backup-supabase.mjs` (`npm run backup`) exporta las 14 tablas de `barberia` con verificación de checksum; `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO, procedimientos de restore y plan de recuperación. Prueba de respaldo: 14 tablas, 144 filas, 42 KB, checksum OK.
+- **Seguridad y privacidad en CI:** pasos de `npm audit --omit=dev --audit-level=high` y SBOM CycloneDX (artefacto); workflow CodeQL (SAST) en push/PR/semanal; `docs/PRIVACIDAD.md` con inventario de datos, proveedores y controles.
+- **Documentación:** `docs/RENDIMIENTO.md`, `docs/OPERACION.md` actualizado, `docs/ADRS.md` con 5 decisiones de arquitectura; READMEs actualizados.
+
+### Pruebas
+- Nuevas pruebas unitarias de `rate-limit` (memoria, Upstash y fallback), `fetchWithTimeout`/`supabaseFetch` (timeout, reintento GET, no reintento POST) y `logger` (sanitización y `/api/health`): total 26 pruebas Vitest.
+
 ## [Sin publicar] — 2026-12-17 · Fases 0 y 1 del plan de madurez (Playbook v2)
 
 ### Añadido

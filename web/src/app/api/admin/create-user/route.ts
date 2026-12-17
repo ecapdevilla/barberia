@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { supabaseFetch } from "@/lib/fetch-timeout";
+import { logServer } from "@/lib/logger";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -7,6 +9,7 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 export async function POST(req: NextRequest) {
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    logServer("error", "admin.config_incompleta");
     return NextResponse.json(
       { error: "Configuración del servidor incompleta." },
       { status: 500 }
@@ -21,7 +24,7 @@ export async function POST(req: NextRequest) {
   }
 
   const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: supabaseFetch() },
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
@@ -77,6 +80,7 @@ export async function POST(req: NextRequest) {
   // 3. Crear usuario en Auth (service role)
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: supabaseFetch() },
   });
 
   if (barberoId) {
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (createError || !created?.user) {
+    logServer("warn", "admin.usuario_no_creado", { code: createError?.status, message: createError?.message });
     const raw = createError?.message ?? "";
     const msg = /already|exists|registered/i.test(raw)
       ? "Ya existe un usuario con ese correo."
@@ -121,6 +126,7 @@ export async function POST(req: NextRequest) {
     );
 
   if (profileInsertError) {
+    logServer("error", "admin.perfil_fallido", { code: profileInsertError.code, message: profileInsertError.message });
     await admin.auth.admin.deleteUser(userId);
     return NextResponse.json(
       { error: "Usuario creado pero falló el perfil: " + profileInsertError.message },

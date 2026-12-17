@@ -62,9 +62,10 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 
 ## Calidad, privacidad y documentación
 
-- Plan de fases, auditoría Playbook v2, operación y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/handoffs/`.
+- Plan de fases, auditoría Playbook v2, operación, backups, privacidad, rendimiento y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/ADRS.md`, `docs/handoffs/`.
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
 - Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.
-- Verificación mínima antes de publicar (en `web/`): `npm run verify` (lint, tipos, secretos, tests unitarios y build) y `npm run test:e2e` (Playwright + axe). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`.
-- CI: `.github/workflows/ci.yml` (GitHub Actions) ejecuta lint, tipos, secretos, pruebas, build y E2E en cada push/PR.
+- Verificación mínima antes de publicar (en `web/`): `npm run verify` (lint, tipos, secretos, tests unitarios, build y presupuesto de bundle) y `npm run test:e2e` (Playwright + axe). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`. Verificación de producción: `npm run check:prod`.
+- CI: `.github/workflows/ci.yml` ejecuta lint, tipos, secretos, auditoría de dependencias, SBOM, pruebas, build, presupuesto de bundle y E2E; CodeQL (`.github/workflows/codeql.yml`) hace SAST; el monitor (`.github/workflows/monitor.yml`) verifica disponibilidad y cabeceras de producción cada 30 minutos.
+- Respaldos: `cd web && npm run backup` exporta las 14 tablas del esquema `barberia` con checksum verificado (salida en `backups/`, ignorada por Git).

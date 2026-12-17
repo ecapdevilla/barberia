@@ -12,7 +12,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run check:secrets && npm run test && npm run build"
+    "check:budget": "node scripts/check-budget.mjs",
+    "check:prod": "node scripts/check-production.mjs",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "verify": "npm run lint && npm run typecheck && npm run check:secrets && npm run test && npm run build && npm run check:budget",
+    "backup": "node scripts/backup-supabase.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

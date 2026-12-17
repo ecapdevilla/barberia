@@ -12,3 +12,8 @@ next-env.d.ts
 deepseek_html_*.html
 .vercel
 .env*
+
+# Respaldos locales (datos personales, nunca en Git)
+backups/
+*.dump
+

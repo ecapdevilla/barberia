@@ -1,0 +1,28 @@
+# Decisiones de arquitectura (ADR resumidas) — Barbería El Corte
+
+Registro breve de decisiones vigentes al cierre de Fase 3 (2026-12-17).
+
+## ADR-001 · Esquema aislado `barberia` en proyecto Supabase compartido
+- **Contexto:** el proyecto Supabase se comparte con otro sistema (droguería) y la app necesita multi-tenant real.
+- **Decisión:** todo el modelo vive en el esquema `barberia`; RLS por `organizacion_id` con helpers `SECURITY DEFINER` y `search_path` fijo. Las operaciones públicas pasan por API routes del servidor con `service_role`; el cliente usa anon key + RLS.
+- **Consecuencias:** el aislamiento entre negocios depende de RLS y de las pruebas/consultas por organización; las migraciones son incrementales (`0001`–`0012`) y deben ser expand–contract. El esquema debe estar expuesto en PostgREST (`db_schemas`).
+
+## ADR-002 · Rate limit compartido opcional con fallback en memoria
+- **Contexto:** el rate limit en memoria por instancia no coordina réplicas/serverless en Vercel.
+- **Decisión:** `web/src/lib/rate-limit.ts` usa Upstash Redis REST (`SET ... EX NX` + `INCR`) si existen `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`; si falla o no está configurado, cae a memoria local por instancia.
+- **Consecuencias:** en producción se recomienda configurar Upstash para un límite global; sin Upstash la protección básica por instancia sigue activa. La clave enviada es `rl:reservar:<ip>` con TTL de 1 hora; no contiene datos personales adicionales.
+
+## ADR-003 · Llamadas a Supabase con timeout y reintento seguro
+- **Contexto:** API routes pueden quedar colgadas o fallar por latencia del proveedor.
+- **Decisión:** `supabaseFetch` aplica timeout de 8 s (`SUPABASE_TIMEOUT_MS`), reintenta solo métodos idempotentes (GET/HEAD) ante error de red/429/5xx con un reintento por defecto (`SUPABASE_RETRIES`) y nunca reintenta POST/PATCH/DELETE.
+- **Consecuencias:** se evitan reservas/cobros duplicados; la latencia máxima de una mutación está acotada por el timeout. Los errores relevantes se registran como JSON estructurado con `logServer` sin datos personales.
+
+## ADR-004 · `app-shell` dividido en vistas por módulo con carga diferida
+- **Contexto:** `web/src/components/app-shell.tsx` concentraba ~137 KB y 2.776 líneas; todo el JS de todas las vistas se cargaba al iniciar sesión.
+- **Decisión:** las 13 vistas se movieron a `web/src/components/views/*View.tsx` como componentes con props; las vistas pesadas (Reportes, Análisis, Configuración, Gastos, Liquidación) se cargan con `next/dynamic` al abrirse. El contenedor conserva estado, sesión, modales y acciones.
+- **Consecuencias:** `app-shell.tsx` baja a ~73 KB / 1.692 líneas; el primer render de `/` reduce su JS y las vistas diferidas se descargan bajo demanda. El presupuesto de bundle se verifica en CI (`npm run check:budget`).
+
+## ADR-005 · Seguridad y privacidad verificables en CI
+- **Contexto:** la app maneja datos personales y credenciales de servicio.
+- **Decisión:** CI ejecuta lint, tipos, escaneo de secretos, `npm audit --omit=dev`, SBOM CycloneDX, tests, build, presupuesto de bundle y E2E con axe; CodeQL (SAST) se ejecuta en push/PR/semanal; el monitor programado verifica disponibilidad, `/api/health` y cabeceras cada 30 minutos.
+- **Consecuencias:** regresiones de seguridad/rendimiento quedan bloqueadas antes de merge; los hallazgos de CodeQL se revisan en la pestaña Security del repositorio. El monitoreo depende de GitHub Actions (documentado en `docs/OPERACION.md`).

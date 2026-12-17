@@ -1,0 +1,43 @@
+name: Monitor de producción
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-produccion
+  cancel-in-progress: true
+
+jobs:
+  disponibilidad:
+    name: Disponibilidad, health y cabeceras
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: web
+    env:
+      PROD_URL: https://barberia-three-sigma.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar producción
+        run: node scripts/check-production.mjs
+      - name: Resumen en el run
+        if: always()
+        run: |
+          {
+            echo "### Monitor de producción";
+            echo "";
+            echo "- URL: $PROD_URL";
+            echo "- Resultado: ${{ job.status }}";
+            echo "- Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)";
+            echo "";
+            echo "Si este job falla, GitHub notifica al responsable del repositorio. Revisar el run, los logs de Vercel y el runbook \`docs/OPERACION.md\`.";
+          } >> "$GITHUB_STEP_SUMMARY"
