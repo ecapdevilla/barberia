@@ -180,7 +180,7 @@ export default function ReservarPage() {
   const hoy = new Date().toISOString().split("T")[0];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px" }}>
+    <div style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{org.nombre}</h1>

@@ -231,7 +231,7 @@
   .date-display svg, .date-display .lucide { width: 16px; height: 16px; color: var(--text-3); flex-shrink: 0; }
   .toast svg, .toast .lucide { width: 20px; height: 20px; flex-shrink: 0; }
 
-  .content { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px 60px; }
   .view { animation: fadeIn 0.3s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -556,7 +556,7 @@
   @media (max-width: 900px) { .mobile-menu-btn { display: inline-flex; } }
 
   /* ============ AUTH / ESTADOS ============ */
-  .screen-center {
+  .screen-center { padding-bottom: 48px;
     min-height: 100vh;
     height: 100vh;
     overflow-y: auto;

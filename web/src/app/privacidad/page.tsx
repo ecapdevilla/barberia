@@ -19,7 +19,7 @@ const p: React.CSSProperties = { fontSize: 13.5, lineHeight: 1.7, color: "var(--
 
 export default function PrivacidadPage() {
   return (
-    <main style={{ height: "100vh", overflowY: "auto", background: "var(--bg)", padding: "40px 20px" }}>
+    <main style={{ height: "100vh", overflowY: "auto", background: "var(--bg)", padding: "40px 20px 60px" }}>
       <div style={{ maxWidth: 820, margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 22 }}>
           <Link href="/" style={{ color: "#c4b5fd", fontWeight: 700, fontSize: 13 }}>
