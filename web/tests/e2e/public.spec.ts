@@ -1,0 +1,80 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function expectNoAxeViolations(page: import("@playwright/test").Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test.describe("Páginas públicas de Barbería El Corte", () => {
+  test("login accesible con formulario etiquetado", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: /Barbería El Corte/i })).toBeVisible();
+    await expect(page.getByLabel("Correo")).toBeVisible();
+    await expect(page.getByLabel("Contraseña")).toBeVisible();
+    await expect(page.getByRole("link", { name: /política de privacidad/i })).toHaveAttribute("href", "/privacidad");
+    await expectNoAxeViolations(page);
+  });
+
+  test("login valida campos vacíos", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^entrar$/i }).click();
+    await expect(page.locator(".auth-error")).toContainText("Ingresa tu correo y contraseña.");
+  });
+
+  test("política de privacidad pública y accesible", async ({ page }) => {
+    await page.goto("/privacidad");
+    await expect(page.getByRole("heading", { level: 1, name: "Política de privacidad" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /volver al inicio/i })).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test("reserva pública: flujo completo con API simulada", async ({ page }) => {
+    const future = new Date();
+    future.setDate(future.getDate() + 2);
+    const fecha = future.toISOString().slice(0, 10);
+    let posted: Record<string, unknown> | null = null;
+
+    await page.route("**/api/reservar/info**", route =>
+      route.fulfill({
+        json: {
+          org: { id: "o1", nombre: "Barbería Demo", slug: "demo", direccion: "Calle 1 # 2-3" },
+          barberos: [{ id: "11111111-1111-4111-8111-111111111111", nombre: "Ana", color: "#8b5cf6", activo: true }],
+          servicios: [{ id: "22222222-2222-4222-8222-222222222222", nombre: "Corte clásico", precio: 20000, duracion: 30, activo: true }],
+        },
+      })
+    );
+    await page.route("**/api/reservar/slots**", route => route.fulfill({ json: { ocupados: [] } }));
+    await page.route(/\/api\/reservar$/, async route => {
+      if (route.request().method() !== "POST") return route.continue();
+      posted = route.request().postDataJSON();
+      await route.fulfill({
+        json: { ok: true, barbero: "Ana", servicio: "Corte clásico", fecha, hora: "09:00", hora_fin: "09:30" },
+      });
+    });
+
+    await page.goto("/reservar/demo");
+    await expect(page.getByRole("heading", { level: 1, name: "Barbería Demo" })).toBeVisible();
+    await page.getByLabel("Servicio").selectOption("22222222-2222-4222-8222-222222222222");
+    await page.getByLabel("Barbero").selectOption("11111111-1111-4111-8111-111111111111");
+    await page.getByLabel("Fecha").fill(fecha);
+    await page.getByRole("button", { name: "09:00", exact: true }).click();
+    await page.getByLabel("Tu nombre").fill("Cliente Prueba");
+    await page.getByLabel("Tu teléfono").fill("3001234567");
+    await expect(page.getByRole("link", { name: /política de privacidad/i })).toHaveAttribute("href", "/privacidad");
+    await expectNoAxeViolations(page);
+    await page.getByRole("button", { name: "Reservar cita" }).click();
+
+    await expect(page.getByRole("heading", { name: /Cita agendada/i })).toBeVisible();
+    expect(posted).toMatchObject({
+      slug: "demo",
+      barbero_id: "11111111-1111-4111-8111-111111111111",
+      servicio_id: "22222222-2222-4222-8222-222222222222",
+      fecha,
+      hora: "09:00",
+      nombre: "Cliente Prueba",
+      telefono: "3001234567",
+    });
+    await expectNoAxeViolations(page);
+  });
+});

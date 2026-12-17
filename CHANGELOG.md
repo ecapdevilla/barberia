@@ -21,5 +21,10 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 ### Correcciones
 - Integración del crédito de desarrollo del commit remoto `4cdca24`: se corrigió la codificación/BOM que dañaba título y descripción en `layout.tsx` y se ubicó como pie fijo discreto y accesible sin romper el layout (`5a24b72`).
 
+### Pruebas y CI (Fase 2)
+- Vitest + Testing Library (17 pruebas unitarias/componente/API) y Playwright + axe-core (4 E2E: login, privacidad y flujo completo de reserva con API simulada).
+- Scripts `web/npm run verify`, `typecheck`, `test`, `test:watch`, `test:e2e`, `check:secrets`; configuraciones `vitest.config.mts`, `playwright.config.ts`.
+- GitHub Actions `.github/workflows/ci.yml` (lint, tipos, secretos, tests, build, E2E y artefacto de reporte) y plantilla de Pull Request.
+
 ### Versión base (0.x)
 - Sistema de gestión multi-organización con Supabase Auth + RLS, agenda, clientes, servicios, productos, ventas POS, caja, gastos, barberos, liquidación, reportes, análisis, portal público `/reservar/[slug]` y 12 migraciones SQL de esquema/seguridad.

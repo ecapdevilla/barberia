@@ -66,4 +66,5 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
 - Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.
-- Verificación mínima antes de publicar (en `web/`): `npm run lint`, `npx tsc --noEmit` y `npm run build`.
+- Verificación mínima antes de publicar (en `web/`): `npm run verify` (lint, tipos, secretos, tests unitarios y build) y `npm run test:e2e` (Playwright + axe). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`.
+- CI: `.github/workflows/ci.yml` (GitHub Actions) ejecuta lint, tipos, secretos, pruebas, build y E2E en cada push/PR.

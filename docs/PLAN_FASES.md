@@ -12,7 +12,7 @@ Fecha de inicio: 2026-12-17.
 |---|---|---|---|
 | **F0 · Gobierno y documentación base** | Repo operable y entendible por cualquier persona/agente | ✅ Completada | AGENTS.md, plan, auditoría, operación, changelog, handoff y licencia |
 | **F1 · Seguridad, privacidad y accesibilidad** | Cerrar brechas de seguridad, privacidad y accesibilidad detectadas | ✅ Completada | CSP activa, política de privacidad publicada, axe 0 violaciones en login y privacidad |
-| **F2 · Pruebas y CI** | Red de seguridad automatizada en flujos críticos | Pendiente | Vitest + Playwright (login, reserva pública, venta) + GitHub Actions (lint, tsc, build, tests, secretos, axe) |
+| **F2 · Pruebas y CI** | Red de seguridad automatizada en flujos críticos | 🔄 En curso | Vitest + Playwright (login, reserva pública, venta) + GitHub Actions (lint, tsc, build, tests, secretos, axe) |
 | **F3 · Rendimiento, observabilidad y operación** | Operar el sistema con métricas, backups y límites confiables | Pendiente | Backups/restore y RPO/RTO documentos + rate limit compartido + monitoreo/alertas + presupuesto de rendimiento + división de `app-shell` |
 | **F4 · Release y mejora continua** | Ciclo de vida gestionado | Pendiente | Release etiquetado, reauditoría, rollback ensayado y mantenimiento |
 
@@ -37,11 +37,15 @@ Fecha de inicio: 2026-12-17.
 
 **Evidencia de cierre:** ver bitácora y `docs/AUDITORIA_PLAYBOOK.md`.
 
-## Fase 2 · Pruebas y CI (pendiente)
-- [ ] Configurar Vitest + Testing Library para utilidades y capa de datos; Playwright E2E para login, portal de reservas y flujo de venta.
-- [ ] GitHub Actions en `web/`: `npm ci`, lint, `tsc --noEmit`, build, tests, escaneo de secretos y `axe-core`.
-- [ ] Pruebas de aislamiento multi-tenant/RLS (consultas cruzadas entre organizaciones) y de validación de API routes.
-- [ ] Plantilla de PR y presupuesto de rendimiento versionado.
+## Fase 2 · Pruebas y CI — 🔄 En curso (implementación lista, verificando CI)
+
+- [x] **Vitest + Testing Library** (`web/tests/unit/`): 17 pruebas — utilidades de agenda/formato, `LoginScreen` (h1, etiquetas, enlace privacidad, validación y credenciales inválidas), validación de entrada de `POST /api/reservar` (JSON inválido, faltantes, UUID, teléfono, fecha pasada/imposible) y control de acceso de `POST /api/admin/create-user` (500 sin config, 401 sin token).
+- [x] **Playwright + axe-core** (`web/tests/e2e/public.spec.ts`): login accesible, validación de campos vacíos, política de privacidad accesible y flujo completo de reserva pública con API simulada + `AxeBuilder` sin violaciones en cada estado. 4/4 E2E en verde local.
+- [x] **GitHub Actions** (`.github/workflows/ci.yml`): `npm ci`, lint, typecheck, escaneo de secretos (`web/scripts/check-secrets.mjs`), tests unitarios, build de producción, E2E con Chromium y artefacto de reporte en fallos. Variables de CI simuladas (sin secretos reales).
+- [x] Scripts `verify`, `typecheck`, `test`, `test:watch`, `test:e2e`, `check:secrets` en `web/package.json`; plantilla de Pull Request en `.github/`.
+- [x] Evidencia local: `npm run lint` ✅, `npm run typecheck` ✅, `npm run check:secrets` ✅, `npm run test` 17/17 ✅, `npm run build` ✅, `npm run test:e2e` 4/4 ✅.
+- [ ] Evidencia de CI en verde sobre `main` (pendiente de push y ejecución).
+- Nota: las pruebas de aislamiento RLS real entre organizaciones requieren credenciales de prueba de Supabase; quedan planificadas para F3 junto con el entorno de pruebas (no se ejecutan contra producción).
 
 ## Fase 3 · Rendimiento, observabilidad y operación (pendiente)
 - [ ] Documentar y probar backups/restore de Supabase, RPO/RTO y plan de recuperación.
