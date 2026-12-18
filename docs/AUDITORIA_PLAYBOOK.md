@@ -2,7 +2,7 @@
 
 - **Proyecto:** `ecapdevilla/barberia` · https://barberia-three-sigma.vercel.app
 - **Fecha:** 2026-12-17 · **Nivel:** **Nivel 2 — Profesional / comercial** (app con autenticación, datos personales de clientes, multi-tenant y operación real).
-- **Alcance:** repositorio `barberia/` (raíz + `web/`), producción (`/` login y `/reservar/default`), Supabase (migraciones y modelo documentado).
+- **Alcance:** repositorio `barberia/` (raíz + `web/`), producción (`/`, `/privacidad`, `/reservar/default`, `/api/health`), Supabase (migraciones y modelo documentado).
 
 ## 1. Resultado global
 
@@ -10,43 +10,49 @@
 |---|---|---|---|
 | Línea base (auditoría inicial 2026-12-17) | 19 / 60 | **31,7 %** | Básico con deuda riesgosa (31–60 %) |
 | Tras Fases 0–1 | 21 / 60 | **35,0 %** | Básico con deuda riesgosa |
-| Tras Fases 0–2 | **27 / 60** | **45,0 %** | Básico con deuda riesgosa (avanzando a Sólido con F3) |
+| Tras Fases 0–2 | 27 / 60 | **45,0 %** | Básico con deuda riesgosa |
+| **Tras Fases 0–3** | **40 / 60** | **66,7 %** | **Sólido (61–80 %)** |
 
-Máximo aplicable 60 (15 dimensiones × 4). Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3 (pruebas unitarias/E2E, axe en CI, workflow verde y documentación verificable).
+Máximo aplicable 60 (15 dimensiones × 4).
+- Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3 (pruebas unitarias/E2E, axe en CI, workflow verde y documentación verificable).
+- Cambios F3: D2 2→3 (vistas por módulo + ADR), D6 1→3 (rate limit compartido/fallback + timeout/reintento seguro + logs), D7 0→3 (health + monitor + logs + runbook), D8 2→3 (backups/RPO-RTO + respaldo probado), D9 1→2 (contratos de API documentados), D12 2→3 (presupuesto en CI + split + CLS corregido), D13 0→3 (procedimientos de restore + respaldo con checksum; drill real pendiente), D15 1→2 (política de mantenimiento y monitoreo).
 
 ## 2. Scorecard (15 dimensiones)
 
-| # | Dimensión | Base | Tras F0–F1 | Evidencia observada | Brecha principal |
-|---|---|---:|---:|---|---|
-| D1 | Requisitos y trazabilidad | 1 | 1 | README + docs arquitectura/modelo datos describen funciones; sin requisitos numerados ni matriz | Requisitos/criterios y trazabilidad en F2 |
-| D2 | Diseño y arquitectura | 2 | 2 | Capas claras (app/components/lib/supabase), multi-tenant y RLS documentados; sin ADR formal | ADR de arquitectura; `app-shell.tsx` ~137 KB monolítico |
-| D3 | Código y control de versiones | 2 | 3 | 25+ commits descriptivos, TypeScript + ESLint, repo limpio, sin secretos; AGENTS/LICENSE; CI con gates en cada push/PR | Ramas protegidas/revisión obligatoria (no aplica a proyecto unipersonal) |
-| D4 | Pruebas y verificación | 0 | 3 | 17 pruebas Vitest (utilidades, LoginScreen, validaciones API reservar, control de acceso API admin) + 4 E2E Playwright con axe accesibles en CI; run `50185275767` verde | Pruebas de aislamiento RLS con Supabase de pruebas y flujo de venta autenticado (F3) |
-| D5 | CI/CD, releases y entornos | 2 | 3 | Deploy automático Vercel + GitHub Actions `ci.yml` (npm ci, lint, tipos, secretos, tests, build, E2E, artefacto) verde; sin tags aún | Release etiquetado y rollback ensayado (F4) |
-| D6 | Errores y resiliencia | 1 | 1 | API routes validan entradas y devuelven errores claros; rate limit en memoria por instancia; sin timeouts/retries explícitos a Supabase | Rate limit compartido + timeouts/retries (F3) |
-| D7 | Observabilidad y operación | 0 | 0 | Sin monitoreo, alertas, health checks ni analítica de errores | Monitoreo + alertas en F3 |
-| D8 | Datos, migraciones y calidad | 2 | 2 | 12 migraciones incrementales con RLS, hardening de perfiles e invitaciones; sin backups/restore documentados ni RPO/RTO | Backups/restore probados y RPO/RTO (F3) |
-| D9 | Integraciones y contratos | 1 | 1 | Supabase PostgREST/RPC como contrato implícito; API routes propias validadas; sin OpenAPI/pruebas de contrato | Documentar contratos y pruebas en F2/F3 |
-| D10 | Seguridad, privacidad y cumplimiento | 2 | 3 | Cabeceras de seguridad (incl. **CSP** nueva), HSTS Vercel, service key solo servidor, JWT + perfil `master` en API admin, RLS activa, 0 secretos en repo; nueva `/privacidad` y enlaces | SAST/SBOM/escaneo dependencias en CI, revisión de rate limit y nonces CSP (F2/F3) |
-| D11 | UX y accesibilidad | 1 | 2 | Línea base axe login: 3 serios de contraste + 3 moderados (sin h1/main/landmarks); tras F1: **0 violaciones** en login (35 pases) y privacidad (29 pases), `h1` y `role="main"`, contraste corregido | Pruebas E2E/axe en CI y revisión con usuarios (F2) |
-| D12 | Rendimiento, escalabilidad y FinOps | 2 | 2 | Producción: TTFB ~361 ms, FCP ~552 ms, carga ~814 ms, 72 KB, 59 nodos DOM; sin presupuesto ni pruebas de carga | Presupuesto de rendimiento y bundle de `app-shell` (F3) |
-| D13 | Backups y recuperación (DR) | 0 | 0 | Sin procedimiento documentado ni prueba de restore de Supabase; respaldo JSON manual en Configuración | Backup/restore probado y RPO/RTO (F3) |
-| D14 | Documentación, contexto y agentes IA | 2 | 3 | README raíz + `web/README.md` + `docs/` técnicos; AGENTS.md, plan de fases, auditoría, operación, changelog, handoff, scripts `verify`/E2E y CI documentados | Banco formal de evaluación de agentes (futuro) |
-| D15 | Mantenimiento, soporte y ciclo de vida | 1 | 1 | Responsable y contacto visibles; sin política de dependencias, tags/changelog ni monitoreo | Política de mantenimiento, release y monitoreo (F3/F4) |
+| # | Dimensión | Base | F0–F2 | F0–F3 | Evidencia y brecha principal |
+|---|---|---:|---:|---:|---|
+| D1 | Requisitos y trazabilidad | 1 | 1 | 1 | README + docs describen funciones; sin requisitos numerados ni matriz de trazabilidad (brecha: matriz formal) |
+| D2 | Diseño y arquitectura | 2 | 2 | 3 | Capas claras, multi-tenant/RLS, ADR-001..005 (`docs/ADRS.md`), `app-shell` dividido en 13 vistas con 5 módulos dinámicos; brecha: modales aún en el contenedor |
+| D3 | Código y control de versiones | 2 | 3 | 3 | Commits descriptivos, TypeScript + ESLint, repo limpio, AGENTS/LICENSE, CI con gates; revisión obligatoria no aplica a proyecto unipersonal |
+| D4 | Pruebas y verificación | 0 | 3 | 3 | 26 pruebas Vitest (utilidades, LoginScreen, API reservar/admin, rate limit/fetch, logger/health) + 4 E2E Playwright con axe; run `50188331413` verde; brecha: RLS de integración y E2E autenticado |
+| D5 | CI/CD, releases y entornos | 2 | 3 | 3 | Vercel + GitHub Actions (npm ci, lint, tipos, secretos, audit, SBOM, tests, build, budget, E2E), CodeQL y monitor; falta release etiquetado y rollback ensayado (F4) |
+| D6 | Errores y resiliencia | 1 | 1 | 3 | Rate limit Upstash con fallback a memoria (probado), timeout 8 s, reintento solo GET/HEAD, mutaciones sin reintento, logs estructurados sanitizados; brecha: Upstash sin configurar en Vercel |
+| D7 | Observabilidad y operación | 0 | 0 | 3 | `/api/health`, monitor programado cada 30 min con alerta por fallo de workflow, logs JSON en Vercel, runbook `docs/OPERACION.md`; brecha: sin APM/RUM de terceros (decisión de privacidad) |
+| D8 | Datos, migraciones y calidad | 2 | 2 | 3 | 12 migraciones incrementales con RLS/hardening; `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO y backup lógico probado (14 tablas, 144 filas, checksum); brecha: drill de restore real |
+| D9 | Integraciones y contratos | 1 | 1 | 2 | Rutas API, health y variables documentadas en `web/docs/arquitectura.md` y READMEs; sin OpenAPI ni pruebas de contrato formales |
+| D10 | Seguridad, privacidad y cumplimiento | 2 | 3 | 3 | CSP, HSTS Vercel, service key solo servidor, JWT + perfil master, RLS, 0 secretos; CI con audit/SBOM/CodeQL (1 aviso corregido); `/privacidad` + `docs/PRIVACIDAD.md`; brecha: CSP con `'unsafe-inline'` (nonces pendientes) |
+| D11 | UX y accesibilidad | 1 | 2 | 2 | 0 violaciones axe en local y producción (login 37 pases, privacidad 32, reservas 37), h1/main, contraste corregido, skeleton de carga; brecha: revisión con usuarios y E2E del panel autenticado |
+| D12 | Rendimiento, escalabilidad y FinOps | 2 | 2 | 3 | Presupuesto de bundle en CI (`/` 791 KB raw/220 gzip, límite 850/240), split de `app-shell` (-21,6 KB en primer render), LCP 0,83–2,31 s, CLS ≤0,0053, TTFB ≤608 ms; brecha: LCP desktop 2,31 s sobre objetivo de laboratorio y sin pruebas de carga |
+| D13 | Backups y recuperación (DR) | 0 | 0 | 3 | `docs/BACKUPS_Y_RECUPERACION.md` (RPO/RTO, restore Dashboard/PITR, pg_dump, JSON), script `npm run backup` probado con checksum verificado; brecha: restauración real en proyecto de pruebas (F4) |
+| D14 | Documentación, contexto y agentes IA | 2 | 3 | 3 | README raíz + `web/README.md` + `docs/` (plan, auditoría, operación, backups, privacidad, rendimiento, ADR, handoff, changelog), AGENTS.md, scripts y CI documentados; brecha: banco formal de evaluación de agentes |
+| D15 | Mantenimiento, soporte y ciclo de vida | 1 | 1 | 2 | Política de mantenimiento, monitor, changelog, contacto visible; falta release `v1.0.0` y cadencia de actualizaciones formalizada (F4) |
 
 ## 3. Hallazgos priorizados
 
 | # | Hallazgo | Severidad | Estado |
 |---|---|---|---|
-| 1 | Sin pruebas automatizadas ni CI para app con auth/RLS/ventas | Alta | **Corregido en F2**: 17 pruebas unitarias + 4 E2E con axe; GitHub Actions verde (run `50185275767`) |
-| 2 | Login sin `main`/`h1` y contraste insuficiente en textos secundarios (axe 3 serios + 3 moderados) | Alta (accesibilidad) | **Corregido** en F1: axe 0 violaciones en login y privacidad |
-| 3 | Sin política de privacidad para datos de clientes/reservas | Alta (privacidad) | **Corregido** en F1: `/privacidad` y enlaces en login y portal |
-| 4 | Sin CSP | Media | **Corregido** en F1 en `web/next.config.mjs` (verificada en servidor local) |
-| 5 | Rate limit de reservas solo en memoria por instancia | Media | Pendiente (F3): almacén compartido |
-| 6 | Sin backups/restore documentados ni RPO/RTO de Supabase | Alta | Pendiente (F3) |
-| 7 | Sin monitoreo/alertas/health checks | Media | Pendiente (F3) |
-| 8 | `app-shell.tsx` monolítico (~137 KB) y sin presupuesto de rendimiento | Media | Pendiente (F3) |
+| 1 | Sin pruebas automatizadas ni CI para app con auth/RLS/ventas | Alta | **Corregido en F2**: 17 pruebas unitarias + 4 E2E con axe; CI verde (`50185275767`) |
+| 2 | Login sin `main`/`h1` y contraste insuficiente en textos secundarios | Alta (accesibilidad) | **Corregido** en F1: axe 0 violaciones en login, privacidad y reservas |
+| 3 | Sin política de privacidad para datos de clientes/reservas | Alta (privacidad) | **Corregido** en F1: `/privacidad` + enlaces; revisión en `docs/PRIVACIDAD.md` (F3) |
+| 4 | Sin CSP | Media | **Corregido** en F1 en `web/next.config.mjs` (verificada en producción); nonces evaluados a futuro |
+| 5 | Rate limit de reservas solo en memoria por instancia | Media | **Corregido en F3**: Upstash Redis REST + fallback probado; pendiente configurar variables en Vercel |
+| 6 | Sin backups/restore documentados ni RPO/RTO de Supabase | Alta | **Mitigado en F3**: documentación RPO/RTO + respaldo lógico probado con checksum; drill de restore real pendiente (F4) |
+| 7 | Sin monitoreo/alertas/health checks | Media | **Corregido en F3**: `/api/health`, workflow `monitor.yml` (run `50188489116` verde), logs estructurados y runbook |
+| 8 | `app-shell.tsx` monolítico (~137 KB) y sin presupuesto de rendimiento | Media | **Corregido en F3**: 13 vistas por módulo, 5 con carga diferida, presupuesto en CI; `app-shell` ~73 KB |
 | 9 | Botones “Cerrar sesión” dentro de formularios sin `type` | Baja (bug funcional) | **Corregido** en F1 (`type="button"`) |
+| 10 | CLS alto en `/reservar/[slug]` (0,3131 mobile) por pantalla de carga centrada | Media (UX) | **Corregido en F3** (`dd5f355`): skeleton alineado, CLS 0,0053 mobile / 0,0012 desktop |
+| 11 | Sin auditoría de dependencias, SAST ni SBOM en CI | Media (seguridad) | **Corregido en F3**: `npm audit` (0 vulnerabilidades), SBOM CycloneDX artefacto, CodeQL verde; aviso `js/file-system-race` corregido en `check-secrets.mjs` |
+| 12 | Sin drill de restauración real ni E2E autenticado/RLS | Media | **Pendiente F4**: requiere proyecto Supabase de pruebas o aprobación; no se ejecuta contra producción compartida |
 
 ## 4. Evidencia de línea base
 - `npm run lint` OK · `npx tsc --noEmit` OK · `npm run build` OK (Next.js 16.5.2, rutas `/`, `/reservar/[slug]`, `/api/*`).
@@ -66,5 +72,15 @@ Máximo aplicable 60 (15 dimensiones × 4). Cambios F2: D3 2→3, D4 0→3, D5 2
 - **CI (GitHub Actions):** workflow `CI` verde en `main`, run `50185275767` (commit `1edd516`): `npm ci` reproducible, lint, tipos, secretos, Vitest 17/17, build de producción, Chromium + Playwright/axe 4/4. El propio CI detectó y corrigió una desincronización de `package-lock.json` (`d8d5d4d` → `1edd516`).
 - **Cobertura de pruebas:** utilidades de agenda/formato, LoginScreen (accesibilidad, validación, credenciales inválidas), validación de `POST /api/reservar` y control de acceso de `POST /api/admin/create-user`; E2E de login, privacidad y flujo completo de reserva pública con API simulada y axe sin violaciones.
 
-## 7. Próxima reauditoría
-Al cerrar F3 (backups/RPO-RTO, rate limit compartido, monitoreo y rendimiento) y luego trimestralmente. Objetivo: superar 61 % (Sólido) cerrando D7, D12 y D13.
+## 7. Evidencia Fase 3 (rendimiento, observabilidad y operación)
+- **Local (`dd5f355`):** `npm run verify` ✅ (lint, typecheck, secretos, Vitest **26/26**, build, presupuesto de bundle), `npm run test:e2e` **4/4** ✅, `npm run check:prod` ✅.
+- **CI/CD:** CI `50187836343` (commit `5c75de2`) ✅ — incluye `npm audit --omit=dev` (0 vulnerabilidades), generación/validación de SBOM CycloneDX y publicación como artefacto, build, presupuesto y E2E; CodeQL `50187836229` ✅. CI `50188331413` (commit `dd5f355`) ✅, CodeQL `50188331498` ✅ y monitor manual `50188489116` ✅ sobre `dd5f355`.
+- **Respaldo lógico:** `npm run backup` → 14 tablas, 144 filas, 42 KB, checksum SHA-256 verificado tras releer el archivo; archivo temporal eliminado. Procedimiento y RPO/RTO en `docs/BACKUPS_Y_RECUPERACION.md`; drill de restore real pendiente en F4.
+- **Monitoreo:** `GET /api/health` → `{"status":"ok","service":"barberia","commit":"dd5f355",...}` con `no-store`; `npm run check:prod` OK en health, login, privacidad y reservas (HTTP 200, texto esperado, CSP, `frame-ancestors`, nosniff); monitor programado cada 30 min con reintentos.
+- **Rendimiento (producción, Playwright/Chromium):** TTFB 392–608 ms; LCP 832–2312 ms; CLS 0 en `/` y `/privacidad`, 0,0012 desktop / 0,0053 mobile en `/reservar/default` (antes 0,0726 / 0,3131; corregido con skeleton en `dd5f355`). Presupuesto de bundle: `/` 791 KB raw / 220 KB gzip (límite 850/240), `/reservar/[slug]` 458/137 (límite 500/150), `/privacidad` 456/137, `/_not-found` 448/134.
+- **División de `app-shell`:** 13 vistas en `web/src/components/views/`; 5 con `next/dynamic`; `app-shell.tsx` 134 KB → ~73 KB; primer render de `/` 831.935 → 810.287 bytes raw (-21,6 KB).
+- **Seguridad/privacidad:** `docs/PRIVACIDAD.md` con inventario de datos y proveedores; `logger.ts` con denylist de PII/secretos y prueba unitaria; `rate-limit.ts`/`fetch-timeout.ts` con 7 pruebas unitarias nuevas; aviso CodeQL `js/file-system-race` corregido en `check-secrets.mjs` (lectura antes de validar tamaño) en el commit de cierre.
+- **Accesibilidad en vivo tras `dd5f355`:** axe 0 violaciones en login (37 pases), privacidad (32) y reservas (37); consola sin errores.
+
+## 8. Próxima reauditoría
+Al cerrar F4 (release `v1.0.0`, drill de restore, rollback ensayado y E2E autenticado/RLS) y luego trimestralmente. Objetivo: superar 75 % manteniendo D6/D7/D8/D12/D13 y cerrando D1/D9/D11/D15.

@@ -17,6 +17,12 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 ### Pruebas
 - Nuevas pruebas unitarias de `rate-limit` (memoria, Upstash y fallback), `fetchWithTimeout`/`supabaseFetch` (timeout, reintento GET, no reintento POST) y `logger` (sanitización y `/api/health`): total 26 pruebas Vitest.
 
+### Rendimiento y operación (evidencia de cierre)
+- Portal de reservas: skeleton de carga alineado con el formulario para eliminar el layout shift; CLS baja de 0,3131 a 0,0053 en mobile y de 0,0726 a 0,0012 en desktop (`dd5f355`). Producción: TTFB 392–608 ms, LCP 832–2312 ms, CLS ≤ 0,0053.
+- CI en verde: `50187836343` (commit `5c75de2`) y `50188331413` (commit `dd5f355`); CodeQL `50187836229` y `50188331498`; monitor manual `50188489116`. Se corrigió el aviso CodeQL `js/file-system-race` en `check-secrets.mjs`.
+- `npm run check:prod` OK en `/api/health`, `/`, `/privacidad` y `/reservar/default`; axe en vivo 0 violaciones (37/32/37 pases).
+- Documentación de cierre: `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/ADRS.md`, `docs/OPERACION.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md` (40/60 = 66,7 %, Sólido) y handoff de Fase 3.
+
 ## [Sin publicar] — 2026-12-17 · Fases 0 y 1 del plan de madurez (Playbook v2)
 
 ### Añadido

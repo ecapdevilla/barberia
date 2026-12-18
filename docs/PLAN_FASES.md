@@ -11,10 +11,10 @@ Fecha de inicio: 2026-12-17.
 | Fase | Objetivo | Estado | Criterio de salida |
 |---|---|---|---|
 | **F0 · Gobierno y documentación base** | Repo operable y entendible por cualquier persona/agente | ✅ Completada | AGENTS.md, plan, auditoría, operación, changelog, handoff y licencia |
-| **F1 · Seguridad, privacidad y accesibilidad** | Cerrar brechas de seguridad, privacidad y accesibilidad detectadas | ✅ Completada | CSP activa, política de privacidad publicada, axe 0 violaciones en login y privacidad |
+| **F1 · Seguridad, privacidad y accesibilidad** | Cerrar brechas de seguridad, privacidad y accesibilidad detectadas | ✅ Completada | CSP activa, política de privacidad publicada, axe 0 violaciones en login, privacidad y reservas |
 | **F2 · Pruebas y CI** | Red de seguridad automatizada en flujos críticos | ✅ Completada | Vitest + Playwright (login, reserva pública) + GitHub Actions (lint, tsc, build, tests, secretos, axe) en verde |
-| **F3 · Rendimiento, observabilidad y operación** | Operar el sistema con métricas, backups y límites confiables | Pendiente | Backups/restore y RPO/RTO documentos + rate limit compartido + monitoreo/alertas + presupuesto de rendimiento + división de `app-shell` |
-| **F4 · Release y mejora continua** | Ciclo de vida gestionado | Pendiente | Release etiquetado, reauditoría, rollback ensayado y mantenimiento |
+| **F3 · Rendimiento, observabilidad y operación** | Operar el sistema con métricas, backups y límites confiables | ✅ Completada (con drill de restore pendiente en F4) | Backups/RPO-RTO documentados + respaldo probado, rate limit compartido + timeouts, monitoreo/alertas, presupuesto de rendimiento, `app-shell` dividido, SAST/SBOM/auditoría en CI |
+| **F4 · Release y mejora continua** | Ciclo de vida gestionado | Pendiente | Release etiquetado `v1.0.0`, drill de restore completo, rollback ensayado, reauditoría y mantenimiento |
 
 ---
 
@@ -33,7 +33,7 @@ Fecha de inicio: 2026-12-17.
 - [x] **Portal de reservas (`/reservar/[slug]`):** `role="main"` en todas las ramas, etiquetas asociadas (`htmlFor`/`id`) a servicio, barbero, fecha, nombre y teléfono, contraste de textos secundarios corregido.
 - [x] Evidencia local: `npm run lint` OK, `npx tsc --noEmit` OK, `npm run build` OK; `axe-core 4.14.1` local: login 0 violaciones, privacidad 0 violaciones.
 - [x] Evidencia en producción (Vercel): CSP presente en `/`, `/privacidad` y `/reservar/default`; `axe-core 4.14.1` en vivo: login 0 violaciones (37 pases), privacidad 0 (32 pases), portal de reservas 0 (37 pases); sin errores de consola; enlace a `/privacidad` visible en login y reservas.
-- [x] Integración con commit remoto `4cdca24` (crédito de desarrollo): se corrigió la codificación/BOM que había dañado título/descripción y se reubicó el crédito como pie fijo discreto sin romper el layout (`5a24b72`).
+- [x] Integración con commit remoto `4cdca24` (crédito de desarrollo): se corrigió la codificación/BOM que había dañado el título/descripción en `layout.tsx` y se reubicó el crédito como pie fijo discreto sin romper el layout (`5a24b72`).
 
 **Evidencia de cierre:** ver bitácora y `docs/AUDITORIA_PLAYBOOK.md`.
 
@@ -45,18 +45,28 @@ Fecha de inicio: 2026-12-17.
 - [x] Scripts `verify`, `typecheck`, `test`, `test:watch`, `test:e2e`, `check:secrets` en `web/package.json`; plantilla de Pull Request en `.github/`.
 - [x] Evidencia local: `npm run lint` ✅, `npm run typecheck` ✅, `npm run check:secrets` ✅, `npm run test` 17/17 ✅, `npm run build` ✅, `npm run test:e2e` 4/4 ✅.
 - [x] **Evidencia de CI en verde sobre `main`:** GitHub Actions run `50185275767` (commit `1edd516`) — instalación reproducible `npm ci`, lint, tipos, secretos, Vitest (17/17), build de producción, Chromium y Playwright + axe (4/4) completados en verde. Se corrigió en `1edd516` una desincronización inicial de `package.json` vs `package-lock.json` detectada por `npm ci` en CI (`d8d5d4d` introdujo las pruebas).
-- Nota: las pruebas de aislamiento RLS real entre organizaciones requieren credenciales de prueba de Supabase; quedan planificadas para F3 junto con el entorno de pruebas (no se ejecutan contra producción).
+- Nota: las pruebas de aislamiento RLS real entre organizaciones requieren credenciales de prueba de Supabase; quedan planificadas para F4 junto con el entorno de pruebas (no se ejecutan contra producción).
 
-## Fase 3 · Rendimiento, observabilidad y operación (pendiente)
-- [ ] Documentar y probar backups/restore de Supabase, RPO/RTO y plan de recuperación.
-- [ ] Reemplazar rate limit en memoria por almacén compartido (Upstash Redis) y timeouts/retries explícitos en Supabase.
-- [ ] Monitoreo de disponibilidad + alertas + observabilidad de errores (logs/métricas) y presupuesto de rendimiento (LCP/CLS/bundle).
-- [ ] Dividir `app-shell.tsx` (~137 KB) en módulos por vista y evaluar menor JS cliente.
-- [ ] Revisión de privacidad y SAST/dependencias/ SBOM en CI.
+## Fase 3 · Rendimiento, observabilidad y operación — ✅ Completada (2026-12-17, commits `5c75de2`, `dd5f355` y cierre documental)
+
+- [x] **Backups, RPO/RTO y recuperación:** `docs/BACKUPS_Y_RECUPERACION.md` con objetivos RPO/RTO (RPO ≤ 24 h; RTO ≤ 4 h para datos; ≤ 8 h para pérdida de proyecto), fuentes de respaldo, procedimientos de restore (Dashboard/PITR, `pg_dump`, JSON lógico), plan de incidentes y checklist periódica. Script `web/scripts/backup-supabase.mjs` (`npm run backup`) exporta las 14 tablas de `barberia` con verificación de checksum. **Prueba ejecutada:** 14 tablas, 144 filas, 42 KB, checksum verificado; archivo temporal eliminado. **Pendiente declarado:** drill de restauración real en proyecto de pruebas (F4, requiere credenciales o aprobación; no se toca la producción compartida).
+- [x] **Rate limit compartido + resiliencia Supabase:** `web/src/lib/rate-limit.ts` usa Upstash Redis REST (`SET key 0 EX window NX` + `INCR`) si `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` existen, con fallback a memoria por instancia si falta o falla (probado en unitarias). `web/src/lib/fetch-timeout.ts`: timeout 8 s (`SUPABASE_TIMEOUT_MS`) y `supabaseFetch` con reintento acotado solo GET/HEAD (`SUPABASE_RETRIES=1`); POST/PATCH/DELETE nunca se reintentan. Aplicado en `/api/reservar`, `/api/reservar/info`, `/api/reservar/slots` y `/api/admin/create-user`.
+- [x] **Monitoreo, alertas y observabilidad:** `GET /api/health` (estado, commit de Vercel, uptime, sin datos ni secretos, `no-store`); `.github/workflows/monitor.yml` cada 30 min + manual ejecutando `web/scripts/check-production.mjs` (health, login, privacidad, reservas; HTTP 200, texto esperado, CSP, `frame-ancestors 'self'`, nosniff) con reintentos ante fallos transitorios; `web/src/lib/logger.ts` con logs JSON de una línea y denylist de secretos/PII integrado en API routes; runbook en `docs/OPERACION.md`.
+- [x] **Presupuesto de rendimiento y métricas:** `web/scripts/check-budget.mjs` integrado en `verify` y CI con límites `/` 850 KB raw / 240 KB gzip (medido 791/220), `/reservar/[slug]` 500/150 (458/137), `/privacidad` 500/150 (456/137), `/_not-found` 500/150 (448/134). `docs/RENDIMIENTO.md` con mediciones de producción (TTFB 392–608 ms, LCP 832–2312 ms, CLS ≤ 0,0053 en todas las rutas). Se corrigió el CLS del portal de reservas (`0,3131` mobile → `0,0053`; `0,0726` desktop → `0,0012`) con skeleton alineado en `dd5f355`.
+- [x] **División de `app-shell.tsx`:** 13 vistas extraídas a `web/src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación con `next/dynamic`. `app-shell.tsx` pasa de ~134 KB / 2.776 líneas a ~73 KB / 1.692 líneas; primer render de `/` de 831.935 a 810.287 bytes raw (-21,6 KB). ADR-004 en `docs/ADRS.md`; los modales permanecen en el contenedor como trabajo futuro.
+- [x] **Privacidad y seguridad en CI:** `docs/PRIVACIDAD.md` (inventario de datos, finalidades, proveedores, controles, conservación, checklist de cambio); `npm audit --omit=dev --audit-level=high` (0 vulnerabilidades); SBOM CycloneDX generado y publicado como artefacto; workflow CodeQL (`.github/workflows/codeql.yml`, `security-extended`) en push/PR/semanal; se corrigió el único aviso de CodeQL (`js/file-system-race` en `check-secrets.mjs`) leyendo el archivo antes de validar tamaño.
+- [x] **Evidencia local:** `npm run verify` ✅ (lint, typecheck, secretos, Vitest 26/26, build, presupuesto de bundle), `npm run test:e2e` 4/4 ✅, `npm run check:prod` ✅.
+- [x] **Evidencia CI/CD:** CI `50187836343` (commit `5c75de2`) ✅ y CodeQL `50187836229` ✅; CI `50188331413` (commit `dd5f355`) ✅ y CodeQL `50188331498` ✅; monitor manual `50188489116` ✅ sobre `dd5f355`. Todos los pasos de CI en verde (incluye auditoría, SBOM, 26 tests, build, presupuesto y E2E).
+- [x] **Evidencia en producción:** `check:prod` OK en `/api/health`, `/`, `/privacidad`, `/reservar/default`; axe en vivo 0 violaciones en login (37 pases), privacidad (32) y reservas (37), `h1`/`main` y enlace de privacidad presentes, consola sin errores; `dd5f355` desplegado en Vercel.
+
+**Riesgos residuales de F3:** Upstash aún no está configurado en Vercel (rate limit activo con fallback por instancia; configurar `UPSTASH_REDIS_REST_URL`/`TOKEN` para límite global); drill de restore real pendiente (F4); el monitor depende de GitHub Actions (puede retrasarse y el cron se pausa tras 60 días sin actividad); LCP desktop en `/reservar/default` 2,31 s (dentro de 2,5 s de campo, sobre objetivo de laboratorio 2,0 s); CSP mantiene `'unsafe-inline'` por requisito de Next.js; E2E no cubre aún panel autenticado/venta.
 
 ## Fase 4 · Release y mejora continua (pendiente)
+- [ ] Drill de restore real en proyecto/esquema de pruebas + evidencia.
+- [ ] Configurar Upstash en Vercel (o confirmar fallback aceptado) y verificar rate limit compartido.
 - [ ] Versión `v1.0.0` etiquetada + changelog depurado y checklist de release.
 - [ ] Rollback ensayado en Vercel (promote/revert) y runbook de incidentes validado.
+- [ ] Pruebas de aislamiento RLS entre organizaciones con Supabase de pruebas y E2E autenticado (login/venta).
 - [ ] Reauditoría trimestral del scorecard, deuda priorizada y política de mantenimiento.
 
 ---
@@ -71,9 +81,14 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F0–F1 | Verificación en producción (Vercel) | `0867d8b` | CSP activa en `/`, `/privacidad`, `/reservar/default`; axe en vivo: login 0 (37 pases), privacidad 0 (32), reservas 0 (37); consola sin errores |
 | 2026-12-17 | F2 | Pruebas unitarias (Vitest 17), E2E (Playwright + axe 4), workflow CI y plantilla PR | `d8d5d4d` | Local: lint/typecheck/secretos/tests/build/E2E en verde |
 | 2026-12-17 | F2 | Sincronización `package.json` ↔ `package-lock.json` para `npm ci` | `1edd516` | CI en verde en `main`: run `50185275767` (lint, tipos, secretos, 17 tests, build, 4 E2E) |
+| 2026-12-17 | F3 | Resiliencia (rate limit Upstash/fallback, timeout/retry seguro), health, monitor, logger, backups, presupuesto, vistas por módulo y SAST/SBOM/audit | `5c75de2` | Local: verify (26 tests, build, budget) y E2E 4/4; backup 14 tablas/144 filas/42 KB checksum OK; CI `50187836343` y CodeQL `50187836229` en verde |
+| 2026-12-17 | F3 | Skeleton de carga en reservas (CLS) y reintentos en `check-production` | `dd5f355` | check:prod OK; axe en vivo 0/37, 0/32, 0/37; CLS mobile 0,3131→0,0053 y desktop 0,0726→0,0012; CI `50188331413`, CodeQL `50188331498`, monitor `50188489116` en verde |
+| 2026-12-17 | F3 | Cierre documental: auditoría, rendimiento, backups, privacidad, ADR, handoff y fix CodeQL en `check-secrets` | (commit de cierre) | CodeQL sin alertas abiertas; documentación actualizada con evidencia de producción |
 
 ## Riesgos abiertos
-- Sin pruebas automatizadas ni CI (F2) y sin monitoreo/backups documentados (F3).
-- `app-shell.tsx` monolítico (~137 KB) y rate limit en memoria por instancia.
-- Dependencia de Supabase compartido; requiere política de backups y RPO/RTO formal.
-- CSP usa `'unsafe-inline'` para scripts/estilos por requisito de Next.js; evaluar nonces en F3.
+- **Backups:** respaldo lógico probado, pero el drill de restauración real sigue pendiente (requiere proyecto de pruebas o aprobación; no se toca la producción compartida).
+- **Rate limit:** Upstash no configurado en Vercel todavía; el límite es por instancia hasta definir las variables (el fallback funciona).
+- **CSP:** usa `'unsafe-inline'` para scripts/estilos por requisito de Next.js; evaluar nonces en una iteración futura.
+- **Rendimiento:** LCP desktop de `/reservar/default` 2,31 s (aceptable < 2,5 s, por encima del objetivo de laboratorio 2,0 s); modales aún dentro de `app-shell.tsx` (~73 KB).
+- **Pruebas:** E2E no cubre panel autenticado/venta ni aislamiento RLS real entre organizaciones.
+- **Monitoreo:** depende de GitHub Actions (retrasos de cron y pausa tras 60 días sin actividad); revisar mensualmente.

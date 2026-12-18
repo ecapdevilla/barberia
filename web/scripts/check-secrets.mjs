@@ -38,9 +38,8 @@ for (const file of files) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
   if (/package-lock\.json$/.test(rel)) continue;
   if (rel.endsWith(".env.local") || rel.endsWith(".env")) continue; // local, ignorado por Git; nunca se commitea
-  const stat = fs.statSync(file);
-  if (stat.size > MAX_BYTES) continue;
   const buf = fs.readFileSync(file);
+  if (buf.length > MAX_BYTES) continue;
   if (buf.includes(0)) continue;
   const text = buf.toString("utf8");
   scanned++;
