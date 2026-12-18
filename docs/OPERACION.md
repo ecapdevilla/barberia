@@ -4,7 +4,7 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 
 ## Arquitectura operativa
 - **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel (proyecto `barberia`, root directory `web`): https://barberia-three-sigma.vercel.app
-- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 13 migraciones SQL en `web/supabase/migrations/` (última `0013_fix_rls_helpers_and_tenant_uniques.sql`; **pendiente aplicar en producción**, ver `docs/RELEASE.md`).
+- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 13 migraciones SQL en `web/supabase/migrations/` (última `0013_fix_rls_helpers_and_tenant_uniques.sql`, aplicada y verificada en producción el 2026-12-17 con backup previo).
 - **Rate limit:** Upstash Redis REST opcional (`UPSTASH_REDIS_REST_*`) con fallback a memoria por instancia.
 - **Monitoreo:** `/api/health` + workflow `.github/workflows/monitor.yml` cada 30 min (GitHub Actions); logs estructurados JSON en Vercel Runtime Logs.
 - **Costo:** Vercel + Supabase (+ Upstash free tier si se configura) según plan vigente del titular.

@@ -39,4 +39,4 @@
 
 - Fechas `YYYY-MM-DD`, horas `HH:MM` (bloques de 30 min, atención 09:00–20:00).
 - Estados de cita: `pendiente`, `confirmada`, `atendida`, `no_show`, `cancelada`.
-- Migraciones SQL incrementales en `supabase/migrations/` (última: `0013_fix_rls_helpers_and_tenant_uniques.sql`, pendiente de aplicar en Supabase producción).
+- Migraciones SQL incrementales en `supabase/migrations/` (última: `0013_fix_rls_helpers_and_tenant_uniques.sql`, aplicada en Supabase producción el 2026-12-17).

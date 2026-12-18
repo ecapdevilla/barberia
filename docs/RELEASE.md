@@ -16,9 +16,9 @@ Proceso de liberación y política de mantenimiento (Fase 4, 2026-12-17).
 - Operación: `/api/health`, monitor programado, backups con checksum, drill de restore local con 144 filas restauradas y RLS verificado, migración `0013` de fix RLS/unicidad por organización.
 - Accesibilidad y rendimiento: 0 violaciones axe en login, privacidad y reservas; CLS ≤ 0,0053; presupuesto de bundle en CI.
 
-### Acción pendiente de base de datos (release)
-- **Aplicar `web/supabase/migrations/0013_fix_rls_helpers_and_tenant_uniques.sql`** en el proyecto Supabase de producción compartido desde SQL Editor (o `psql` con la connection string), con backup previo (`cd web && npm run backup`) y aprobación humana. Es idempotente; re-otorga `EXECUTE` de helpers RLS a `authenticated/service_role` y cambia `UNIQUE` globales de `clientes.telefono` y `cierres_caja.fecha` a compuestos por `organizacion_id`. Ver `docs/BACKUPS_Y_RECUPERACION.md` sección 8.
-- Configurar `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` en Vercel para rate limit global (opcional; sin ellas funciona el fallback por instancia).
+### Acción de base de datos del release (completada)
+- **`0013` aplicada en producción el 2026-12-17:** `web/supabase/migrations/0013_fix_rls_helpers_and_tenant_uniques.sql` ejecutada en SQL Editor del proyecto `uprtvwsmxtrdjnwimiux` con backup lógico previo (`backups/barberia-backup-2026-12-18T00-51-42.json`, 144 filas, checksum verificado) y resultado `Success. No rows returned`. Verificación: `authenticated` con EXECUTE en `current_org_id`, `anon` sin EXECUTE, constraints `clientes_org_telefono_key (organizacion_id, telefono)` y `cierres_caja_org_fecha_key (organizacion_id, fecha)`; `check:prod` OK y `/api/reservar/info?slug=default` 200. Evidencia en `docs/BACKUPS_Y_RECUPERACION.md` sección 8.
+- **Opcional:** configurar `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` en Vercel para rate limit global (sin ellas funciona el fallback por instancia).
 
 ## 2. Versionado
 - **SemVer** (`MAYOR.MENOR.PARCHE`): `MAYOR` para cambios incompatibles de API/DB/contratos; `MENOR` para funcionalidades compatibles; `PARCHE` para correcciones.
@@ -35,8 +35,8 @@ Proceso de liberación y política de mantenimiento (Fase 4, 2026-12-17).
 - [x] `npm run check:prod` OK en `/api/health`, `/`, `/privacidad`, `/reservar/default`; axe en vivo 0 violaciones.
 - [x] Rollback ensayado en Vercel (ver sección 4) y runbook en `docs/OPERACION.md`.
 - [x] `CHANGELOG.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, handoff y READMEs actualizados.
-- [ ] Migración `0013` aplicada en Supabase producción (acción humana pendiente; ver arriba).
-- [ ] Revisión trimestral programada (dependencias, RLS, accesos, backups, scorecard).
+- [x] Migración `0013` aplicada y verificada en Supabase producción (2026-12-17; ver arriba).
+- [ ] Revisión trimestral programada (2026-03-17): dependencias, RLS, accesos, backups, scorecard.
 
 ## 4. Rollback ensayado en Vercel (2026-12-17)
 Procedimiento usado con Vercel MCP (`request_promote`), sin rebuild y sin tocar Git:
@@ -54,5 +54,5 @@ Procedimiento usado con Vercel MCP (`request_promote`), sin rebuild y sin tocar 
 - **Dependencias:** revisar `npm outdated` y actualizaciones de Next.js/React/Supabase mensualmente; cambios mayores se planifican como release menor/mayor con verificación completa.
 - **Backups:** respaldo lógico semanal fuera del repositorio (cifrado) y antes de cada migración; revisar backups/PITR de Supabase según plan.
 - **Monitoreo:** revisar mensualmente que el workflow `Monitor de producción` siga activo (GitHub pausa cron tras 60 días sin actividad) y los hallazgos de CodeQL.
-- **Revisión trimestral:** RLS/migraciones, rotación de llaves, privacidad, rendimiento, scorecard del Playbook y deuda priorizada.
+- **Revisión trimestral (próxima 2027-03-17):** RLS/migraciones, rotación de llaves, privacidad, rendimiento, scorecard del Playbook y deuda priorizada.
 - **Soporte:** Estiben Rafael Capdevilla Pacheco — estiben.capdevilla@gmail.com.

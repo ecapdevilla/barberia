@@ -14,7 +14,7 @@ Primera versión estable del sistema de gestión y portal de reservas, con el pl
 - **Resiliencia:** rate limit de reservas con Upstash Redis REST y fallback a memoria (`web/src/lib/rate-limit.ts`), timeout de 8 s y reintento solo GET/HEAD (`web/src/lib/fetch-timeout.ts`).
 - **Backups y recuperación:** `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO y procedimientos; `npm run backup` (14 tablas, checksum SHA-256) y `npm run restore` (dry-run por defecto, transacción con `ON CONFLICT DO NOTHING`, bloqueo de destino producción).
 - **Pruebas de datos/RLS:** `web/supabase/tests/local_auth_stub.sql` y `rls_isolation.sql`; job `rls` en CI con PostgreSQL 17 que aplica migraciones `0001`–`0013` y verifica aislamiento entre dos organizaciones en las 14 tablas.
-- **Migración `0013`:** re-otorga `EXECUTE` de helpers RLS a `authenticated/service_role` y reemplaza `UNIQUE` globales de `clientes.telefono` y `cierres_caja.fecha` por compuestos con `organizacion_id` (hallazgos del drill de restore/RLS). *Pendiente aplicar en el proyecto Supabase de producción compartido.*
+- **Migración `0013`:** re-otorga `EXECUTE` de helpers RLS a `authenticated/service_role` y reemplaza `UNIQUE` globales de `clientes.telefono` y `cierres_caja.fecha` por compuestos con `organizacion_id` (hallazgos del drill de restore/RLS). **Aplicada y verificada en Supabase producción el 2026-12-17** con backup lógico previo.
 - **Documentación:** `AGENTS.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/ADRS.md`, `docs/RELEASE.md`, handoffs, `LICENSE` y `CHANGELOG.md`.
 
 ### Seguridad
@@ -45,7 +45,7 @@ Primera versión estable del sistema de gestión y portal de reservas, con el pl
 - `docs/RELEASE.md` con notas de `v1.0.0`, checklist de release, SemVer y política de mantenimiento.
 - Rollback ensayado en Vercel: promoción de `a057aa5` (F3) y restauración a `48ff80f` (F4) con `check:prod` y health check verificados en ambos estados.
 - Drill de restore local (PostgreSQL 17): 14/14 tablas restauradas con conteos idénticos (144 filas), RLS aislado en las 14 tablas, unicidad por organización verificada; cluster temporal eliminado.
-- Migración `0013` aplicada en el drill local; **pendiente de aplicar en Supabase producción** (ver `docs/BACKUPS_Y_RECUPERACION.md`).
+- Migración `0013` aplicada en el drill local, en CI y **en Supabase producción el 2026-12-17** con backup lógico previo (`backups/barberia-backup-2026-12-18T00-51-42.json`, 144 filas); verificación en producción: `authenticated` con EXECUTE, `anon` sin EXECUTE y constraints compuestos activos (ver `docs/BACKUPS_Y_RECUPERACION.md`).
 
 ### Correcciones
 - Integración del crédito de desarrollo del commit remoto `4cdca24`: se corrigió la codificación/BOM que dañaba título/descripción en `layout.tsx` y se ubicó como pie fijo discreto accesible (`5a24b72`).
@@ -53,7 +53,6 @@ Primera versión estable del sistema de gestión y portal de reservas, con el pl
 - `check-secrets.mjs`: lectura del archivo antes de validar tamaño para eliminar condición de carrera (`js/file-system-race` de CodeQL).
 
 ### Conocido / próximos pasos
-- Aplicar migración `0013` en Supabase producción (acción humana con backup previo).
 - Configurar Upstash en Vercel para rate limit global (sin ello opera el fallback por instancia).
 - E2E autenticado del panel/venta y drill de restore en un proyecto Supabase de pruebas remoto.
 - CSP sin `'unsafe-inline'` (nonces) y extracción de modales fuera de `app-shell.tsx`.

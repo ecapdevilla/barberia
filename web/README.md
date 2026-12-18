@@ -95,7 +95,7 @@ web/
 
 ### Migraciones
 
-Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → `0013`) desde el SQL Editor de Supabase o con `psql` usando la cadena de conexión del proyecto. La migración `0012_profiles_master_hardening.sql` endurece perfiles/invitaciones; `0013_fix_rls_helpers_and_tenant_uniques.sql` re-otorga EXECUTE de helpers RLS a `authenticated/service_role` y corrige la unicidad por organización de `clientes.telefono` y `cierres_caja.fecha` (**pendiente de aplicar en producción**). En PostgreSQL local limpio, aplicar las migraciones con `PGOPTIONS="-c check_function_bodies=off"` (ver `docs/BACKUPS_Y_RECUPERACION.md`).
+Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → `0013`) desde el SQL Editor de Supabase o con `psql` usando la cadena de conexión del proyecto. La migración `0012_profiles_master_hardening.sql` endurece perfiles/invitaciones; `0013_fix_rls_helpers_and_tenant_uniques.sql` re-otorga EXECUTE de helpers RLS a `authenticated/service_role` y corrige la unicidad por organización de `clientes.telefono` y `cierres_caja.fecha` (aplicada en producción el 2026-12-17). En PostgreSQL local limpio, aplicar las migraciones con `PGOPTIONS="-c check_function_bodies=off"` (ver `docs/BACKUPS_Y_RECUPERACION.md`).
 
 ## Despliegue en Vercel
 

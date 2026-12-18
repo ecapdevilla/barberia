@@ -12,12 +12,14 @@
 | Tras Fases 0–1 | 21 / 60 | **35,0 %** | Básico con deuda riesgosa |
 | Tras Fases 0–2 | 27 / 60 | **45,0 %** | Básico con deuda riesgosa |
 | Tras Fases 0–3 | 40 / 60 | **66,7 %** | Sólido (61–80 %) |
-| **Tras Fases 0–4 (release `v1.0.0`)** | **43 / 60** | **71,7 %** | **Sólido** |
+| Tras Fases 0–4 (release `v1.0.0`) | 43 / 60 | **71,7 %** | Sólido |
+| **Tras aplicar `0013` en producción (2026-12-17)** | **44 / 60** | **73,3 %** | **Sólido** |
 
 Máximo aplicable 60 (15 dimensiones × 4).
 - Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3.
 - Cambios F3: D2 2→3, D6 1→3, D7 0→3, D8 2→3, D9 1→2, D12 2→3, D13 0→3, D15 1→2.
 - Cambios F4: D5 3→4 (release `v1.0.0` etiquetado + rollback ensayado), D13 3→4 (drill de restore real + script + RLS en CI), D15 2→3 (changelog depurado, checklist de release y política de mantenimiento).
+- Cambio post-release: D8 3→4 (migración `0013` aplicada y verificada en Supabase producción, con backup previo y RLS/migraciones automatizadas en CI).
 
 ## 2. Scorecard (15 dimensiones)
 
@@ -30,7 +32,7 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | D5 | CI/CD, releases y entornos | 2 | 3 | 3 | **4** | Vercel + GitHub Actions (lint, tipos, secretos, audit, SBOM, tests, build, budget, E2E, RLS), CodeQL, monitor, release `v1.0.0`, changelog y rollback ensayado en producción |
 | D6 | Errores y resiliencia | 1 | 1 | 3 | **3** | Rate limit Upstash con fallback probado, timeout 8 s, reintento seguro GET/HEAD, mutaciones sin reintento, logs JSON sanitizados; brecha: Upstash sin configurar en Vercel |
 | D7 | Observabilidad y operación | 0 | 0 | 3 | **3** | `/api/health`, monitor cada 30 min con alerta por fallo, logs JSON en Vercel, runbook `docs/OPERACION.md`; brecha: sin APM/RUM de terceros (decisión de privacidad) |
-| D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **3** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org); RLS y migraciones verificadas en CI y drill; brecha: 0013 pendiente aplicar en Supabase producción y D1/D9 sin formalizar |
+| D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **4** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org, **aplicada y verificada en producción el 2026-12-17** con backup previo); migraciones y aislamiento RLS automatizados en CI (PostgreSQL 17) y drill de restore/RLS local; brecha menor: D1/D9 sin formalizar |
 | D9 | Integraciones y contratos | 1 | 1 | 2 | **2** | Rutas API, health y variables documentadas en `web/docs/arquitectura.md` y READMEs; sin OpenAPI ni pruebas de contrato formales |
 | D10 | Seguridad, privacidad y cumplimiento | 2 | 3 | 3 | **3** | CSP, HSTS Vercel, service key solo servidor, JWT + master, RLS verificada en SQL, 0 secretos; CI con audit/SBOM/CodeQL (0 alertas); `/privacidad` + `docs/PRIVACIDAD.md`; brecha: CSP con `'unsafe-inline'` (nonces pendientes) |
 | D11 | UX y accesibilidad | 1 | 2 | 2 | **2** | 0 violaciones axe en local y producción (login 37 pases, privacidad 32, reservas 37), h1/main, contraste corregido, skeleton de carga; brecha: revisión con usuarios y E2E del panel autenticado |
@@ -54,7 +56,7 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | 9 | Botones “Cerrar sesión” dentro de formularios sin `type` | Baja (bug funcional) | **Corregido** en F1 (`type="button"`) |
 | 10 | CLS alto en `/reservar/[slug]` (0,3131 mobile) por pantalla de carga centrada | Media (UX) | **Corregido en F3** (`dd5f355`): skeleton alineado, CLS 0,0053 mobile / 0,0012 desktop |
 | 11 | Sin auditoría de dependencias, SAST ni SBOM en CI | Media (seguridad) | **Corregido en F3**: `npm audit` (0 vulnerabilidades), SBOM CycloneDX artefacto, CodeQL verde con 0 alertas; aviso `js/file-system-race` corregido |
-| 12 | RLS no verificada en base limpia; migración 0005 con orden frágil, 0009 revocaba EXECUTE de helpers y `UNIQUE` globales impedían multi-org | Alta (datos/seguridad) | **Corregido en F4**: job `rls` en CI (migraciones + aislamiento 14 tablas), migración `0013` (EXECUTE + `UNIQUE` compuestos); **0013 pendiente aplicar en Supabase producción** |
+| 12 | RLS no verificada en base limpia; migración 0005 con orden frágil, 0009 revocaba EXECUTE de helpers y `UNIQUE` globales impedían multi-org | Alta (datos/seguridad) | **Corregido en F4**: job `rls` en CI (migraciones + aislamiento 14 tablas), migración `0013` (EXECUTE + `UNIQUE` compuestos) **aplicada y verificada en Supabase producción el 2026-12-17** (`auth_cur_org=true`, `anon_cur_org=false`, constraints compuestos activos) |
 | 13 | Sin release formal, changelog depurado ni rollback ensayado | Media | **Corregido en F4**: `v1.0.0` tag + GitHub Release, `CHANGELOG.md`, `docs/RELEASE.md`, rollback `a057aa5` ↔ `48ff80f` verificado en Vercel |
 | 14 | Sin E2E autenticado del panel/venta ni drill remoto en Supabase de pruebas | Media | **Backlog posterior a v1.0.0** (no bloqueante; RLS cubierta por SQL en CI) |
 
@@ -91,8 +93,9 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **RLS y multi-tenant (drill local):** `rls_isolation.sql` → usuarios A y B solo ven su organización en las 14 tablas; UPDATE/DELETE/INSERT cruzados bloqueados; UPDATE propio permitido; `ROLLBACK` sin residuos. Tras `0013`: mismo teléfono de cliente y misma fecha de cierre permitidos en 2 organizaciones (`clientes_org_telefono_key`, `cierres_caja_org_fecha_key`) y helpers RLS ejecutables por `authenticated` (anon revocado).
 - **CI (`48ff80f`):** run `50191683782` ✅ con dos jobs: `quality` (lint, tipos, secretos, audit, SBOM, 26 tests, build, budget, E2E 4/4) y `rls` (PostgreSQL 17, migraciones `0001`–`0013`, `rls_isolation.sql`, 43 s). CodeQL `50191683734` ✅; 0 alertas abiertas.
 - **Rollback ensayado en Vercel:** promote de `dpl_DQL5LnAUWeoD6ZY8ggCwMpvDcgWk` (`a057aa5`) → health `a057aa5` y `check:prod` OK; re-promote de `dpl_8vgLJ4VPQ9ZJvyTyxgvt4hkdGeJf` (`48ff80f`) → health `48ff80f` y `check:prod` OK. Sin rebuild ni cambios de datos.
-- **Release:** `web/package.json`/lock `1.0.0`, `CHANGELOG.md` depurado, `docs/RELEASE.md` (notas, checklist, SemVer, mantenimiento), tag anotado `v1.0.0` y GitHub Release; scorecard final **43/60 = 71,7 %**.
-- **Acción humana pendiente:** aplicar `web/supabase/migrations/0013_fix_rls_helpers_and_tenant_uniques.sql` en el proyecto Supabase de producción compartido (con backup previo) y, opcionalmente, configurar Upstash en Vercel.
+- **Release:** `web/package.json`/lock `1.0.0`, `CHANGELOG.md` depurado, `docs/RELEASE.md` (notas, checklist, SemVer, mantenimiento), tag anotado `v1.0.0` (commit `89a56e5`) y GitHub Release; scorecard al release **43/60 = 71,7 %**.
+- **Migración `0013` aplicada en producción (post-release, 2026-12-17):** backup lógico previo en `backups/barberia-backup-2026-12-18T00-51-42.json` (144 filas, checksum `27e7f18e…a66b9`, ignorado por Git); ejecución en SQL Editor de Supabase (cuenta EstibenCapdevilla, proyecto `uprtvwsmxtrdjnwimiux`, org `drogueria`) → `Success. No rows returned`; verificación: `auth_cur_org=true`, `anon_cur_org=false`, `clientes_org_telefono_key UNIQUE (organizacion_id, telefono)`, `cierres_caja_org_fecha_key UNIQUE (organizacion_id, fecha)`; `npm run check:prod` OK y `/api/reservar/info?slug=default` HTTP 200. Scorecard final **44/60 = 73,3 %**.
+- **Pendiente opcional:** configurar Upstash en Vercel para rate limit global; el fallback por instancia sigue activo.
 
 ## 9. Próxima reauditoría
-Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (aplicar `0013` en producción, Upstash, E2E autenticado, drill remoto, matriz de requisitos, OpenAPI, nonces CSP, extraer modales). Objetivo: superar 80 % manteniendo D5/D13 y cerrando D1/D4/D7/D9/D11/D12/D15.
+Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, E2E autenticado, drill remoto en proyecto de pruebas, matriz de requisitos, OpenAPI, nonces CSP, extraer modales). Objetivo: superar 80 % manteniendo D5/D8/D13 y cerrando D1/D4/D7/D9/D11/D12/D15.
