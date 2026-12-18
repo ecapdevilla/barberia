@@ -34,6 +34,8 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 ## Desplegar y verificar
 - **Despliegue:** push a `main` (Vercel construye `web/`) o `vercel deploy --prod` desde la raíz del repo.
 - **Verificación automática post-despliegue:** `cd web && npm run check:prod` comprueba `/api/health`, `/`, `/privacidad` y `/reservar/default` (HTTP 200, texto esperado, CSP, `frame-ancestors 'self'`, `X-Content-Type-Options: nosniff`). Se ejecuta manualmente o en cualquier momento.
+- **E2E contra producción (sin escrituras reales):** `cd web && npm run test:e2e:prod` ejecuta Playwright + axe contra el dominio de producción con Supabase y `/api/reservar` simulados en el navegador (7 pruebas: públicas, panel autenticado/venta, axe de 13 vistas y 13 modales). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e:prod`.
+- **Seguridad:** política de divulgación en `SECURITY.md`; modelo de amenazas, OWASP y checklist de pentest en `docs/SEGURIDAD.md`.
 - **Verificación manual:** abrir `/` (login), `/privacidad`, `/reservar/default`; revisar consola sin errores; probar login y una reserva de prueba si hay datos de prueba disponibles.
 - **Migraciones Supabase:** aplicar en orden desde el SQL Editor o `psql`; antes de cambios destructivos, backup lógico (`npm run backup`) + backup de Supabase y aprobación humana.
 

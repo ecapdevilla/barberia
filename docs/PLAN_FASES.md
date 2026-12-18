@@ -89,8 +89,10 @@ Fecha de inicio: 2026-12-17.
 - [x] **Contrato runtime completo de reservas:** `openapi.test.ts` (7 pruebas) valida health 200, errores 400/401 de las 5 rutas, y con Supabase simulado info 200, slots 200, reservar 200, 409 (cruce) y 429 (rate limit) contra los esquemas OpenAPI. Total **37 tests Vitest**.
 - [x] **CSP `style-src` restringido:** `style-src 'self'` (sin `'unsafe-inline'`) + `style-src-attr 'unsafe-inline'` para atributos `style` inline; 0 etiquetas `<style>` inline en `/` y `/privacidad`; `proxy.test.ts` actualizado.
 - [x] **Modales con carga diferida:** los 13 modales usan `next/dynamic` y se descargan al abrirse; `/` baja a **770 KB raw / 219 KB gzip** (antes 804/224; -34 KB raw), presupuesto CI 850/240 OK.
+- [x] **E2E contra producción:** `npm run test:e2e:prod` (Playwright+axe contra `barberia-three-sigma.vercel.app`, Supabase y `/api/reservar` simulados en navegador, sin escrituras reales) → **7/7 en verde**.
+- [x] **Revisión de seguridad y política:** `SECURITY.md` (divulgación responsable/alcance) y `docs/SEGURIDAD.md` (activos, superficie de ataque, OWASP Top 10, CSP, secretos, incidentes y checklist de pentest).
 - [ ] **Pendiente (no bloqueante):** migrar atributos `style` inline a clases/CSS para retirar `style-src-attr 'unsafe-inline'`; drill de restore/E2E en proyecto Supabase real de pruebas; revisión de accesibilidad con usuarios y pentest externo.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **7/7** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **7/7** ✅ (Chrome local), `npm run test:e2e:prod` **7/7** ✅, `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
 
 ---
 
@@ -118,6 +120,7 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F5 (iteración 5) | CSP con nonce por petición + `strict-dynamic` sin `unsafe-inline` en scripts; `not-found` dinámico; merge PR Dependabot #1 | `3993717` + `cf1d68c` | Local: 36 tests, 6 E2E, verify ✅, nonce en script y header coincidentes; CI `50204430866` ✅, CodeQL `50204430839` ✅ (0 alertas); deploy `3993717` con `check:prod` OK; perf live TTFB 280–480 ms / LCP 836–2080 ms / CLS ≤0,0012 |
 | 2026-12-17 | F5 (iteración 6) | 3 modales restantes extraídos (13/13), axe de los 13 modales y contrato runtime de reservas 200/409/429 | `da5110a` | Local: 37 tests, 7 E2E, verify ✅; axe 0 violaciones en 13 vistas y 13 modales; `app-shell` 29,1 KB / 682 líneas; CI `50206557110` ✅ (quality + rls), CodeQL `50206557044` ✅ (0 alertas); deploy `da5110a` con `check:prod` OK |
 | 2026-12-17 | F5 (iteración 7) | CSP `style-src 'self'` + `style-src-attr` y modales con `next/dynamic` (bundle `/` 770 KB raw / 219 KB gzip) | `aee5f83` | Local: 37 tests, 7 E2E, verify ✅; 0 etiquetas `<style>` inline; presupuesto OK; CI `50207468862` ✅ (quality + rls), CodeQL `50207468674` ✅ (0 alertas); deploy `aee5f83` con `check:prod` OK y CSP en vivo |
+| 2026-12-17 | F5 (iteración 8) | E2E contra producción (`test:e2e:prod`) + `SECURITY.md` y revisión de seguridad/OWASP | (commit de esta iteración) | `npm run test:e2e:prod` 7/7 en vivo (backend simulado, sin escrituras); docs de seguridad y checklist de pentest; CI/CodeQL en cierre |
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.

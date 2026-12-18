@@ -20,7 +20,8 @@
 | Post v1.0.0 iteración 4: axe 13 vistas, contrato runtime y 10 modales extraídos (2026-12-17) | 51 / 60 | **85,0 %** | Avanzado (81–100 %) |
 | Post v1.0.0 iteración 5: CSP con nonce + Dependabot #1 mergeado (2026-12-17) | 52 / 60 | **86,7 %** | Avanzado (81–100 %) |
 | Post v1.0.0 iteración 6: 13/13 modales, axe de modales y contrato runtime completo (2026-12-17) | 54 / 60 | **90,0 %** | Avanzado (81–100 %) |
-| **Post v1.0.0 iteración 7: CSP style-src restringido y modales lazy (2026-12-17)** | **55 / 60** | **91,7 %** | **Avanzado (81–100 %)** |
+| Post v1.0.0 iteración 7: CSP style-src restringido y modales lazy (2026-12-17) | 55 / 60 | **91,7 %** | Avanzado (81–100 %) |
+| **Post v1.0.0 iteración 8: E2E en producción + política/revisión de seguridad (2026-12-17)** | **55 / 60** | **91,7 %** | **Avanzado (81–100 %)** |
 
 Máximo aplicable 60 (15 dimensiones × 4).
 - Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3.
@@ -122,7 +123,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **CI/CodeQL iteración 6 (`da5110a`):** CI `50206557110` ✅ (quality con 37 tests + 7 E2E, build, budget y job `rls` PostgreSQL 17) y CodeQL `50206557044` ✅ (0 alertas abiertas); deploy `da5110a` en producción y `check:prod` OK (health reporta `da5110a`).
 - **Iteración 7 (CSP style-src restringido + modales lazy):** `proxy.ts` emite `style-src 'self'` (sin `'unsafe-inline'`) y `style-src-attr 'unsafe-inline'` solo para atributos `style` inline; verificado 0 etiquetas `<style>` inline en `/` y `/privacidad`. Los 13 modales se cargan con `next/dynamic`; `/` baja a **770 KB raw / 219 KB gzip** (antes 804/224; -34 KB raw). 37 tests + 7 E2E en verde local; `verify` ✅.
 - **CI/CodeQL iteración 7 (`aee5f83`):** CI `50207468862` ✅ (quality con 37 tests + 7 E2E, build, budget y job `rls` PostgreSQL 17) y CodeQL `50207468674` ✅ (0 alertas abiertas); deploy `aee5f83` en producción con `check:prod` OK y CSP en vivo `style-src 'self'` + `style-src-attr 'unsafe-inline'`.
-- **Scorecard:** **55/60 = 91,7 % (Avanzado)**; brechas restantes: `style-src-attr 'unsafe-inline'` por atributos inline, revisión con usuarios/pentest, drill remoto en proyecto Supabase de pruebas y SLA formal.
+- **Iteración 8 (E2E contra producción + revisión de seguridad):** `npm run test:e2e:prod` ejecuta la suite Playwright+axe contra `https://barberia-three-sigma.vercel.app` con Supabase y `/api/reservar` simulados en el navegador (sin escrituras reales) → **7/7 en verde**. Nuevos `SECURITY.md` (divulgación responsable/alcance) y `docs/SEGURIDAD.md` (activos, superficie de ataque, mapeo OWASP Top 10, CSP y excepciones, secretos, incidentes y checklist previo a pentest). Sin cambios de score (D10/D11/D15 ya en 4); brecha de pentest externo queda preparada y documentada.
+- **Scorecard:** **55/60 = 91,7 % (Avanzado)**; brechas restantes: `style-src-attr 'unsafe-inline'` por atributos inline, revisión con usuarios/pentest externo, drill remoto en proyecto Supabase de pruebas y SLA formal.
 
 ## 10. Próxima reauditoría
 Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (migrar atributos `style` inline, revisión con usuarios/pentest, drill remoto, SLA formal). Objetivo: mantener ≥ 91 % y cerrar D7/D14.

@@ -17,7 +17,8 @@
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "verify": "npm run lint && npm run typecheck && npm run check:secrets && npm run test && npm run build && npm run check:budget",
     "backup": "node scripts/backup-supabase.mjs",
-    "restore": "node scripts/restore-supabase.mjs"
+    "restore": "node scripts/restore-supabase.mjs",
+    "test:e2e:prod": "node scripts/test-e2e-prod.mjs"
   },
   "engines": {
     "node": ">=22.0.0"
