@@ -16,7 +16,7 @@ No publiques detalles explotables ni accedas a datos de otras organizaciones ant
 ## Prácticas de seguridad vigentes
 - **Secretos:** `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; `.env*` ignorado por Git; escaneo de secretos en CI y en `npm run verify`.
 - **Autenticación/autorización:** Supabase Auth + perfiles por rol; RLS por `organizacion_id` probada en CI con PostgreSQL 17; creación de usuarios solo para `master` vía JWT + service role en servidor.
-- **Cabeceras:** CSP con nonce por petición y `strict-dynamic` en scripts y `style-src 'self'` estricto (`proxy.ts`; sin estilos inline), `frame-ancestors 'self'`, `object-src 'none'`, HSTS de Vercel, nosniff, Referrer-Policy y Permissions-Policy.
+- **Cabeceras:** CSP con nonce por petición y `strict-dynamic` en scripts y `style-src 'self'` estricto (`proxy.ts`; sin estilos inline), `frame-ancestors 'self'`, `object-src 'none'`, HSTS de Vercel, `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` y `X-Permitted-Cross-Domain-Policies: none`; el monitor de producción valida CSP estricta, ausencia de estilos inline y todas las cabeceras.
 - **Resiliencia:** rate limit compartido con Upstash Redis + fallback; timeouts y reintentos seguros solo en lecturas; logs JSON sin datos personales.
 - **Cadena de suministro:** CI con `npm audit --omit=dev --audit-level=high`, SBOM CycloneDX, CodeQL (`security-extended`) y Dependabot semanal.
 - **Recuperación:** backups con checksum, restore probado en drill local y RPO/RTO en `docs/BACKUPS_Y_RECUPERACION.md`.

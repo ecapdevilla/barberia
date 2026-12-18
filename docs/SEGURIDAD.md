@@ -24,7 +24,7 @@ Revisión interna (preparación de pentest) al cierre de la iteración 8, 2026-1
 | A02 Fallos criptográficos | Mitigado | HTTPS/HSTS Vercel; claves Supabase gestionadas; sin criptografía propia; secretos fuera del repo |
 | A03 Inyección | Mitigado | Consultas parametrizadas (PostgREST/Supabase); validación estricta de entradas; sin SQL dinámico en la app |
 | A04 Diseño inseguro | Mitigado | Separación cliente/servidor; service key solo servidor; rate limit; RLS; ADR documentados |
-| A05 Configuración incorrecta | Mitigado | CSP con nonce, `style-src 'self'` estricto (sin inline), `frame-ancestors 'self'`, `object-src 'none'`, `nosniff`, Permissions-Policy; sin `x-powered-by`; `.env*` ignorado |
+| A05 Configuración incorrecta | Mitigado | CSP con nonce, `style-src 'self'` estricto (sin inline), `frame-ancestors 'self'`, `object-src 'none'`, `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `COOP`/`CORP: same-origin`, `X-Permitted-Cross-Domain-Policies: none`; HSTS de Vercel; sin `x-powered-by`; `.env*` ignorado; verificación continua con `check:prod` |
 | A06 Componentes vulnerables | Mitigado | `npm audit --omit=dev` en CI (0 altas), SBOM CycloneDX, Dependabot semanal, CodeQL |
 | A07 Fallos de identificación/autenticación | Mitigado | Supabase Auth; perfil activo; sin login propio; sesiones persistidas por SDK; pendiente política MFA del proveedor |
 | A08 Fallos de integridad de datos/software | Mitigado | `npm ci` con lockfile; SBOM; CodeQL; revisión de PRs; Dependabot; sin scripts postinstall propios |
@@ -35,6 +35,7 @@ Revisión interna (preparación de pentest) al cierre de la iteración 8, 2026-1
 - `script-src 'self' 'nonce-…' 'strict-dynamic'` en producción (nonce único por petición generado en `proxy.ts`); `'unsafe-eval'` y WebSocket local solo en desarrollo.
 - `style-src 'self'` estricto, sin `'unsafe-inline'` ni `style-src-attr`: 363 estilos estáticos viven en `web/src/app/migrated.css` y 45 dinámicos se aplican por CSSOM/refs (`ColorAvatar`, Agenda, Reportes, Análisis, estados); 0 atributos `style` en TSX y en HTML SSR.
 - `connect-src`/`img-src` limitados a self + `*.supabase.co`; `frame-ancestors 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `upgrade-insecure-requests` en producción.
+- Cabeceras adicionales en `next.config.mjs`: `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-Permitted-Cross-Domain-Policies: none`; HSTS lo añade Vercel. `check:prod` (monitor cada 30 min) falla si alguna falta o si el HTML contiene `style="`/`<style>`.
 - Las páginas son dinámicas para permitir el nonce; el impacto medido en rendimiento es aceptable (`docs/RENDIMIENTO.md`).
 
 ## 5. Gestión de secretos y accesos

@@ -44,12 +44,12 @@ npm run build         # build de producción
 npm run start         # servir build de producción
 npm run lint          # ESLint (flat config)
 npm run typecheck     # tsc --noEmit
-npm run test          # Vitest (37: unitarias/componente/API + contrato OpenAPI con validación runtime + proxy CSP)
+npm run test          # Vitest (41: unitarias/componente/API + contrato OpenAPI con validación runtime + proxy CSP + validadores de check-production)
 npm run test:e2e      # Playwright + axe (9: 5 públicas + panel autenticado/venta + axe de 13 vistas y 13 modales + teclado/foco; local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
 npm run test:e2e:prod # Playwright + axe contra producción con backend simulado (sin escrituras reales)
 npm run check:secrets # escaneo de secretos en el repo
 npm run check:budget  # presupuesto de JS cliente tras el build
-npm run check:prod    # disponibilidad, health y cabeceras de producción
+npm run check:prod    # disponibilidad, health no-store, CSP estricta, 0 estilos inline y cabeceras/HSTS de producción
 npm run audit:prod    # npm audit --omit=dev --audit-level=high
 npm run backup        # respaldo lógico JSON del esquema barberia (requiere .env.local)
 npm run restore -- <backup.json> --database-url "postgresql://..." [--apply]  # dry-run por defecto; bloquea producción compartida

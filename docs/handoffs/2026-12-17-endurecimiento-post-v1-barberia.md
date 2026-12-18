@@ -11,7 +11,8 @@
   - **Dependabot** (`.github/dependabot.yml`, npm + GitHub Actions semanal agrupado; primer PR abierto con CI verde).
   - **Upstash Redis en producción:** base `upstash-kv-coffee-bell` (plan Free, región iad1) creada vía integración Vercel Marketplace y conectada al proyecto `barberia` (Production y Preview); variables `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Sensitive), `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` presentes en Vercel. `rate-limit.ts` acepta `KV_REST_API_*` y `UPSTASH_REDIS_REST_*`; fallback en memoria se mantiene.
 - Evidencia:
-  - Local (iteración 11): lint ✅, typecheck ✅, Vitest **37/37** ✅, E2E **9/9** ✅, `verify` ✅. `ModalDialog` con foco atrapado, Escape y restauración; `user-chip` y bloques de cita como botones semánticos; E2E de teclado/foco en verde.
+  - Local (iteración 12): lint ✅, typecheck ✅, Vitest **41/41** ✅ (4 pruebas nuevas de `check-production`), E2E **9/9** ✅, `verify` ✅; bundle `/` 777 KB raw / 223 KB gzip. `check:prod` valida CSP estricta, 0 estilos inline, health `no-store`, HSTS y cabeceras; `next.config.mjs` añade `COOP`/`CORP: same-origin` y `X-Permitted-Cross-Domain-Policies: none`.
+  - Local (iteración 11): `ModalDialog` con foco atrapado, Escape y restauración; `user-chip` y bloques de cita como botones semánticos; E2E de teclado/foco en verde.
   - Local (iteración 10): 363 estilos estáticos migrados a clases en `app/migrated.css` y 45 dinámicos a CSSOM/refs; 0 atributos `style` en TSX y en HTML SSR; CSP `style-src 'self'` estricta (sin `style-src-attr`); E2E de enforcement bloquea script inline, `onerror` y `style="..."`; bundle `/` 776 KB raw/222 KB gzip.
   - Local (iteración 9): `error.tsx`/`global-error.tsx` y E2E de enforcement CSP; bundle `/` 780 KB raw/223 KB gzip.
   - Local (iteración 8): `npm run test:e2e:prod` **7/7 en vivo** ✅ (backend simulado, sin escrituras reales). Nuevos `SECURITY.md`, `docs/SEGURIDAD.md` y script `test:e2e:prod`.

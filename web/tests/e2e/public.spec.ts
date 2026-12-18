@@ -12,7 +12,16 @@ test.describe("Páginas públicas de Barbería El Corte", () => {
     const csp = response?.headers()["content-security-policy"] || "";
     expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(csp).toMatch(/style-src 'self'(;|$)/);
+    expect(csp).not.toContain("style-src-attr");
+    expect(csp).not.toMatch(/style-src[^;]*'unsafe-inline'/);
     expect(csp).toContain("frame-ancestors 'self'");
+    expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(response?.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(response?.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(response?.headers()["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(response?.headers()["cross-origin-resource-policy"]).toBe("same-origin");
+    expect(response?.headers()["x-permitted-cross-domain-policies"]).toBe("none");
     await expect(page.getByRole("heading", { level: 1, name: /Barbería El Corte/i })).toBeVisible();
     await expect(page.getByLabel("Correo")).toBeVisible();
     await expect(page.getByLabel("Contraseña")).toBeVisible();
