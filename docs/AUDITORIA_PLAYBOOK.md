@@ -14,13 +14,14 @@
 | Tras Fases 0–3 | 40 / 60 | **66,7 %** | Sólido (61–80 %) |
 | Tras Fases 0–4 (release `v1.0.0`) | 43 / 60 | **71,7 %** | Sólido |
 | Tras aplicar `0013` en producción (2026-12-17) | 44 / 60 | **73,3 %** | Sólido |
-| **Post v1.0.0: E2E panel/venta, OpenAPI, requisitos y Dependabot (2026-12-17)** | **48 / 60** | **80,0 %** | **Sólido** |
+| Post v1.0.0: E2E panel/venta, OpenAPI, requisitos y Dependabot (2026-12-17) | 48 / 60 | **80,0 %** | Sólido |
+| **Post v1.0.0 iteración 2: axe del panel y pruebas de contrato (2026-12-17)** | **49 / 60** | **81,7 %** | **Avanzado (81–100 %)** |
 
 Máximo aplicable 60 (15 dimensiones × 4).
 - Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3.
 - Cambios F3: D2 2→3, D6 1→3, D7 0→3, D8 2→3, D9 1→2, D12 2→3, D13 0→3, D15 1→2.
 - Cambios F4: D5 3→4 (release `v1.0.0` etiquetado + rollback ensayado), D13 3→4 (drill de restore real + script + RLS en CI), D15 2→3 (changelog depurado, checklist de release y política de mantenimiento).
-- Cambios post-release v1.0.0: D8 3→4 (`0013` aplicada y verificada en producción), D1 1→2 (matriz de requisitos/trazabilidad), D4 3→4 (E2E autenticado del panel y venta POS), D9 2→3 (contrato OpenAPI 3.1), D15 3→4 (Dependabot semanal + política de mantenimiento).
+- Cambios post-release v1.0.0: D8 3→4 (`0013` aplicada y verificada en producción), D1 1→2 (matriz de requisitos/trazabilidad), D4 3→4 (E2E autenticado del panel y venta POS), D9 2→3 (contrato OpenAPI 3.1 + 5 pruebas de contrato automatizadas), D11 2→3 (axe del panel autenticado en dashboard, Reportes y modal de venta + correcciones WCAG), D15 3→4 (Dependabot semanal + política de mantenimiento).
 
 ## 2. Scorecard (15 dimensiones)
 
@@ -34,9 +35,9 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | D6 | Errores y resiliencia | 1 | 1 | 3 | **3** | Rate limit Upstash con fallback probado, timeout 8 s, reintento seguro GET/HEAD, mutaciones sin reintento, logs JSON sanitizados; brecha: Upstash sin configurar en Vercel |
 | D7 | Observabilidad y operación | 0 | 0 | 3 | **3** | `/api/health`, monitor cada 30 min con alerta por fallo, logs JSON en Vercel, runbook `docs/OPERACION.md`; brecha: sin APM/RUM de terceros (decisión de privacidad) |
 | D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **4** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org, **aplicada y verificada en producción el 2026-12-17** con backup previo); migraciones y aislamiento RLS automatizados en CI (PostgreSQL 17) y drill de restore/RLS local; brecha: drill remoto en proyecto Supabase de pruebas |
-| D9 | Integraciones y contratos | 1 | 1 | 2 | **3** | Contrato **OpenAPI 3.1** (`docs/openapi.yaml`) para las 5 API routes con esquemas, errores, rate limit y bearer auth; rutas, health y variables documentadas en `web/docs/arquitectura.md`; brecha: pruebas de contrato automatizadas contra el YAML |
+| D9 | Integraciones y contratos | 1 | 1 | 2 | **3** | Contrato **OpenAPI 3.1** (`docs/openapi.yaml`) para las 5 API routes + **5 pruebas de contrato** en Vitest (`openapi.test.ts`: rutas/métodos exportados, `$ref`, respuestas, bearer, rate limit); brecha: validación de esquemas de respuesta en runtime |
 | D10 | Seguridad, privacidad y cumplimiento | 2 | 3 | 3 | **3** | CSP, HSTS Vercel, service key solo servidor, JWT + master, RLS verificada en SQL, 0 secretos; CI con audit/SBOM/CodeQL (0 alertas); `/privacidad` + `docs/PRIVACIDAD.md`; brecha: CSP con `'unsafe-inline'` (nonces pendientes) |
-| D11 | UX y accesibilidad | 1 | 2 | 2 | **2** | 0 violaciones axe en local y producción (login 37 pases, privacidad 32, reservas 37), h1/main, contraste corregido, skeleton de carga; brecha: axe del panel autenticado y revisión con usuarios |
+| D11 | UX y accesibilidad | 1 | 2 | 2 | **3** | 0 violaciones axe en login, privacidad y reservas (local y producción) **y en panel autenticado** (dashboard, Reportes, modal de venta); contraste `--text-3` #8f9bb0, avatares con texto legible (`contrastTextColor`), 48 etiquetas de modal asociadas, cierres con `aria-label`, diálogo con `role`/`aria-modal`/`aria-labelledby`, jerarquía h1→h2 y skeleton de carga; brecha: axe de las demás vistas y revisión con usuarios |
 | D12 | Rendimiento, escalabilidad y FinOps | 2 | 2 | 3 | **3** | Presupuesto de bundle en CI (`/` 791 KB raw/220 gzip, límite 850/240), split de `app-shell` (-21,6 KB en primer render), LCP 0,83–2,31 s, CLS ≤0,0053, TTFB ≤608 ms; brecha: LCP desktop 2,31 s sobre objetivo de laboratorio y sin pruebas de carga |
 | D13 | Backups y recuperación (DR) | 0 | 0 | 3 | **4** | `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO; `npm run backup` y `npm run restore` (dry-run por defecto, guard de producción); drill de restore real local: 14/14 tablas y 144 filas idénticas + RLS aislado; brecha: repetir en proyecto Supabase remoto de pruebas (recomendado) |
 | D14 | Documentación, contexto y agentes IA | 2 | 3 | 3 | **3** | README raíz + `web/README.md` + `docs/` (plan, auditoría, operación, backups, privacidad, rendimiento, release, ADR, handoffs, changelog), AGENTS.md, scripts y CI documentados; brecha: banco formal de evaluación de agentes |
@@ -60,7 +61,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | 12 | RLS no verificada en base limpia; migración 0005 con orden frágil, 0009 revocaba EXECUTE de helpers y `UNIQUE` globales impedían multi-org | Alta (datos/seguridad) | **Corregido en F4**: job `rls` en CI (migraciones + aislamiento 14 tablas), migración `0013` (EXECUTE + `UNIQUE` compuestos) **aplicada y verificada en Supabase producción el 2026-12-17** (`auth_cur_org=true`, `anon_cur_org=false`, constraints compuestos activos) |
 | 13 | Sin release formal, changelog depurado ni rollback ensayado | Media | **Corregido en F4**: `v1.0.0` tag + GitHub Release, `CHANGELOG.md`, `docs/RELEASE.md`, rollback `a057aa5` ↔ `48ff80f` verificado en Vercel |
 | 14 | Sin E2E autenticado del panel/venta ni drill remoto en Supabase de pruebas | Media | **Parcialmente corregido post-v1.0.0**: E2E autenticado del panel y venta POS con Supabase simulado (`panel.spec.ts`); queda drill remoto en proyecto Supabase de pruebas y E2E contra Supabase real (no bloqueante) |
-| 15 | Sin matriz de requisitos, contrato API formal ni automatización de dependencias | Baja/Media | **Corregido post-v1.0.0**: `docs/REQUISITOS.md`, `docs/openapi.yaml` (OpenAPI 3.1) y `.github/dependabot.yml`; brecha: pruebas de contrato automatizadas y SLA formal |
+| 15 | Sin matriz de requisitos, contrato API formal ni automatización de dependencias | Baja/Media | **Corregido post-v1.0.0**: `docs/REQUISITOS.md`, `docs/openapi.yaml` (OpenAPI 3.1) + 5 pruebas de contrato (`openapi.test.ts`) y `.github/dependabot.yml`; brecha: validación de esquemas en runtime y SLA formal |
+| 16 | Panel autenticado sin auditoría axe: modales sin etiquetas asociadas, botón cerrar sin nombre, contraste insuficiente y jerarquía h3 | Media (accesibilidad) | **Corregido post-v1.0.0 iteración 2**: axe 0 violaciones en dashboard, Reportes y modal de venta; ver `tests/e2e/panel.spec.ts` |
 
 ## 4. Evidencia de línea base
 - `npm run lint` OK · `npx tsc --noEmit` OK · `npm run build` OK (Next.js 16.5.2, rutas `/`, `/reservar/[slug]`, `/api/*`).
@@ -106,7 +108,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **Dependabot:** `.github/dependabot.yml` con 2 ecosistemas (npm en `/web`, GitHub Actions), actualización semanal agrupada; validado con PyYAML.
 - **Local (`6db332a`):** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅, `npm run verify` ✅.
 - **CI/CodeQL:** run `50198065279` ✅ (quality con 26 tests + 5 E2E, build, budget y job `rls` PostgreSQL 17) y CodeQL `50198065318` ✅ (0 alertas abiertas) sobre `6db332a`; Dependabot abrió su primer PR (`dependabot/github_actions/github-actions-c923ae5b31`) con CI en PR `50198236890` ✅.
-- **Scorecard:** **48/60 = 80,0 % (Sólido)**; brechas restantes: Upstash en Vercel, axe del panel autenticado, nonces CSP, extraer modales, pruebas de contrato automatizadas, drill remoto en proyecto Supabase de pruebas y SLA formal.
+- **Iteración 2 (axe del panel + contrato):** `AxeBuilder` sin violaciones en dashboard, Reportes y modal de venta dentro de `panel.spec.ts`; se corrigieron contraste (`--text-3` #8f9bb0, `contrastTextColor` en avatares), 48 etiquetas de modales, 13 cierres con `aria-label`/`type="button"`, `role="dialog"`/`aria-modal`/`aria-labelledby`, jerarquía h2 y filtros de Reportes. Nuevas pruebas `openapi.test.ts` (5) y `contrastTextColor` (1): **32 tests Vitest + 5 E2E** en verde local; `verify` ✅. CI/CodeQL de cierre se registran en la bitácora.
+- **Scorecard:** **49/60 = 81,7 % (Avanzado)**; brechas restantes: Upstash en Vercel, axe de las demás vistas del panel/revisión con usuarios, nonces CSP, extraer modales, validación de esquemas en runtime, drill remoto en proyecto Supabase de pruebas y SLA formal.
 
 ## 10. Próxima reauditoría
-Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, nonces CSP, modales, axe del panel, pruebas de contrato, drill remoto). Objetivo: superar 81 % manteniendo D4/D5/D8/D13/D15 y cerrando D7/D9/D11/D12.
+Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, nonces CSP, modales, axe del resto de vistas, validación runtime de contratos, drill remoto). Objetivo: mantener ≥ 81 % y cerrar D6/D7/D9/D11/D12.

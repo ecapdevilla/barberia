@@ -50,9 +50,9 @@ export function CajaView(props: Props) {
 
         {citasAtendidasSinPago.length > 0 && (
           <div className="card" style={{ marginBottom: 20, borderColor: "rgba(245,158,11,0.3)" }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12, color: "#fbbf24" }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12, color: "#fbbf24" }}>
               {citasAtendidasSinPago.length} cita{citasAtendidasSinPago.length !== 1 ? "s" : ""} atendida{citasAtendidasSinPago.length !== 1 ? "s" : ""} sin cobrar
-            </h3>
+            </h2>
             {citasAtendidasSinPago.map((c) => {
               const cli = byId(state.clientes, c.clienteId);
               const svc = byId(state.servicios, c.servicioId);
@@ -71,7 +71,7 @@ export function CajaView(props: Props) {
 
         <div className="table-wrap">
           <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800 }}>Movimientos de hoy</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Movimientos de hoy</h2>
             <span style={{ fontSize: 12, color: "var(--text-3)" }}>{pagosHoy.length + ventasHoy.length} movimiento{(pagosHoy.length + ventasHoy.length) !== 1 ? "s" : ""} · {ventasHoy.length} venta{ventasHoy.length !== 1 ? "s" : ""} de productos</span>
           </div>
           <table>
@@ -108,7 +108,7 @@ export function CajaView(props: Props) {
                   })}
                 </>
               ) : (
-                <tr><td colSpan={5}><div className="empty"><h3>Sin movimientos</h3><p>Servicios y productos aparecerán aquí</p></div></td></tr>
+                <tr><td colSpan={5}><div className="empty"><h2>Sin movimientos</h2><p>Servicios y productos aparecerán aquí</p></div></td></tr>
               )}
             </tbody>
           </table>

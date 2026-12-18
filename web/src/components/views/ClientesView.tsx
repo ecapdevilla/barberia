@@ -1,5 +1,5 @@
 import type { AppState } from "@/lib/types";
-import { initials } from "@/lib/utils";
+import { initials, contrastTextColor } from "@/lib/utils";
 import { Pencil, Trash2 } from "lucide-react";
 
 type Props = {
@@ -27,7 +27,7 @@ export function ClientesView(props: Props) {
                   <tr key={c.id}>
                     <td>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <div className="avatar" style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)" }}>{initials(c.nombre)}</div>
+                        <div className="avatar" style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)", color: contrastTextColor("#6366f1") }}>{initials(c.nombre)}</div>
                         <div style={{ fontWeight: 600 }}>{c.nombre}</div>
                       </div>
                     </td>
@@ -43,7 +43,7 @@ export function ClientesView(props: Props) {
                   </tr>
                 );
               }) : (
-                <tr><td colSpan={5}><div className="empty"><h3>Sin clientes</h3><p>Agrega tu primer cliente</p></div></td></tr>
+                <tr><td colSpan={5}><div className="empty"><h2>Sin clientes</h2><p>Agrega tu primer cliente</p></div></td></tr>
               )}
             </tbody>
           </table>

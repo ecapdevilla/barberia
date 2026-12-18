@@ -1,5 +1,5 @@
 import type { AppState } from "@/lib/types";
-import { fmtMoney, byId, initials, toMin, todayStr } from "@/lib/utils";
+import { fmtMoney, byId, initials, toMin, todayStr, contrastTextColor } from "@/lib/utils";
 import { Calendar, DollarSign, Clock, XCircle } from "lucide-react";
 
 type Props = { state: AppState };
@@ -48,7 +48,7 @@ export function DashboardView({ state }: Props) {
       <div className="grid grid-2">
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800 }}>Próxima cita</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Próxima cita</h2>
             {nextCita && <span className={"badge " + nextCita.estado}>{nextCita.estado}</span>}
           </div>
           {nextCita ? (() => {
@@ -58,7 +58,7 @@ export function DashboardView({ state }: Props) {
             return (
               <>
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-                  <div className="avatar lg" style={{ background: bar.color }}>{initials(bar.nombre)}</div>
+                  <div className="avatar lg" style={{ background: bar.color, color: contrastTextColor(bar.color) }}>{initials(bar.nombre)}</div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 16 }}>{cli.nombre}</div>
                     <div style={{ color: "var(--text-3)", fontSize: 13 }}>{svc.nombre} · con {bar.nombre}</div>
@@ -79,12 +79,12 @@ export function DashboardView({ state }: Props) {
           })() : <div className="empty" style={{ padding: 20 }}><p>No hay más citas hoy</p></div>}
         </div>
         <div className="card">
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Agenda por barbero hoy</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Agenda por barbero hoy</h2>
           {state.barberos.map((b) => {
             const citas = todayCitas.filter((c) => c.barberoId === b.id);
             return (
               <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
-                <div className="avatar" style={{ background: b.color }}>{initials(b.nombre)}</div>
+                <div className="avatar" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 13 }}>{b.nombre}</div>
                   <div style={{ fontSize: 11, color: "var(--text-3)" }}>{citas.length} cita{citas.length !== 1 ? "s" : ""} hoy</div>

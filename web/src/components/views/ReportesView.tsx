@@ -79,23 +79,23 @@ export function ReportesView(props: Props) {
         <div className="card" style={{ marginBottom: 20, padding: 14 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <div className="field" style={{ margin: 0 }}>
-              <label style={{ fontSize: 11, color: "var(--text-3)" }}>Desde</label>
-              <input type="date" value={desde} onChange={(e) => setReportesDesde(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
+              <label htmlFor="reportes-desde" style={{ fontSize: 11, color: "var(--text-3)" }}>Desde</label>
+              <input id="reportes-desde" type="date" value={desde} onChange={(e) => setReportesDesde(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
             </div>
             <div className="field" style={{ margin: 0 }}>
-              <label style={{ fontSize: 11, color: "var(--text-3)" }}>Hasta</label>
-              <input type="date" value={hasta} onChange={(e) => setReportesHasta(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
+              <label htmlFor="reportes-hasta" style={{ fontSize: 11, color: "var(--text-3)" }}>Hasta</label>
+              <input id="reportes-hasta" type="date" value={hasta} onChange={(e) => setReportesHasta(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
             </div>
             <div className="field" style={{ margin: 0 }}>
-              <label style={{ fontSize: 11, color: "var(--text-3)" }}>Barbero</label>
-              <select value={reportesBarbero} onChange={(e) => setReportesBarbero(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+              <label htmlFor="reportes-barbero" style={{ fontSize: 11, color: "var(--text-3)" }}>Barbero</label>
+              <select id="reportes-barbero" value={reportesBarbero} onChange={(e) => setReportesBarbero(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
                 <option value="">Todos</option>
                 {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
               </select>
             </div>
             <div className="field" style={{ margin: 0 }}>
-              <label style={{ fontSize: 11, color: "var(--text-3)" }}>Metodo</label>
-              <select value={reportesMetodo} onChange={(e) => setReportesMetodo(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+              <label htmlFor="reportes-metodo" style={{ fontSize: 11, color: "var(--text-3)" }}>Metodo</label>
+              <select id="reportes-metodo" value={reportesMetodo} onChange={(e) => setReportesMetodo(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
                 <option value="">Todos</option>
                 <option value="efectivo">Efectivo</option>
                 <option value="nequi">Nequi</option>
@@ -128,7 +128,7 @@ export function ReportesView(props: Props) {
         </div>
 
         <div className="card" style={{ marginBottom: 20 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h2>
           <div className="bar-chart">
             {days.map((d, i) => {
               const h = (ingresosPorDia[i] / maxIngreso) * 100;
@@ -146,7 +146,7 @@ export function ReportesView(props: Props) {
 
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Ingresos por barbero</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Ingresos por barbero</h2>
             {porBarbero.map((x) => (
               <div key={x.barbero.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -161,7 +161,7 @@ export function ReportesView(props: Props) {
             {porBarbero.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin datos</div>}
           </div>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h2>
             {metodoEntries.map(([metodo, monto]) => (
               <div key={metodo} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -179,7 +179,7 @@ export function ReportesView(props: Props) {
 
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h2>
             {porServicio.map((x) => (
               <div key={x.servicio.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -194,7 +194,7 @@ export function ReportesView(props: Props) {
             {porServicio.every((x) => x.count === 0) && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin servicios</div>}
           </div>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h2>
             {porProducto.map((x) => (
               <div key={x.producto.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>

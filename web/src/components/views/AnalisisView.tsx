@@ -160,7 +160,7 @@ export function AnalisisView(props: Props) {
         </div>
 
         <div className="card" style={{ marginBottom: 20 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h2>
           <div className="bar-chart">
             {days.slice(-14).map((d) => {
               const idx = days.indexOf(d);
@@ -179,7 +179,7 @@ export function AnalisisView(props: Props) {
 
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Top barberos por ingresos</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Top barberos por ingresos</h2>
             {porBarbero.map((x) => (
               <div key={x.barbero.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -194,7 +194,7 @@ export function AnalisisView(props: Props) {
             {porBarbero.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin datos</div>}
           </div>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h2>
             {metodoEntries.map(([metodo, monto]) => (
               <div key={metodo} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -212,7 +212,7 @@ export function AnalisisView(props: Props) {
 
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h2>
             {porServicio.map((x) => (
               <div key={x.servicio.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
@@ -227,7 +227,7 @@ export function AnalisisView(props: Props) {
             {porServicio.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin servicios</div>}
           </div>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h2>
             {porProducto.map((x) => (
               <div key={x.producto.id} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>

@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 /**
  * E2E autenticado del panel: login (Supabase Auth simulado), carga de estado,
@@ -205,10 +206,18 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
     await expect(page.getByRole("heading", { name: "Próxima cita" })).toBeVisible();
     await expect(page.getByText("Ana Barbera").first()).toBeVisible();
 
+    // Esperar a que termine la animación fadeIn de la vista antes de medir contraste
+    await page.waitForTimeout(450);
+    const axeDash = await new AxeBuilder({ page }).analyze();
+    expect(axeDash.violations).toEqual([]);
+
     // Navegación a vista cargada con next/dynamic (Reportes)
     await page.getByRole("button", { name: "Reportes" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Reportes" })).toBeVisible();
     await expect(page.getByText("Ingresos del periodo")).toBeVisible();
+    await page.waitForTimeout(450);
+    const axeReportes = await new AxeBuilder({ page }).analyze();
+    expect(axeReportes.violations).toEqual([]);
 
     // Venta de producto por RPC crear_venta
     await page.getByRole("button", { name: "Ventas" }).click();
@@ -221,6 +230,9 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
     await expect(modal.getByText("Cera capilar").first()).toBeVisible();
     await modal.locator("select").nth(2).selectOption("nequi");
     await expect(modal.getByText("$15.000").first()).toBeVisible();
+    await page.waitForTimeout(350);
+    const axeModal = await new AxeBuilder({ page }).analyze();
+    expect(axeModal.violations).toEqual([]);
     await modal.getByRole("button", { name: /Cobrar/i }).click();
 
     await expect(modal).toBeHidden();

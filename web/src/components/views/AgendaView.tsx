@@ -1,5 +1,5 @@
 import type { AppState } from "@/lib/types";
-import { START_HOUR, END_HOUR, SLOT_MIN, SLOT_H, toHHMM, toMin, initials, byId } from "@/lib/utils";
+import { START_HOUR, END_HOUR, SLOT_MIN, SLOT_H, toHHMM, toMin, initials, byId, contrastTextColor } from "@/lib/utils";
 
 type Props = {
   state: AppState;
@@ -23,7 +23,7 @@ export function AgendaView(props: Props) {
             <div></div>
             {state.barberos.map((b) => (
               <div key={b.id} className="barber-head">
-                <div className="avatar sm" style={{ background: b.color }}>{initials(b.nombre)}</div>
+                <div className="avatar sm" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
                 {b.nombre.split(" ")[0]}
               </div>
             ))}

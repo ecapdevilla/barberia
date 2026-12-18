@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fmtMoney, toMin, toHHMM, initials, byId, hasOverlap, START_HOUR, END_HOUR, SLOT_MIN } from "@/lib/utils";
+import { fmtMoney, toMin, toHHMM, initials, byId, hasOverlap, contrastTextColor, START_HOUR, END_HOUR, SLOT_MIN } from "@/lib/utils";
 
 describe("utilidades de agenda y formato", () => {
   it("formatea montos en pesos colombianos", () => {
@@ -26,6 +26,15 @@ describe("utilidades de agenda y formato", () => {
     const arr = [{ id: "a", v: 1 }, { id: "b", v: 2 }];
     expect(byId(arr, "b")).toEqual({ id: "b", v: 2 });
     expect(byId(arr, null)).toBeUndefined();
+  });
+
+  it("elige texto blanco o negro con contraste suficiente para avatares", () => {
+    expect(contrastTextColor("#111111")).toBe("#ffffff");
+    expect(contrastTextColor("#475569")).toBe("#ffffff");
+    expect(contrastTextColor("#8b5cf6")).toBe("#000000");
+    expect(contrastTextColor("#10b981")).toBe("#000000");
+    expect(contrastTextColor("linear-gradient(135deg,#6366f1,#8b5cf6)")).toBe("#000000");
+    expect(contrastTextColor("no-es-color")).toBe("#ffffff");
   });
 });
 

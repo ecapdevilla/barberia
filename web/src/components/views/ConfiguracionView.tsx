@@ -20,7 +20,7 @@ export function ConfiguracionView(props: Props) {
       <div className="view">
         {isMaster && (
           <div className="card" style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Códigos de invitación (master)</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Códigos de invitación (master)</h2>
             <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
               Genera un código para que otra persona pueda crear su barbería. Compártelo con el cliente.
             </p>
@@ -38,7 +38,7 @@ export function ConfiguracionView(props: Props) {
         )}
 
         <div className="card" style={{ marginBottom: 20 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Mi barbería</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Mi barbería</h2>
           <div style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.8, marginBottom: 12 }}>
             <div><strong>Nombre:</strong> {state.organizacion?.nombre || "—"}</div>
             <div><strong>Slug:</strong> {state.organizacion?.slug || "—"}</div>
@@ -48,7 +48,7 @@ export function ConfiguracionView(props: Props) {
 
         {isMaster && (
           <div className="card" style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Crear usuario</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Crear usuario</h2>
             <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
               Crea un usuario en Supabase Auth y le asigna perfil de barbería. Requiere
               <code style={{ margin: "0 4px" }}>SUPABASE_SERVICE_ROLE_KEY</code> en el servidor (Vercel).
@@ -58,7 +58,7 @@ export function ConfiguracionView(props: Props) {
         )}
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Enlace de reservas (clientes)</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Enlace de reservas (clientes)</h2>
             <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
               Comparte este enlace para que tus clientes agenden citas en línea.
             </p>
@@ -74,7 +74,7 @@ export function ConfiguracionView(props: Props) {
           </div>
 
           <div className="card">
-            <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Respaldo de datos</h3>
+            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Respaldo de datos</h2>
             <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
               Descarga un JSON con todos los datos actuales (barberos, servicios, productos, clientes, citas, pagos, ventas, cierres).
             </p>
@@ -83,7 +83,7 @@ export function ConfiguracionView(props: Props) {
         </div>
 
         <div className="card" style={{ marginBottom: 20 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Exportar CSV</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Exportar CSV</h2>
           <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
             Descarga los datos en formato CSV para abrir en Excel.
           </p>
@@ -95,7 +95,7 @@ export function ConfiguracionView(props: Props) {
         </div>
 
         <div className="card">
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Información del sistema</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Información del sistema</h2>
           <div style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.8 }}>
             <div><strong>Schema:</strong> barberia (proyecto Supabase compartido)</div>
             <div><strong>Usuario actual:</strong> {state.currentUser.nombre} ({state.currentUser.rol})</div>

@@ -29,6 +29,21 @@ export const toHHMM = (min: number) =>
 export const initials = (name: string) =>
   name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
+/**
+ * Devuelve blanco o negro según el contraste WCAG con el color de fondo dado
+ * (hex de 3/6 dígitos o primer hex de un gradiente) para iniciales de avatar.
+ */
+export function contrastTextColor(background: string): "#ffffff" | "#000000" {
+  const match = background.match(/#([0-9a-f]{3}|[0-9a-f]{6})\b/i);
+  if (!match) return "#ffffff";
+  const hex = match[1].length === 3 ? match[1].split("").map((c) => c + c).join("") : match[1];
+  const channels = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  const contrastWhite = 1.05 / (luminance + 0.05);
+  const contrastBlack = (luminance + 0.05) / 0.05;
+  return contrastWhite >= contrastBlack ? "#ffffff" : "#000000";
+}
+
 export function byId<T extends { id: string }>(arr: T[], id: string | null | undefined) {
   return arr.find((x) => x.id === id);
 }

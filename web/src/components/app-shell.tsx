@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { AppState, Profile } from "@/lib/types";
-import { uid, fmtMoney, fmtDateLong, fmtDateShort, toMin, toHHMM, initials, byId, todayStr, hasOverlap } from "@/lib/utils";
+import { uid, fmtMoney, fmtDateLong, fmtDateShort, toMin, toHHMM, initials, byId, todayStr, hasOverlap, contrastTextColor } from "@/lib/utils";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   loadAppState,
@@ -452,43 +452,43 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">{isEdit ? "Editar cita" : "Nueva cita"}</div>
+              <h2 id="modal-title" className="modal-title">{isEdit ? "Editar cita" : "Nueva cita"}</h2>
               <div className="modal-sub">{isEdit ? "Modifica los detalles" : "Agenda un nuevo turno"}</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X  /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Cliente</label>
-              <select value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
+              <label htmlFor="modal-field-1">Cliente</label>
+              <select id="modal-field-1" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
                 {clientesOpts.map((c) => <option key={c.id} value={c.id}>{c.nombre} — {c.telefono}</option>)}
               </select>
             </div>
             <div className="field">
-              <label>Barbero</label>
-              <select value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
+              <label htmlFor="modal-field-2">Barbero</label>
+              <select id="modal-field-2" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
                 {barberosOpts.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
               </select>
             </div>
             <div className="field">
-              <label>Servicio</label>
-              <select value={servicioId} onChange={(e) => setServicioId(e.target.value)}>
+              <label htmlFor="modal-field-3">Servicio</label>
+              <select id="modal-field-3" value={servicioId} onChange={(e) => setServicioId(e.target.value)}>
                 {serviciosOpts.map((s) => <option key={s.id} value={s.id}>{s.nombre} — {fmtMoney(s.precio)} ({s.duracion}min)</option>)}
               </select>
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Fecha</label>
-                <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+                <label htmlFor="modal-field-4">Fecha</label>
+                <input id="modal-field-4" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
               </div>
               <div className="field">
-                <label>Hora inicio</label>
-                <input type="time" value={hora} step={900} onChange={(e) => setHora(e.target.value)} />
+                <label htmlFor="modal-field-5">Hora inicio</label>
+                <input id="modal-field-5" type="time" value={hora} step={900} onChange={(e) => setHora(e.target.value)} />
               </div>
             </div>
             <div className="field">
-              <label>Estado</label>
-              <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+              <label htmlFor="modal-field-6">Estado</label>
+              <select id="modal-field-6" value={estado} onChange={(e) => setEstado(e.target.value)}>
                 <option value="pendiente">Pendiente</option>
                 <option value="confirmada">Confirmada</option>
                 <option value="atendida">Atendida</option>
@@ -521,14 +521,14 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
       <>
         <div className="modal-header">
           <div>
-            <div className="modal-title">{cli.nombre}</div>
+            <h2 id="modal-title" className="modal-title">{cli.nombre}</h2>
             <div className="modal-sub">{svc.nombre} · {fmtMoney(svc.precio)}</div>
           </div>
-          <button className="modal-close" onClick={closeModal}><X  /></button>
+          <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
         </div>
         <div className="modal-body">
           <div style={{ display: "flex", gap: 10, alignItems: "center", padding: 14, background: "var(--surface-2)", borderRadius: 12 }}>
-            <div className="avatar" style={{ background: bar.color }}>{initials(bar.nombre)}</div>
+            <div className="avatar" style={{ background: bar.color, color: contrastTextColor(bar.color) }}>{initials(bar.nombre)}</div>
             <div>
               <div style={{ fontWeight: 600, fontSize: 13 }}>{bar.nombre}</div>
               <div style={{ fontSize: 12, color: "var(--text-3)" }}>Barbero</div>
@@ -611,38 +611,38 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Atención directa (sin cita)</div>
+              <h2 id="modal-title" className="modal-title">Atención directa (sin cita)</h2>
               <div className="modal-sub">Registra un servicio atendido en el momento y cobra al instante</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Cliente (opcional)</label>
-              <select value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
+              <label htmlFor="modal-field-7">Cliente (opcional)</label>
+              <select id="modal-field-7" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
                 <option value="">Sin cliente / mostrador</option>
                 {state.clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
               </select>
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Barbero</label>
-                <select value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
+                <label htmlFor="modal-field-8">Barbero</label>
+                <select id="modal-field-8" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
                   <option value="">Selecciona...</option>
                   {state.barberos.filter((b) => b.activo).map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label>Servicio</label>
-                <select value={servicioId} onChange={(e) => setServicioId(e.target.value)}>
+                <label htmlFor="modal-field-9">Servicio</label>
+                <select id="modal-field-9" value={servicioId} onChange={(e) => setServicioId(e.target.value)}>
                   <option value="">Selecciona...</option>
                   {state.servicios.filter((s) => s.activo).map((s) => <option key={s.id} value={s.id}>{s.nombre} — {fmtMoney(s.precio)}</option>)}
                 </select>
               </div>
             </div>
             <div className="field">
-              <label>Método de pago</label>
-              <select value={metodo} onChange={(e) => setMetodo(e.target.value)}>
+              <label htmlFor="modal-field-10">Método de pago</label>
+              <select id="modal-field-10" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
                 <option value="efectivo">Efectivo</option>
                 <option value="nequi">Nequi</option>
                 <option value="transferencia">Transferencia</option>
@@ -704,35 +704,35 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">{b ? "Editar barbero" : "Nuevo barbero"}</div>
+              <h2 id="modal-title" className="modal-title">{b ? "Editar barbero" : "Nuevo barbero"}</h2>
               <div className="modal-sub">Define nombre, color y comision</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Nombre</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Carlos Ruiz" />
+              <label htmlFor="modal-field-11">Nombre</label>
+              <input id="modal-field-11" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Carlos Ruiz" />
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Color</label>
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ height: 40, padding: 4 }} />
+                <label htmlFor="modal-field-12">Color</label>
+                <input id="modal-field-12" type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ height: 40, padding: 4 }} />
               </div>
               <div className="field">
-                <label>Telefono</label>
-                <input type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
+                <label htmlFor="modal-field-13">Telefono</label>
+                <input id="modal-field-13" type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
               </div>
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Comision (%)</label>
-                <input type="number" min={0} max={100} value={comision} onChange={(e) => setComision(Number(e.target.value))} />
+                <label htmlFor="modal-field-14">Comision (%)</label>
+                <input id="modal-field-14" type="number" min={0} max={100} value={comision} onChange={(e) => setComision(Number(e.target.value))} />
               </div>
               {b && (
                 <div className="field">
-                  <label>Activo</label>
-                  <select value={activo ? "1" : "0"} onChange={(e) => setActivo(e.target.value === "1")}>
+                  <label htmlFor="modal-field-15">Activo</label>
+                  <select id="modal-field-15" value={activo ? "1" : "0"} onChange={(e) => setActivo(e.target.value === "1")}>
                     <option value="1">Activo</option>
                     <option value="0">Inactivo</option>
                   </select>
@@ -789,20 +789,20 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Nuevo gasto / compra</div>
+              <h2 id="modal-title" className="modal-title">Nuevo gasto / compra</h2>
               <div className="modal-sub">Registra un gasto operativo o una compra de inventario</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field-row">
               <div className="field">
-                <label>Fecha</label>
-                <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+                <label htmlFor="modal-field-16">Fecha</label>
+                <input id="modal-field-16" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
               </div>
               <div className="field">
-                <label>Categoria</label>
-                <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+                <label htmlFor="modal-field-17">Categoria</label>
+                <select id="modal-field-17" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                   <option value="operativo">Operativo (renta, servicios, etc.)</option>
                   <option value="inventario">Compra de inventario</option>
                   <option value="liquidacion">Liquidacion de barbero</option>
@@ -811,38 +811,38 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
               </div>
             </div>
             <div className="field">
-              <label>Concepto</label>
-              <input type="text" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Ej: Renta del local" />
+              <label htmlFor="modal-field-18">Concepto</label>
+              <input id="modal-field-18" type="text" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Ej: Renta del local" />
             </div>
             <div className="field">
-              <label>Monto (COP)</label>
-              <input type="number" min={0} value={monto} onChange={(e) => setMonto(Number(e.target.value))} />
+              <label htmlFor="modal-field-19">Monto (COP)</label>
+              <input id="modal-field-19" type="number" min={0} value={monto} onChange={(e) => setMonto(Number(e.target.value))} />
             </div>
             {categoria === "inventario" && (
               <div className="field-row">
                 <div className="field">
-                  <label>Producto</label>
-                  <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
+                  <label htmlFor="modal-field-20">Producto</label>
+                  <select id="modal-field-20" value={productoId} onChange={(e) => setProductoId(e.target.value)}>
                     <option value="">Selecciona...</option>
                     {state.productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label>Cantidad</label>
-                  <input type="number" min={1} value={cantidad} onChange={(e) => setCantidad(Number(e.target.value))} />
+                  <label htmlFor="modal-field-21">Cantidad</label>
+                  <input id="modal-field-21" type="number" min={1} value={cantidad} onChange={(e) => setCantidad(Number(e.target.value))} />
                 </div>
               </div>
             )}
             <div className="field">
-              <label>Barbero (opcional)</label>
-              <select value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
+              <label htmlFor="modal-field-22">Barbero (opcional)</label>
+              <select id="modal-field-22" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
                 <option value="">Sin barbero</option>
                 {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
               </select>
             </div>
             <div className="field">
-              <label>Notas</label>
-              <input type="text" value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones..." />
+              <label htmlFor="modal-field-23">Notas</label>
+              <input id="modal-field-23" type="text" value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones..." />
             </div>
           </div>
           <div className="modal-footer">
@@ -886,23 +886,23 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Editar barbería</div>
+              <h2 id="modal-title" className="modal-title">Editar barbería</h2>
               <div className="modal-sub">Datos de tu organización</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Nombre</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+              <label htmlFor="modal-field-24">Nombre</label>
+              <input id="modal-field-24" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
             </div>
             <div className="field">
-              <label>Teléfono</label>
-              <input type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
+              <label htmlFor="modal-field-25">Teléfono</label>
+              <input id="modal-field-25" type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
             </div>
             <div className="field">
-              <label>Dirección</label>
-              <input type="text" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Calle 123 #45-67" />
+              <label htmlFor="modal-field-26">Dirección</label>
+              <input id="modal-field-26" type="text" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Calle 123 #45-67" />
             </div>
           </div>
           <div className="modal-footer">
@@ -940,19 +940,19 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Registrar pago</div>
+              <h2 id="modal-title" className="modal-title">Registrar pago</h2>
               <div className="modal-sub">{cli.nombre} · {svc.nombre}</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X  /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Monto</label>
-              <input type="number" value={monto} min={0} onChange={(e) => setMonto(Number(e.target.value))} />
+              <label htmlFor="modal-field-27">Monto</label>
+              <input id="modal-field-27" type="number" value={monto} min={0} onChange={(e) => setMonto(Number(e.target.value))} />
             </div>
             <div className="field">
-              <label>Método de pago</label>
-              <select value={metodo} onChange={(e) => setMetodo(e.target.value)}>
+              <label htmlFor="modal-field-28">Método de pago</label>
+              <select id="modal-field-28" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
                 <option value="efectivo">Efectivo</option>
                 <option value="nequi">Nequi</option>
                 <option value="transferencia">Transferencia</option>
@@ -1002,10 +1002,10 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Cerrar caja</div>
+              <h2 id="modal-title" className="modal-title">Cerrar caja</h2>
               <div className="modal-sub">{fmtDateLong(today)}</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X  /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
@@ -1019,12 +1019,12 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
               </div>
             </div>
             <div className="field">
-              <label>Efectivo contado en caja</label>
-              <input type="number" value={contado} onChange={(e) => setContado(Number(e.target.value))} placeholder="0" />
+              <label htmlFor="modal-field-29">Efectivo contado en caja</label>
+              <input id="modal-field-29" type="number" value={contado} onChange={(e) => setContado(Number(e.target.value))} placeholder="0" />
             </div>
             <div className="field">
-              <label>Notas (opcional)</label>
-              <textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del cierre..." />
+              <label htmlFor="modal-field-30">Notas (opcional)</label>
+              <textarea id="modal-field-30" rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del cierre..." />
             </div>
           </div>
           <div className="modal-footer">
@@ -1068,23 +1068,23 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">{c ? "Editar cliente" : "Nuevo cliente"}</div>
+              <h2 id="modal-title" className="modal-title">{c ? "Editar cliente" : "Nuevo cliente"}</h2>
               <div className="modal-sub">Datos de contacto</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X  /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Nombre completo</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
+              <label htmlFor="modal-field-31">Nombre completo</label>
+              <input id="modal-field-31" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
             </div>
             <div className="field">
-              <label>Teléfono</label>
-              <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 300 123 4567" />
+              <label htmlFor="modal-field-32">Teléfono</label>
+              <input id="modal-field-32" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 300 123 4567" />
             </div>
             <div className="field">
-              <label>Notas</label>
-              <textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Preferencias, alergias..." />
+              <label htmlFor="modal-field-33">Notas</label>
+              <textarea id="modal-field-33" rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Preferencias, alergias..." />
             </div>
           </div>
           <div className="modal-footer">
@@ -1136,24 +1136,24 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">{s ? "Editar servicio" : "Nuevo servicio"}</div>
+              <h2 id="modal-title" className="modal-title">{s ? "Editar servicio" : "Nuevo servicio"}</h2>
               <div className="modal-sub">Define nombre, precio y duración</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X  /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Nombre del servicio</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Corte clásico" />
+              <label htmlFor="modal-field-34">Nombre del servicio</label>
+              <input id="modal-field-34" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Corte clásico" />
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Precio (COP)</label>
-                <input type="number" value={precio} min={0} step={1000} onChange={(e) => setPrecio(Number(e.target.value))} />
+                <label htmlFor="modal-field-35">Precio (COP)</label>
+                <input id="modal-field-35" type="number" value={precio} min={0} step={1000} onChange={(e) => setPrecio(Number(e.target.value))} />
               </div>
               <div className="field">
-                <label>Duración (min)</label>
-                <input type="number" value={duracion} min={5} step={5} onChange={(e) => setDuracion(Number(e.target.value))} />
+                <label htmlFor="modal-field-36">Duración (min)</label>
+                <input id="modal-field-36" type="number" value={duracion} min={5} step={5} onChange={(e) => setDuracion(Number(e.target.value))} />
               </div>
             </div>
           </div>
@@ -1197,28 +1197,28 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">{p ? "Editar producto" : "Nuevo producto"}</div>
+              <h2 id="modal-title" className="modal-title">{p ? "Editar producto" : "Nuevo producto"}</h2>
               <div className="modal-sub">Inventario de venta al público</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Nombre del producto</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Pomada mate" />
+              <label htmlFor="modal-field-37">Nombre del producto</label>
+              <input id="modal-field-37" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Pomada mate" />
             </div>
             <div className="field">
-              <label>Categoría (opcional)</label>
-              <input type="text" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ej: Peinado, Barba, Lavado" />
+              <label htmlFor="modal-field-38">Categoría (opcional)</label>
+              <input id="modal-field-38" type="text" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ej: Peinado, Barba, Lavado" />
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Precio (COP)</label>
-                <input type="number" value={precio} min={0} step={500} onChange={(e) => setPrecio(Number(e.target.value))} />
+                <label htmlFor="modal-field-39">Precio (COP)</label>
+                <input id="modal-field-39" type="number" value={precio} min={0} step={500} onChange={(e) => setPrecio(Number(e.target.value))} />
               </div>
               <div className="field">
-                <label>Stock</label>
-                <input type="number" value={stock} min={0} step={1} onChange={(e) => setStock(Number(e.target.value))} />
+                <label htmlFor="modal-field-40">Stock</label>
+                <input id="modal-field-40" type="number" value={stock} min={0} step={1} onChange={(e) => setStock(Number(e.target.value))} />
               </div>
             </div>
           </div>
@@ -1293,10 +1293,10 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Nueva venta de producto</div>
+              <h2 id="modal-title" className="modal-title">Nueva venta de producto</h2>
               <div className="modal-sub">Se descuenta del inventario y suma a caja</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             {activos.length === 0 ? (
@@ -1323,23 +1323,23 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label>Cliente (opcional)</label>
-                    <select value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
+                    <label htmlFor="modal-field-41">Cliente (opcional)</label>
+                    <select id="modal-field-41" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
                       <option value="">Sin cliente</option>
                       {state.clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                     </select>
                   </div>
                   <div className="field">
-                    <label>Barbero (opcional)</label>
-                    <select value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
+                    <label htmlFor="modal-field-42">Barbero (opcional)</label>
+                    <select id="modal-field-42" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
                       <option value="">Sin barbero</option>
                       {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="field">
-                  <label>Método de pago</label>
-                  <select value={metodo} onChange={(e) => setMetodo(e.target.value)}>
+                  <label htmlFor="modal-field-43">Método de pago</label>
+                  <select id="modal-field-43" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
                     <option value="efectivo">Efectivo</option>
                     <option value="nequi">Nequi</option>
                     <option value="transferencia">Transferencia</option>
@@ -1422,35 +1422,35 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <>
           <div className="modal-header">
             <div>
-              <div className="modal-title">Crear usuario</div>
+              <h2 id="modal-title" className="modal-title">Crear usuario</h2>
               <div className="modal-sub">Crea un usuario Auth + perfil de barbería (requiere service_role en el servidor)</div>
             </div>
-            <button className="modal-close" onClick={closeModal}><X /></button>
+            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
           </div>
           <div className="modal-body">
             <div className="field">
-              <label>Correo</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="usuario@correo.com" />
+              <label htmlFor="modal-field-44">Correo</label>
+              <input id="modal-field-44" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="usuario@correo.com" />
             </div>
             <div className="field">
-              <label>Contraseña (mín. 8)</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" />
+              <label htmlFor="modal-field-45">Contraseña (mín. 8)</label>
+              <input id="modal-field-45" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" />
             </div>
             <div className="field">
-              <label>Nombre (opcional)</label>
-              <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
+              <label htmlFor="modal-field-46">Nombre (opcional)</label>
+              <input id="modal-field-46" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
             </div>
             <div className="field-row">
               <div className="field">
-                <label>Rol</label>
-                <select value={rol} onChange={(e) => setRol(e.target.value)}>
+                <label htmlFor="modal-field-47">Rol</label>
+                <select id="modal-field-47" value={rol} onChange={(e) => setRol(e.target.value)}>
                   <option value="barbero">Barbero</option>
                   <option value="admin">Administrador</option>
                 </select>
               </div>
               <div className="field">
-                <label>Vincular a barbero (opcional)</label>
-                <select value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
+                <label htmlFor="modal-field-48">Vincular a barbero (opcional)</label>
+                <select id="modal-field-48" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
                   <option value="">Sin vincular</option>
                   {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
                 </select>
@@ -1673,7 +1673,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
 
       {modal && (
         <div className="modal-backdrop open" onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
-          <div className="modal">{modal}</div>
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">{modal}</div>
         </div>
       )}
 

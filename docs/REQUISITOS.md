@@ -26,19 +26,19 @@ Documento vivo (iniciado en el endurecimiento posterior a `v1.0.0`, 2026-12-17).
 |---|---|---|---|---|
 | RNF-01 | Seguridad de aplicación | CSP y cabeceras activas; `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; entradas validadas; 0 secretos en repo; SAST/SBOM/audit en CI | `next.config.mjs`, API routes, `scripts/check-secrets.mjs`, `.github/workflows/ci.yml` y `codeql.yml`, tests API/logger; `docs/OPERACION.md` | ✅ |
 | RNF-02 | Privacidad y protección de datos | Política pública `/privacidad`; inventario de datos/proveedores; logs sin PII; retención y derechos documentados | `privacidad/page.tsx`, `docs/PRIVACIDAD.md`, `logger.test.ts`, `logger.ts` | ✅ |
-| RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login, privacidad y portal de reservas; `h1`/`main`/etiquetas/contraste; E2E axe en CI | `tests/e2e/public.spec.ts`, `auth-screens.tsx`, `reservar/[slug]/page.tsx`; `docs/AUDITORIA_PLAYBOOK.md` D11 | ✅ |
+| RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login, privacidad, portal de reservas y panel autenticado (dashboard, Reportes, modal de venta); `h1`/`main`/etiquetas/contraste/diálogo; E2E axe en CI | `tests/e2e/public.spec.ts`, `tests/e2e/panel.spec.ts`, `auth-screens.tsx`, `reservar/[slug]/page.tsx`, `components/views/*`, `globals.css`; `docs/AUDITORIA_PLAYBOOK.md` D11 | ✅ |
 | RNF-04 | Rendimiento | Presupuesto de bundle en CI; LCP < 2,5 s y CLS < 0,1 en producción; vistas pesadas con carga diferida | `scripts/check-budget.mjs`, `components/views/*`, `next/dynamic`, `docs/RENDIMIENTO.md` | ✅ |
 | RNF-05 | Disponibilidad, observabilidad y recuperación | `/api/health`; monitor cada 30 min; logs JSON; RPO/RTO definidos; backup/restore/RLS probados | `/api/health`, `.github/workflows/monitor.yml`, `docs/BACKUPS_Y_RECUPERACION.md`, `scripts/check-production.mjs` | ✅ |
 | RNF-06 | Calidad y entrega continua | `verify` + E2E + job RLS + CodeQL + audit + SBOM en verde antes de integrar; versionado SemVer y rollback ensayado | `web/package.json`, `.github/workflows/*`, `docs/RELEASE.md`, release `v1.0.0` | ✅ |
 | RNF-07 | Mantenimiento y ciclo de vida | Dependabot semanal para npm y GitHub Actions; política de parches y revisión trimestral | `.github/dependabot.yml`, `docs/RELEASE.md` sección 5, `docs/OPERACION.md` | ✅ |
 
 ## Cobertura de pruebas por requisito
-- **Unitarias/componente (Vitest, 26):** `utils.test.ts` (RF-03, RF-10), `auth-screens.test.tsx` (RF-01, RNF-03), `api-reservar.test.ts` (RF-11, RNF-01), `api-admin.test.ts` (RF-12, RNF-01), `rate-limit.test.ts` (RNF-01, RNF-04), `logger.test.ts` (RNF-02, RNF-05).
-- **E2E (Playwright + axe, 5):** `public.spec.ts` (RF-01, RF-11, RNF-03) y `panel.spec.ts` (RF-01, RF-04, RF-05, RF-06, RF-10; Supabase simulado sin tocar producción).
+- **Unitarias/componente (Vitest, 32):** `utils.test.ts` (RF-03, RF-10, RNF-03), `auth-screens.test.tsx` (RF-01, RNF-03), `api-reservar.test.ts` (RF-11, RNF-01), `api-admin.test.ts` (RF-12, RNF-01), `rate-limit.test.ts` (RNF-01, RNF-04), `logger.test.ts` (RNF-02, RNF-05), `openapi.test.ts` (contrato D9: 5 pruebas).
+- **E2E (Playwright + axe, 5):** `public.spec.ts` (RF-01, RF-11, RNF-03) y `panel.spec.ts` (RF-01, RF-04, RF-05, RF-06, RF-10, RNF-03; Supabase simulado sin tocar producción; axe en dashboard, Reportes y modal de venta).
 - **Datos/RLS (CI PostgreSQL 17):** `rls_isolation.sql` (RF-02, RNF-01).
 - **Operación:** `check:prod` (RNF-05), `check:budget` (RNF-04), `check:secrets`/`audit`/SBOM/CodeQL (RNF-01, RNF-06).
 
 ## Brechas conocidas
-- Pruebas de contrato automatizadas contra `docs/openapi.yaml` (hoy el contrato es documental).
+- Validación de esquemas de respuesta en runtime contra `docs/openapi.yaml` (las pruebas de contrato actuales validan cobertura de rutas/métodos, `$ref`, respuestas documentadas, bearer y rate limit).
 - E2E contra un Supabase de pruebas real (hoy el panel usa Supabase simulado y el RLS se prueba en PostgreSQL local/CI).
-- Revisión de accesibilidad del panel autenticado con usuarios reales y nonces CSP.
+- Axe de las vistas del panel no cubiertas por el E2E (Clientes, Productos, Caja, etc.), revisión con usuarios reales y nonces CSP.

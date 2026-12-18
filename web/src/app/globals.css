@@ -14,7 +14,7 @@
     --border-2: #34344a;
     --text: #f1f5f9;
     --text-2: #94a3b8;
-    --text-3: #64748b;
+    --text-3: #8f9bb0;
     --accent: #8b5cf6;
     --accent-2: #6366f1;
     --accent-3: #ec4899;
@@ -515,7 +515,7 @@
     text-align: center; padding: 60px 20px; color: var(--text-3);
   }
   .empty svg { width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.4; }
-  .empty h3 { color: var(--text-2); font-size: 15px; margin-bottom: 6px; }
+  .empty h2 { color: var(--text-2); font-size: 15px; margin-bottom: 6px; }
   .empty p { font-size: 13px; }
 
   /* ============ SEARCH ============ */

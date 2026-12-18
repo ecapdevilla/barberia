@@ -1,5 +1,5 @@
 import type { AppState } from "@/lib/types";
-import { fmtMoney, byId, initials } from "@/lib/utils";
+import { fmtMoney, byId, initials, contrastTextColor } from "@/lib/utils";
 import { Pencil } from "lucide-react";
 
 type Props = {
@@ -19,7 +19,7 @@ export function BarberosView(props: Props) {
           return (
             <div key={b.id} className="card">
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-                <div className="avatar lg" style={{ background: b.color }}>{initials(b.nombre)}</div>
+                <div className="avatar lg" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 16 }}>{b.nombre}</div>
                   <div style={{ color: "var(--text-3)", fontSize: 12 }}>{b.telefono}</div>

@@ -1,6 +1,6 @@
 import type { AppState } from "@/lib/types";
 import { createGasto } from "@/lib/data";
-import { fmtMoney, byId, initials } from "@/lib/utils";
+import { fmtMoney, byId, initials, contrastTextColor } from "@/lib/utils";
 import { Check } from "lucide-react";
 
 const errMsg = (e: unknown) =>
@@ -69,7 +69,7 @@ export function LiquidacionView(props: Props) {
             return (
               <div key={b.id} className="card">
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
-                  <div className="avatar lg" style={{ background: b.color }}>{initials(b.nombre)}</div>
+                  <div className="avatar lg" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 800, fontSize: 16 }}>{b.nombre}</div>
                     <div style={{ color: "var(--text-3)", fontSize: 12 }}>Comision: {b.comisionPct}%</div>
@@ -102,7 +102,7 @@ export function LiquidacionView(props: Props) {
               </div>
             );
           })}
-          {state.barberos.length === 0 && <div className="empty"><h3>Sin barberos</h3><p>Agrega barberos en la seccion Equipo</p></div>}
+          {state.barberos.length === 0 && <div className="empty"><h2>Sin barberos</h2><p>Agrega barberos en la seccion Equipo</p></div>}
         </div>
       </div>
     );

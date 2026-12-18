@@ -14,7 +14,7 @@ export function ProductosView(props: Props) {
     <div className="view">
       {state.productos.filter((p) => p.stock <= 5).length > 0 && (
         <div className="card" style={{ marginBottom: 20, borderColor: "rgba(245,158,11,0.3)" }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, color: "#fbbf24", marginBottom: 8 }}>Stock bajo</h3>
+          <h2 style={{ fontSize: 15, fontWeight: 800, color: "#fbbf24", marginBottom: 8 }}>Stock bajo</h2>
           <div style={{ fontSize: 13, color: "var(--text-2)" }}>
             {state.productos.filter((p) => p.stock <= 5).map((p) => `${p.nombre} (${p.stock})`).join(" · ")}
           </div>
@@ -41,7 +41,7 @@ export function ProductosView(props: Props) {
           </div>
         ))}
         {state.productos.length === 0 && (
-          <div className="empty" style={{ gridColumn: "1 / -1" }}><h3>Sin productos</h3><p>Crea tu primer producto para vender en tienda</p></div>
+          <div className="empty" style={{ gridColumn: "1 / -1" }}><h2>Sin productos</h2><p>Crea tu primer producto para vender en tienda</p></div>
         )}
       </div>
     </div>

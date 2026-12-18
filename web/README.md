@@ -44,7 +44,7 @@ npm run build         # build de producción
 npm run start         # servir build de producción
 npm run lint          # ESLint (flat config)
 npm run typecheck     # tsc --noEmit
-npm run test          # Vitest (unitarias/componente/API)
+npm run test          # Vitest (32: unitarias/componente/API + contrato OpenAPI)
 npm run test:e2e      # Playwright + axe: 4 públicas + panel autenticado simulado/venta (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
 npm run check:secrets # escaneo de secretos en el repo
 npm run check:budget  # presupuesto de JS cliente tras el build

@@ -31,7 +31,7 @@ export function VentasView(props: Props) {
                 </tr>
               );
             }) : (
-              <tr><td colSpan={6}><div className="empty"><h3>Sin ventas</h3><p>Las ventas de productos aparecerán aquí y sumarán a caja y reportes</p></div></td></tr>
+              <tr><td colSpan={6}><div className="empty"><h2>Sin ventas</h2><p>Las ventas de productos aparecerán aquí y sumarán a caja y reportes</p></div></td></tr>
             )}
           </tbody>
         </table>

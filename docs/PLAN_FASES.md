@@ -74,13 +74,13 @@ Fecha de inicio: 2026-12-17.
 
 ## Fase 5 · Endurecimiento continuo (posterior a v1.0.0) — 🔄 En curso
 
-- [x] **E2E autenticado del panel y venta POS** (`web/tests/e2e/panel.spec.ts`): intercepta Supabase Auth/PostgREST/RPC con un mock de red (sin tocar datos reales); cubre login, dashboard con datos, vista dinámica Reportes y venta de producto verificando payload RPC `crear_venta` y fila en Ventas. Suite E2E: **5/5** local.
-- [x] **Contrato OpenAPI 3.1** (`docs/openapi.yaml`): 5 endpoints (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`), esquemas, errores, rate limit y bearer auth; YAML validado con PyYAML (`openapi 3.1.0`, 5 paths, 5 schemas).
+- [x] **E2E autenticado del panel y venta POS** (`web/tests/e2e/panel.spec.ts`): intercepta Supabase Auth/PostgREST/RPC con un mock de red (sin tocar datos reales); cubre login, dashboard con datos, vista dinámica Reportes y venta de producto verificando payload RPC `crear_venta` y fila en Ventas. Incluye `AxeBuilder` sin violaciones en dashboard, Reportes y modal de venta. Suite E2E: **5/5** local.
+- [x] **Accesibilidad del panel autenticado:** `--text-3` a `#8f9bb0` (contraste ≥ 6:1), `contrastTextColor()` para iniciales de avatar, 48 etiquetas de modales asociadas, 13 botones de cierre con `aria-label`/`type="button"`, títulos de modal `h2` + `role="dialog"`/`aria-modal`/`aria-labelledby`, jerarquía `h2` en vistas y filtros de Reportes etiquetados; axe 0 violaciones en dashboard, Reportes y modal de venta.
+- [x] **Contrato OpenAPI 3.1** (`docs/openapi.yaml`): 5 endpoints (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`), esquemas, errores, rate limit y bearer auth; YAML validado con PyYAML (`openapi 3.1.0`, 5 paths, 5 schemas); **5 pruebas de contrato** automatizadas (`web/tests/unit/openapi.test.ts`) verifican rutas/métodos exportados, `$ref`, descripciones de respuestas, bearer y rate limit.
 - [x] **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 RF + 7 RNF con criterios de aceptación, implementación/evidencia y cobertura de pruebas.
-- [x] **Dependabot** (`.github/dependabot.yml`): npm en `/web` y GitHub Actions, semanal, agrupado (minor/patch); validado con PyYAML.
-- [ ] **Pendiente (no bloqueante):** configurar Upstash en Vercel; nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; pruebas de contrato automatizadas contra `openapi.yaml`; revisión de accesibilidad del panel autenticado.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅ (Chrome local), `npm run verify` ✅.
-- **Evidencia CI:** run `50198065279` ✅ (quality con 26 tests + 5 E2E, build, budget y job `rls` con PostgreSQL 17) y CodeQL `50198065318` ✅ (0 alertas abiertas) sobre `6db332a`. Dependabot se validó abriendo su primer PR (`dependabot/github_actions/github-actions-c923ae5b31`, CI en PR `50198236890` ✅).
+- [x] **Dependabot** (`.github/dependabot.yml`): npm en `/web` y GitHub Actions, semanal, agrupado (minor/patch); validado con PyYAML y primer PR abierto con CI en verde.
+- [ ] **Pendiente (no bloqueante):** configurar Upstash en Vercel; nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; validación de esquemas de respuesta en runtime contra `openapi.yaml`; axe de las demás vistas del panel y revisión con usuarios.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **32/32** ✅ (26 previas + contraste + 5 OpenAPI), `npm run test:e2e` **5/5** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ (quality con 5 E2E + job `rls`) y CodeQL `50198065318` ✅ sobre `6db332a`; el cierre de esta iteración se registra en la bitácora.
 
 ---
 

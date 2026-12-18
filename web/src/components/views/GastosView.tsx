@@ -50,7 +50,7 @@ export function GastosView(props: Props) {
                   </td>
                 </tr>
               )) : (
-                <tr><td colSpan={7}><div className="empty"><h3>Sin gastos</h3><p>Registra tu primer gasto o compra</p></div></td></tr>
+                <tr><td colSpan={7}><div className="empty"><h2>Sin gastos</h2><p>Registra tu primer gasto o compra</p></div></td></tr>
               )}
             </tbody>
           </table>

@@ -5,10 +5,16 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 ## [Sin publicar] — 2026-12-17 · Endurecimiento continuo posterior a v1.0.0
 
 ### Añadido
-- **E2E autenticado del panel** (`web/tests/e2e/panel.spec.ts`): Supabase simulado por intercepción de red (Auth `/auth/v1/*`, PostgREST `/rest/v1/*` y RPC `crear_venta`); cubre login, dashboard con datos, navegación a vista dinámica Reportes, venta de producto con método de pago y verificación del payload RPC y de la venta listada. Suite E2E: **5 pruebas** (4 públicas + 1 panel autenticado).
-- **Contrato OpenAPI 3.1** (`docs/openapi.yaml`) de las 5 API routes (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`) con esquemas, códigos de error, rate limit y seguridad bearer.
+- **E2E autenticado del panel** (`web/tests/e2e/panel.spec.ts`): Supabase simulado por intercepción de red (Auth `/auth/v1/*`, PostgREST `/rest/v1/*` y RPC `crear_venta`); cubre login, dashboard con datos, navegación a vista dinámica Reportes, venta de producto con método de pago y verificación del payload RPC y de la venta listada. Incluye **axe** sin violaciones en dashboard, Reportes y modal de venta. Suite E2E: **5 pruebas** (4 públicas + 1 panel autenticado).
+- **Contrato OpenAPI 3.1** (`docs/openapi.yaml`) de las 5 API routes (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`) con esquemas, códigos de error, rate limit y seguridad bearer; **5 pruebas de contrato** en `web/tests/unit/openapi.test.ts` (cobertura de rutas/métodos, `$ref`, respuestas, bearer y rate limit).
 - **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 requisitos funcionales (RF) y 7 no funcionales (RNF) con criterios de aceptación y evidencia en código/pruebas/documentación.
 - **Dependabot** (`.github/dependabot.yml`): actualizaciones semanales agrupadas para npm en `/web` y GitHub Actions.
+
+### Accesibilidad y correcciones (panel autenticado)
+- Contraste de textos secundarios: `--text-3` pasa de `#64748b` a `#8f9bb0` (≥ 6:1 sobre superficies oscuras); iniciales de avatar eligen blanco/negro según contraste WCAG con `contrastTextColor()` (`utils.ts`).
+- 48 etiquetas de formularios de modales asociadas (`htmlFor`/`id`), 13 botones de cierre con `type="button"` y `aria-label="Cerrar"`, títulos de modal como `h2` con `role="dialog"`/`aria-modal`/`aria-labelledby`, y jerarquía `h2` en las vistas (antes `h3`).
+- Filtros de Reportes (Desde, Hasta, Barbero, Método) con etiquetas asociadas.
+- `axe-core` en panel: **0 violaciones** en dashboard, Reportes y modal de venta (antes 2 críticas, 2 serias y 2 moderadas).
 
 ### Documentación
 - README raíz, `web/README.md`, `web/docs/arquitectura.md`, `docs/OPERACION.md`, `docs/PLAN_FASES.md` y `docs/AUDITORIA_PLAYBOOK.md` actualizados con el nuevo backlog y evidencias.
