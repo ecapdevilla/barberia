@@ -73,3 +73,44 @@ jobs:
           path: web/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  rls:
+    name: Migraciones y aislamiento RLS (PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: barberia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d barberia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: barberia_test
+      PGCLIENTENCODING: UTF8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar cliente PostgreSQL
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Aplicar stubs de Auth y migraciones 0001..0013
+        env:
+          PGOPTIONS: "-c check_function_bodies=off"
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f web/supabase/tests/local_auth_stub.sql
+          for f in web/supabase/migrations/*.sql; do
+            echo "Aplicando $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: Prueba de aislamiento multi-tenant/RLS
+        run: psql -v ON_ERROR_STOP=1 -f web/supabase/tests/rls_isolation.sql
