@@ -33,6 +33,24 @@ test.describe("Páginas públicas de Barbería El Corte", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("la CSP de la app bloquea scripts y manejadores inline no autorizados", async ({ page }) => {
+    const response = await page.goto("/");
+    const csp = response?.headers()["content-security-policy"] || "";
+    expect(csp).toContain("script-src 'self' 'nonce-");
+    const body = `<!doctype html><html lang="es"><body>
+      <h1>Prueba CSP</h1>
+      <script>window.__xss = 1;</script>
+      <img src="/imagen-que-no-existe.png" onerror="window.__xss = 2" alt="">
+    </body></html>`;
+    await page.route("**/csp-test.html", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", headers: { "Content-Security-Policy": csp }, body })
+    );
+    await page.goto("/csp-test.html");
+    await page.waitForTimeout(400);
+    const xss = await page.evaluate(() => (window as unknown as { __xss?: number }).__xss);
+    expect(xss).toBeUndefined();
+  });
+
   test("reserva pública: flujo completo con API simulada", async ({ page }) => {
     const future = new Date();
     future.setDate(future.getDate() + 2);

@@ -7,12 +7,12 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 
 | Ruta | Límite raw | Límite gzip | Medido tras Fase 3 (raw / gzip) |
 |---|---:|---:|---:|
-| `/` (login + app shell) | 850 KB | 240 KB | 770 KB / 219 KB |
-| `/reservar/[slug]` | 500 KB | 150 KB | 465 KB / 140 KB |
-| `/privacidad` | 500 KB | 150 KB | 456 KB / 137 KB |
-| `/_not-found` | 500 KB | 150 KB | 456 KB / 137 KB |
+| `/` (login + app shell) | 850 KB | 240 KB | 780 KB / 223 KB |
+| `/reservar/[slug]` | 500 KB | 150 KB | 475 KB / 144 KB |
+| `/privacidad` | 500 KB | 150 KB | 466 KB / 141 KB |
+| `/_not-found` | 500 KB | 150 KB | 466 KB / 141 KB |
 
-> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 7 (13 vistas y 13 modales con `next/dynamic`, CSP con nonce y `style-src` restringido: `/` **770 KB raw / 219 KB gzip**, dentro del límite 850/240; antes 804/224 con modales estáticos). La extracción de los 13 modales a `components/modals/` y su carga con `next/dynamic` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas y el JS de primer render en ~34 KB raw. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
+> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 9 (13 vistas y 13 modales con `next/dynamic`, CSP con nonce, `style-src` restringido y error boundaries: `/` **780 KB raw / 223 KB gzip**, dentro del límite 850/240; 770/219 antes de añadir `error.tsx`/`global-error.tsx`). La extracción de los 13 modales a `components/modals/` y su carga con `next/dynamic` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas y el JS de primer render en ~34 KB raw. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
 
 ## 2. División de `app-shell.tsx` (Fase 3)
 - **Antes:** `web/src/components/app-shell.tsx` ~134 KB / 2.776 líneas; todas las vistas en un solo módulo y cargadas en el primer render de `/`. Primer render de `/`: **831.935 bytes raw** (≈ 812 KB).

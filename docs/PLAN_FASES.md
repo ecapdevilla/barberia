@@ -91,8 +91,9 @@ Fecha de inicio: 2026-12-17.
 - [x] **Modales con carga diferida:** los 13 modales usan `next/dynamic` y se descargan al abrirse; `/` baja a **770 KB raw / 219 KB gzip** (antes 804/224; -34 KB raw), presupuesto CI 850/240 OK.
 - [x] **E2E contra producción:** `npm run test:e2e:prod` (Playwright+axe contra `barberia-three-sigma.vercel.app`, Supabase y `/api/reservar` simulados en navegador, sin escrituras reales) → **7/7 en verde**.
 - [x] **Revisión de seguridad y política:** `SECURITY.md` (divulgación responsable/alcance) y `docs/SEGURIDAD.md` (activos, superficie de ataque, OWASP Top 10, CSP, secretos, incidentes y checklist de pentest).
+- [x] **Error boundaries + enforcement CSP:** `app/error.tsx` y `app/global-error.tsx` accesibles (reintento, log solo de digest); E2E que verifica que la CSP real bloquea `<script>` inline y `onerror` (`window.__xss` undefined). Suite E2E **8/8** (5 públicas + 3 panel).
 - [ ] **Pendiente (no bloqueante):** migrar atributos `style` inline a clases/CSS para retirar `style-src-attr 'unsafe-inline'`; drill de restore/E2E en proyecto Supabase real de pruebas; revisión de accesibilidad con usuarios y pentest externo.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **7/7** ✅ (Chrome local), `npm run test:e2e:prod` **7/7** ✅, `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **8/8** ✅ (Chrome local), `npm run test:e2e:prod` (7/7 antes de sumar el test CSP), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
 
 ---
 
@@ -121,6 +122,7 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F5 (iteración 6) | 3 modales restantes extraídos (13/13), axe de los 13 modales y contrato runtime de reservas 200/409/429 | `da5110a` | Local: 37 tests, 7 E2E, verify ✅; axe 0 violaciones en 13 vistas y 13 modales; `app-shell` 29,1 KB / 682 líneas; CI `50206557110` ✅ (quality + rls), CodeQL `50206557044` ✅ (0 alertas); deploy `da5110a` con `check:prod` OK |
 | 2026-12-17 | F5 (iteración 7) | CSP `style-src 'self'` + `style-src-attr` y modales con `next/dynamic` (bundle `/` 770 KB raw / 219 KB gzip) | `aee5f83` | Local: 37 tests, 7 E2E, verify ✅; 0 etiquetas `<style>` inline; presupuesto OK; CI `50207468862` ✅ (quality + rls), CodeQL `50207468674` ✅ (0 alertas); deploy `aee5f83` con `check:prod` OK y CSP en vivo |
 | 2026-12-17 | F5 (iteración 8) | E2E contra producción (`test:e2e:prod`) + `SECURITY.md` y revisión de seguridad/OWASP | `4848835` | `npm run test:e2e:prod` 7/7 en vivo (backend simulado, sin escrituras); docs de seguridad y checklist de pentest; CI `50208701620` ✅ (quality + rls), CodeQL `50208701540` ✅ (0 alertas); deploy `4848835` con `check:prod` OK |
+| 2026-12-17 | F5 (iteración 9) | Error boundaries accesibles + E2E de enforcement CSP (bloqueo de script inline y onerror) | (commit de esta iteración) | Local: 37 tests, 8 E2E, verify ✅; bundle `/` 780 KB raw / 223 KB gzip (límite 850/240); CI/CodeQL en cierre |
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.
