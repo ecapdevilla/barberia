@@ -104,7 +104,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **Contrato API:** `docs/openapi.yaml` (OpenAPI 3.1.0) con 5 paths y 5 schemas; validado sintácticamente con PyYAML.
 - **Requisitos:** `docs/REQUISITOS.md` con 13 RF + 7 RNF, criterios de aceptación, evidencia y cobertura de pruebas.
 - **Dependabot:** `.github/dependabot.yml` con 2 ecosistemas (npm en `/web`, GitHub Actions), actualización semanal agrupada; validado con PyYAML.
-- **Local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅, `npm run verify` ✅. **CI/CodeQL:** se registran en la bitácora al cerrar.
+- **Local (`6db332a`):** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅, `npm run verify` ✅.
+- **CI/CodeQL:** run `50198065279` ✅ (quality con 26 tests + 5 E2E, build, budget y job `rls` PostgreSQL 17) y CodeQL `50198065318` ✅ (0 alertas abiertas) sobre `6db332a`; Dependabot abrió su primer PR (`dependabot/github_actions/github-actions-c923ae5b31`) con CI en PR `50198236890` ✅.
 - **Scorecard:** **48/60 = 80,0 % (Sólido)**; brechas restantes: Upstash en Vercel, axe del panel autenticado, nonces CSP, extraer modales, pruebas de contrato automatizadas, drill remoto en proyecto Supabase de pruebas y SLA formal.
 
 ## 10. Próxima reauditoría

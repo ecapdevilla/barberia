@@ -79,7 +79,8 @@ Fecha de inicio: 2026-12-17.
 - [x] **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 RF + 7 RNF con criterios de aceptación, implementación/evidencia y cobertura de pruebas.
 - [x] **Dependabot** (`.github/dependabot.yml`): npm en `/web` y GitHub Actions, semanal, agrupado (minor/patch); validado con PyYAML.
 - [ ] **Pendiente (no bloqueante):** configurar Upstash en Vercel; nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; pruebas de contrato automatizadas contra `openapi.yaml`; revisión de accesibilidad del panel autenticado.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅ (Chrome local), `npm run verify` ✅. **CI:** se registra al cerrar la fase.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅ (Chrome local), `npm run verify` ✅.
+- **Evidencia CI:** run `50198065279` ✅ (quality con 26 tests + 5 E2E, build, budget y job `rls` con PostgreSQL 17) y CodeQL `50198065318` ✅ (0 alertas abiertas) sobre `6db332a`. Dependabot se validó abriendo su primer PR (`dependabot/github_actions/github-actions-c923ae5b31`, CI en PR `50198236890` ✅).
 
 ---
 
@@ -99,7 +100,8 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F4 | Drill de restore/RLS local, script `restore-supabase.mjs`, migración `0013`, tests SQL y job `rls` en CI; versión 1.0.0 | `48ff80f` | CI `50191683782` verde (quality + rls PostgreSQL 17) y CodeQL `50191683734` verde; restore 14/14 tablas (144 filas) y RLS aislado OK; guard de producción verificado |
 | 2026-12-17 | F4 | Rollback ensayado en Vercel: `a057aa5` → `48ff80f` | `48ff80f` | Promote a `dpl_DQL5...` OK (health `a057aa5`, check:prod OK); re-promote a `dpl_8vgL...` OK (health `48ff80f`, check:prod OK); registrado en `docs/RELEASE.md` |
 | 2026-12-17 | F4 | Release `v1.0.0`: changelog depurado, notas/checklist, reauditoría 71,7 % y cierre documental | tag `v1.0.0` (`89a56e5`) | `CHANGELOG.md`, `docs/RELEASE.md`, `docs/AUDITORIA_PLAYBOOK.md`, handoff F4; tag y GitHub Release publicados |
-| 2026-12-17 | F4 (post-release) | Migración `0013` aplicada en Supabase producción vía SQL Editor con backup lógico previo | (commit documental) | Backup `backups/barberia-backup-2026-12-18T00-51-42.json` (144 filas, checksum OK); editor `Success. No rows returned`; verificación: `auth_cur_org=true`, `anon_cur_org=false`, constraints `clientes_org_telefono_key`/`cierres_caja_org_fecha_key`; `check:prod` OK e `/api/reservar/info?slug=default` 200 |
+| 2026-12-17 | F4 (post-release) | Migración `0013` aplicada en Supabase producción vía SQL Editor con backup lógico previo | `dc777c5` | Backup `backups/barberia-backup-2026-12-18T00-51-42.json` (144 filas, checksum OK); editor `Success. No rows returned`; verificación: `auth_cur_org=true`, `anon_cur_org=false`, constraints `clientes_org_telefono_key`/`cierres_caja_org_fecha_key`; `check:prod` OK e `/api/reservar/info?slug=default` 200 |
+| 2026-12-17 | F5 | E2E autenticado del panel y venta POS, OpenAPI 3.1, matriz de requisitos y Dependabot | `6db332a` | Local: lint/typecheck/26 tests/5 E2E/verify OK; CI `50198065279` ✅ (quality + rls), CodeQL `50198065318` ✅ (0 alertas); PyYAML OK; Dependabot abrió su primer PR con CI en verde |
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.
