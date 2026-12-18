@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { ModalDialog } from "./ModalDialog";
 import type { AppState, Profile } from "@/lib/types";
 import { uid, fmtDateLong, initials, todayStr } from "@/lib/utils";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -360,7 +361,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <span>Configuración</span>
       </button>
       <div className="sidebar-footer">
-        <div className="user-chip" onClick={handleSignOut} title="Cerrar sesión">
+        <button type="button" className="user-chip" onClick={handleSignOut} title="Cerrar sesión" aria-label={`Cerrar sesión (${state.currentUser.nombre})`}>
           <div className="user-avatar u8cvi4x" >
             {state.currentUser.avatar || initials(state.currentUser.nombre)}
           </div>
@@ -369,7 +370,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
             <div className="user-role">{state.currentUser.rol === "admin" ? "Administrador" : "Barbero"}</div>
           </div>
           <LogOut className="u1ld5sjy" />
-        </div>
+        </button>
       </div>
     </aside>
   );
@@ -666,7 +667,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
 
       {modal && (
         <div className="modal-backdrop open" onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
-          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">{modal}</div>
+          <ModalDialog onClose={closeModal}>{modal}</ModalDialog>
         </div>
       )}
 

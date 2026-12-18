@@ -391,4 +391,30 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
 
     expect(errors).toEqual([]);
   });
+
+  test("los modales atrapan el foco, cierran con Escape y restauran el foco", async ({ page }) => {
+    await mockSupabase(page);
+    await page.goto("/");
+    await page.getByLabel("Correo").fill("admin@demo.test");
+    await page.getByLabel("Contraseña").fill("demo-password-123");
+    await page.getByRole("button", { name: /^entrar$/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+
+    const trigger = page.getByRole("button", { name: /Nueva cita/i });
+    await trigger.click();
+    const modal = page.locator(".modal");
+    await expect(modal).toBeVisible();
+    await expect(page.locator("#modal-title")).toHaveText("Nueva cita");
+    const focusInside = () => page.evaluate(() => Boolean(document.querySelector(".modal")?.contains(document.activeElement)));
+    expect(await focusInside()).toBe(true);
+
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      expect(await focusInside(), `foco escapó del modal tras Tab #${i + 1}`).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(modal).toHaveCount(0);
+    const focusedText = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent ?? "");
+    expect(focusedText).toMatch(/Nueva cita/i);
+  });
 });

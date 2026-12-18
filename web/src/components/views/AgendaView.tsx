@@ -72,8 +72,9 @@ export function AgendaView(props: Props) {
                 const cli = byId(state.clientes, c.clienteId);
                 const svc = byId(state.servicios, c.servicioId);
                 return (
-                  <div
+                  <button
                     key={c.id}
+                    type="button"
                     className={"appointment-block " + c.estado}
                     ref={(el) => {
                       if (el) {
@@ -86,7 +87,7 @@ export function AgendaView(props: Props) {
                     <div className="appt-time">{c.hora} – {c.horaFin}</div>
                     <div className="appt-name">{cli?.nombre || "—"}</div>
                     {height > 60 && <div className="appt-service">{svc?.nombre || ""}</div>}
-                  </div>
+                  </button>
                 );
               });
               return (

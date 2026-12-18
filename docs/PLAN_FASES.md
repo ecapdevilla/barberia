@@ -93,8 +93,9 @@ Fecha de inicio: 2026-12-17.
 - [x] **Revisión de seguridad y política:** `SECURITY.md` (divulgación responsable/alcance) y `docs/SEGURIDAD.md` (activos, superficie de ataque, OWASP Top 10, CSP, secretos, incidentes y checklist de pentest).
 - [x] **Error boundaries + enforcement CSP:** `app/error.tsx` y `app/global-error.tsx` accesibles (reintento, log solo de digest); E2E que verifica que la CSP real bloquea `<script>` inline y `onerror` (`window.__xss` undefined). Suite E2E **8/8** (5 públicas + 3 panel).
 - [x] **Estilos inline eliminados (CSP estricta de estilos):** 363 estilos estáticos migrados a clases en `web/src/app/migrated.css` (importado en `layout.tsx`) y 45 dinámicos a clases + refs con CSSOM (`ColorAvatar`, Agenda, Reportes, Análisis, estados); **0 atributos `style`** en TSX/HTML SSR; CSP `style-src 'self'` sin `'unsafe-inline'` ni `style-src-attr`; E2E verifica bloqueo de `style="..."` inline; bundle `/` 776 KB raw / 222 KB gzip.
+- [x] **Teclado y foco en modales:** `ModalDialog` con foco inicial, trampa de `Tab`, cierre con `Escape` y restauración de foco; `user-chip` y bloques de cita como `<button type="button">`; E2E de teclado en verde (suite **9/9**: 5 públicas + 4 panel).
 - [ ] **Pendiente (no bloqueante):** drill de restore/E2E en proyecto Supabase real de pruebas; revisión de accesibilidad con usuarios y pentest externo.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **8/8** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **37/37** ✅, `npm run test:e2e` **9/9** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ y CodeQL `50198065318` ✅ sobre `6db332a`; iteraciones posteriores en la bitácora.
 
 ---
 
@@ -125,6 +126,7 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F5 (iteración 8) | E2E contra producción (`test:e2e:prod`) + `SECURITY.md` y revisión de seguridad/OWASP | `4848835` | `npm run test:e2e:prod` 7/7 en vivo (backend simulado, sin escrituras); docs de seguridad y checklist de pentest; CI `50208701620` ✅ (quality + rls), CodeQL `50208701540` ✅ (0 alertas); deploy `4848835` con `check:prod` OK |
 | 2026-12-17 | F5 (iteración 9) | Error boundaries accesibles + E2E de enforcement CSP (bloqueo de script inline y onerror) | `84da170` | Local: 37 tests, 8 E2E, verify ✅, `test:e2e:prod` 8/8 ✅; bundle `/` 780 KB raw / 223 KB gzip (límite 850/240); CI `50209950334` ✅ (quality + rls), CodeQL `50209950298` ✅ (0 alertas); deploy `84da170` con `check:prod` OK |
 | 2026-12-17 | F5 (iteración 10) | Migración de 363 estilos inline estáticos a CSS y 45 dinámicos a CSSOM; CSP `style-src 'self'` sin `style-src-attr`; 0 `style` en TSX/HTML | `4b261fd` | Local: 37 tests, 8 E2E, verify ✅; HTML SSR con 0 `style="`; bundle `/` 776 KB raw / 222 KB gzip; CI `50211896052` ✅ (quality + rls), CodeQL `50211895838` ✅ (0 alertas); deploy `4b261fd` con `check:prod` OK y `test:e2e:prod` 8/8 ✅; CSP en vivo `style-src 'self'` |
+| 2026-12-17 | F5 (iteración 11) | Teclado/foco en modales (`ModalDialog`: trampa Tab, Escape, restauración) y botones semánticos en sidebar/agenda | (commit de esta iteración) | Local: 37 tests, 9 E2E, verify ✅; E2E de teclado/foco en verde; CI/CodeQL en cierre |
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.

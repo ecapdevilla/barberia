@@ -685,5 +685,7 @@
   .privacy-list { padding-left: 20px; margin: 0; }
   .privacy-note { margin-top: 8px; }
   .privacy-footer { text-align: center; margin-top: 20px; font-size: 12px; }
+  .user-chip { width: 100%; text-align: left; }
+  .appointment-block { width: calc(100% - 8px); text-align: left; }
 
 
