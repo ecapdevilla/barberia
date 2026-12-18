@@ -1,8 +1,46 @@
 // @vitest-environment node
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+
+const supa = vi.hoisted(() => ({ overlap: false }));
+
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => {
+    let table = "";
+    const ORG = { id: "33333333-3333-4333-8333-333333333333", nombre: "Barbería Demo", slug: "demo", telefono: "3000000000", direccion: "Calle 1", activo: true };
+    const BARBERO = { id: "11111111-1111-4111-8111-111111111111", nombre: "Ana", color: "#8b5cf6", activo: true };
+    const SERVICIO = { id: "22222222-2222-4222-8222-222222222222", nombre: "Corte clásico", precio: 20000, duracion: 30, activo: true };
+    const builder: Record<string, unknown> = {
+      schema: () => builder,
+      from: (t: string) => { table = t; return builder; },
+      select: () => builder,
+      eq: () => builder,
+      not: () => builder,
+      order: () => builder,
+      insert: () => builder,
+      update: () => builder,
+      delete: () => builder,
+      maybeSingle: () => {
+        if (table === "organizaciones") return Promise.resolve({ data: ORG, error: null });
+        if (table === "barberos") return Promise.resolve({ data: BARBERO, error: null });
+        if (table === "servicios") return Promise.resolve({ data: SERVICIO, error: null });
+        if (table === "clientes") return Promise.resolve({ data: null, error: null });
+        return Promise.resolve({ data: null, error: null });
+      },
+      single: () => Promise.resolve({ data: table === "clientes" ? { id: "cli-1" } : { id: "44444444-4444-4444-8444-444444444444" }, error: null }),
+      then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) => {
+        let result: unknown = { data: [], error: null };
+        if (table === "citas") result = { data: supa.overlap ? [{ hora: "10:00", hora_fin: "10:30" }] : [], error: null };
+        if (table === "barberos") result = { data: [BARBERO], error: null };
+        if (table === "servicios") result = { data: [SERVICIO], error: null };
+        return Promise.resolve(result).then(resolve, reject);
+      },
+    };
+    return builder;
+  },
+}));
 
 const DOCS = path.resolve(process.cwd(), "..", "docs", "openapi.yaml");
 const APP = path.resolve(process.cwd(), "src", "app");
@@ -171,5 +209,63 @@ describe("Contrato OpenAPI (docs/openapi.yaml)", () => {
     );
     expect(admin.status).toBe(401);
     expect(validateSchema(doc, responseSchema(doc, "/api/admin/create-user", "post", "401"), await admin.json())).toEqual([]);
+  });
+
+  it("valida respuestas exitosas y 409/429 de reservas contra OpenAPI con Supabase simulado", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-demo";
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    const { NextRequest } = await import("next/server");
+    const barbero = "11111111-1111-4111-8111-111111111111";
+    const servicio = "22222222-2222-4222-8222-222222222222";
+
+    // info 200
+    const info = await (await import("@/app/api/reservar/info/route")).GET(new NextRequest("http://localhost/api/reservar/info?slug=demo"));
+    expect(info.status).toBe(200);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar/info", "get", "200"), await info.json())).toEqual([]);
+
+    // slots 200
+    const slots = await (await import("@/app/api/reservar/slots/route")).GET(
+      new NextRequest(`http://localhost/api/reservar/slots?slug=demo&barbero_id=${barbero}&fecha=2099-01-15`)
+    );
+    expect(slots.status).toBe(200);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar/slots", "get", "200"), await slots.json())).toEqual([]);
+
+    const post = async (ip: string, body: unknown = {
+      slug: "demo", barbero_id: barbero, servicio_id: servicio, fecha: "2099-01-15", hora: "10:00", nombre: "Cliente Prueba", telefono: "3001234567",
+    }) => {
+      const mod = await import("@/app/api/reservar/route");
+      return mod.POST(new NextRequest("http://localhost/api/reservar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }));
+    };
+
+    // reserva 200
+    supa.overlap = false;
+    const created = await post("203.0.113.10");
+    expect(created.status).toBe(200);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar", "post", "200"), await created.json())).toEqual([]);
+
+    // cruce de horario 409
+    supa.overlap = true;
+    const conflict = await post("203.0.113.11");
+    expect(conflict.status).toBe(409);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar", "post", "409"), await conflict.json())).toEqual([]);
+    supa.overlap = false;
+
+    // rate limit 429 tras 10 solicitudes de la misma IP
+    const ip = "203.0.113.77";
+    for (let i = 0; i < 10; i++) {
+      const res = await post(ip, "{no-json");
+      expect(res.status).toBe(400);
+    }
+    const limited = await post(ip, "{no-json");
+    expect(limited.status).toBe(429);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar", "post", "429"), await limited.json())).toEqual([]);
   });
 });

@@ -64,7 +64,7 @@ function makeState(): MockState {
       barbero_id: "b0000000-0000-4000-8000-000000000001",
       organizacion_id: ORG_ID,
       activo: true,
-      master: false,
+      master: true,
     },
     org: { id: ORG_ID, nombre: "Barbería Demo", slug: "demo", telefono: "3000000000", direccion: "Calle 1 # 2-3", activo: true },
     barberos: [{ id: "b0000000-0000-4000-8000-000000000001", nombre: "Ana Barbera", color: "#8b5cf6", telefono: "3001112233", activo: true, comision_pct: 50, organizacion_id: ORG_ID }],
@@ -79,7 +79,7 @@ function makeState(): MockState {
       fecha: TODAY,
       hora: "10:00",
       hora_fin: "10:30",
-      estado: "pendiente",
+      estado: "atendida",
       origen: "manual",
       organizacion_id: ORG_ID,
     }],
@@ -291,6 +291,104 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
       }));
       expect(resumen, `Vista ${titulo}: ${JSON.stringify(resumen)}`).toEqual([]);
     }
+    expect(errors).toEqual([]);
+  });
+
+  test("todos los modales del panel sin violaciones axe", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await mockSupabase(page);
+
+    await page.goto("/");
+    await page.getByLabel("Correo").fill("admin@demo.test");
+    await page.getByLabel("Contraseña").fill("demo-password-123");
+    await page.getByRole("button", { name: /^entrar$/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+
+    const modal = page.locator(".modal");
+    const revisarModal = async (titulo: string) => {
+      await expect(page.locator("#modal-title")).toHaveText(titulo);
+      await page.waitForTimeout(350);
+      const res = await new AxeBuilder({ page }).analyze();
+      const resumen = res.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
+      expect(resumen, `Modal ${titulo}: ${JSON.stringify(resumen)}`).toEqual([]);
+    };
+    const cerrarModal = async () => {
+      await modal.locator(".modal-close").click();
+      await expect(modal).toHaveCount(0);
+    };
+    const irA = async (nav: string, titulo = nav) => {
+      await page.getByRole("button", { name: nav, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: titulo, exact: true })).toBeVisible();
+    };
+
+    // Dashboard: nueva cita y atención directa
+    await page.getByRole("button", { name: /Nueva cita/i }).click();
+    await revisarModal("Nueva cita");
+    await cerrarModal();
+    await page.getByRole("button", { name: /Atención directa/i }).click();
+    await revisarModal("Atención directa (sin cita)");
+    await cerrarModal();
+
+    // Agenda: detalle de cita
+    await irA("Agenda");
+    await page.locator(".appointment-block").first().click();
+    await revisarModal("Cliente Demo");
+    await cerrarModal();
+
+    // CRUD: cliente, servicio, producto, barbero, gasto
+    await irA("Clientes");
+    await page.getByRole("button", { name: /Nuevo cliente/i }).click();
+    await revisarModal("Nuevo cliente");
+    await cerrarModal();
+
+    await irA("Servicios");
+    await page.getByRole("button", { name: /Nuevo servicio/i }).click();
+    await revisarModal("Nuevo servicio");
+    await cerrarModal();
+
+    await irA("Productos");
+    await page.getByRole("button", { name: /Nuevo producto/i }).click();
+    await revisarModal("Nuevo producto");
+    await cerrarModal();
+
+    await irA("Barberos");
+    await page.getByRole("button", { name: /Nuevo barbero/i }).click();
+    await revisarModal("Nuevo barbero");
+    await cerrarModal();
+
+    await irA("Gastos");
+    await page.getByRole("button", { name: /Nuevo gasto/i }).click();
+    await revisarModal("Nuevo gasto / compra");
+    await cerrarModal();
+
+    // Caja: registrar pago (cita atendida sin pago)
+    await irA("Caja");
+    await page.locator(".view").getByRole("button", { name: /Cobrar/i }).click();
+    await revisarModal("Registrar pago");
+    await cerrarModal();
+
+    // Venta + cierre de caja
+    await irA("Ventas");
+    await page.getByRole("button", { name: /Nueva venta/i }).click();
+    await revisarModal("Nueva venta de producto");
+    await modal.getByRole("button", { name: "Agregar" }).click();
+    await modal.getByRole("button", { name: /Cobrar/i }).click();
+    await expect(modal).toHaveCount(0);
+    await irA("Caja");
+    await page.getByRole("button", { name: /Cerrar caja/i }).click();
+    await revisarModal("Cerrar caja");
+    await cerrarModal();
+
+    // Configuración: editar barbería y crear usuario (master)
+    await irA("Configuración");
+    await page.getByRole("button", { name: /Editar datos/i }).click();
+    await revisarModal("Editar barbería");
+    await cerrarModal();
+    await page.getByRole("button", { name: /Nuevo usuario/i }).click();
+    await revisarModal("Crear usuario");
+    await cerrarModal();
+
     expect(errors).toEqual([]);
   });
 });
