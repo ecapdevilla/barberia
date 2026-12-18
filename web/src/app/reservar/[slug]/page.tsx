@@ -136,8 +136,23 @@ export default function ReservarPage() {
 
   if (loading) {
     return (
-      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9" }}>
-        <div>Cargando...</div>
+      <div role="main" style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
+        <div style={{ maxWidth: 520, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 24 }}>
+            <div aria-hidden="true" style={{ height: 32, width: 220, maxWidth: "70%", margin: "0 auto", borderRadius: 8, background: "#1a1a27" }} />
+            <div aria-hidden="true" style={{ height: 18, width: 170, maxWidth: "55%", margin: "10px auto 0", borderRadius: 6, background: "#141420" }} />
+          </div>
+          <div aria-hidden="true" style={{ background: "#12121c", border: "1px solid #262636", borderRadius: 16, padding: 20, minHeight: 620 }}>
+            <div style={{ height: 14, width: 90, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
+            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
+            <div style={{ height: 14, width: 80, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
+            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
+            <div style={{ height: 14, width: 70, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
+            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
+            <div style={{ height: 48, borderRadius: 10, background: "#1a1a27", marginTop: 26 }} />
+          </div>
+          <p role="status" style={{ textAlign: "center", color: "#94a3b8", marginTop: 14, fontSize: 13 }}>Cargando...</p>
+        </div>
       </div>
     );
   }

@@ -3,6 +3,30 @@
 // Uso local: node scripts/check-production.mjs (o PROD_URL=https://... node scripts/check-production.mjs)
 const base = (process.env.PROD_URL || "https://barberia-three-sigma.vercel.app").replace(/\/$/, "");
 const timeoutMs = Number(process.env.CHECK_TIMEOUT_MS || 15000);
+const attempts = Math.max(1, Number(process.env.CHECK_ATTEMPTS || 3));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function fetchWithRetry(url) {
+  let lastError;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, {
+        redirect: "follow",
+        headers: { "Cache-Control": "no-cache", "User-Agent": "barberia-monitor/1.0" },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if ((res.status === 429 || res.status >= 500) && i < attempts - 1) {
+        await sleep(800 * (i + 1));
+        continue;
+      }
+      return res;
+    } catch (error) {
+      lastError = error;
+      if (i < attempts - 1) await sleep(800 * (i + 1));
+    }
+  }
+  throw lastError;
+}
 
 const checks = [
   {
@@ -38,11 +62,7 @@ console.log(`Verificando producción: ${base}`);
 for (const check of checks) {
   const url = base + check.path;
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      headers: { "Cache-Control": "no-cache", "User-Agent": "barberia-monitor/1.0" },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    const res = await fetchWithRetry(url);
     const problems = [];
     if (res.status !== 200) problems.push(`HTTP ${res.status}`);
     const csp = res.headers.get("content-security-policy") || "";
