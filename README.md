@@ -67,10 +67,12 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 
 - **Release vigente:** `v1.0.0` — ver `CHANGELOG.md` y `docs/RELEASE.md` (notas, checklist, versionado, rollback y mantenimiento).
 - Plan de fases, auditoría Playbook v2, operación, backups, privacidad, rendimiento, release y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/RELEASE.md`, `docs/ADRS.md`, `docs/handoffs/`.
+- Requisitos y contratos: `docs/REQUISITOS.md` (matriz RF/RNF con evidencia) y `docs/openapi.yaml` (OpenAPI 3.1 de las API routes).
+- Pruebas: 26 unitarias/componente (Vitest) + 5 E2E (Playwright + axe): públicas y panel autenticado con Supabase simulado y venta POS (`web/tests/e2e/panel.spec.ts`).
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
 - Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.
 - Verificación mínima antes de publicar (en `web/`): `npm run verify` (lint, tipos, secretos, tests unitarios, build y presupuesto de bundle) y `npm run test:e2e` (Playwright + axe). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`. Verificación de producción: `npm run check:prod`.
-- CI: `.github/workflows/ci.yml` ejecuta lint, tipos, secretos, auditoría de dependencias, SBOM, pruebas, build, presupuesto de bundle y E2E; CodeQL (`.github/workflows/codeql.yml`) hace SAST; el monitor (`.github/workflows/monitor.yml`) verifica disponibilidad y cabeceras de producción cada 30 minutos.
+- CI: `.github/workflows/ci.yml` ejecuta lint, tipos, secretos, auditoría de dependencias, SBOM, pruebas, build, presupuesto de bundle y E2E (incluye job `rls` con PostgreSQL 17); CodeQL (`.github/workflows/codeql.yml`) hace SAST; el monitor (`.github/workflows/monitor.yml`) verifica disponibilidad y cabeceras de producción cada 30 minutos; Dependabot (`.github/dependabot.yml`) propone actualizaciones semanales de npm y GitHub Actions.
 - Respaldos: `cd web && npm run backup` exporta las 14 tablas del esquema `barberia` con checksum verificado (salida en `backups/`, ignorada por Git); `npm run restore` restaura en PostgreSQL (dry-run por defecto, bloquea el proyecto de producción compartida). Drill de restore/RLS local documentado en `docs/BACKUPS_Y_RECUPERACION.md`.
 - Migraciones: `web/supabase/migrations/0001`–`0013`; `0013_fix_rls_helpers_and_tenant_uniques.sql` está probada en local/CI y **aplicada en Supabase producción el 2026-12-17** (SQL Editor con backup lógico previo; constraints compuestos y EXECUTE de helpers verificados).

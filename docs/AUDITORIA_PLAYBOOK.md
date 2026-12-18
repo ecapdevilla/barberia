@@ -13,39 +13,40 @@
 | Tras Fases 0–2 | 27 / 60 | **45,0 %** | Básico con deuda riesgosa |
 | Tras Fases 0–3 | 40 / 60 | **66,7 %** | Sólido (61–80 %) |
 | Tras Fases 0–4 (release `v1.0.0`) | 43 / 60 | **71,7 %** | Sólido |
-| **Tras aplicar `0013` en producción (2026-12-17)** | **44 / 60** | **73,3 %** | **Sólido** |
+| Tras aplicar `0013` en producción (2026-12-17) | 44 / 60 | **73,3 %** | Sólido |
+| **Post v1.0.0: E2E panel/venta, OpenAPI, requisitos y Dependabot (2026-12-17)** | **48 / 60** | **80,0 %** | **Sólido** |
 
 Máximo aplicable 60 (15 dimensiones × 4).
 - Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3.
 - Cambios F3: D2 2→3, D6 1→3, D7 0→3, D8 2→3, D9 1→2, D12 2→3, D13 0→3, D15 1→2.
 - Cambios F4: D5 3→4 (release `v1.0.0` etiquetado + rollback ensayado), D13 3→4 (drill de restore real + script + RLS en CI), D15 2→3 (changelog depurado, checklist de release y política de mantenimiento).
-- Cambio post-release: D8 3→4 (migración `0013` aplicada y verificada en Supabase producción, con backup previo y RLS/migraciones automatizadas en CI).
+- Cambios post-release v1.0.0: D8 3→4 (`0013` aplicada y verificada en producción), D1 1→2 (matriz de requisitos/trazabilidad), D4 3→4 (E2E autenticado del panel y venta POS), D9 2→3 (contrato OpenAPI 3.1), D15 3→4 (Dependabot semanal + política de mantenimiento).
 
 ## 2. Scorecard (15 dimensiones)
 
-| # | Dimensión | Base | F0–F2 | F0–F3 | **F0–F4** | Evidencia y brecha principal |
+| # | Dimensión | Base | F0–F2 | F0–F3 | **Post-v1** | Evidencia y brecha principal |
 |---|---|---:|---:|---:|---:|---|
-| D1 | Requisitos y trazabilidad | 1 | 1 | 1 | **1** | README + docs describen funciones; sin requisitos numerados ni matriz de trazabilidad (backlog) |
+| D1 | Requisitos y trazabilidad | 1 | 1 | 1 | **2** | `docs/REQUISITOS.md`: 13 RF + 7 RNF con criterios de aceptación, implementación/evidencia y cobertura de pruebas; brecha: sin integración automática con issues (no aplica a proyecto unipersonal) |
 | D2 | Diseño y arquitectura | 2 | 2 | 3 | **3** | Capas claras, multi-tenant/RLS, ADR-001..005, `app-shell` dividido en 13 vistas con 5 módulos dinámicos; brecha: modales aún en el contenedor |
 | D3 | Código y control de versiones | 2 | 3 | 3 | **3** | Commits descriptivos, TypeScript + ESLint, repo limpio, AGENTS/LICENSE, CI con gates, tag `v1.0.0`; revisión obligatoria no aplica a proyecto unipersonal |
-| D4 | Pruebas y verificación | 0 | 3 | 3 | **3** | 26 Vitest + 4 E2E Playwright/axe + prueba SQL de aislamiento RLS/migraciones en CI (job `rls`, PostgreSQL 17); brecha: E2E autenticado del panel/venta |
+| D4 | Pruebas y verificación | 0 | 3 | 3 | **4** | 26 Vitest + **5 E2E** Playwright/axe (4 públicas + panel autenticado con Supabase simulado: login, dashboard, vista dinámica y venta POS vía RPC `crear_venta`) + job `rls` con migraciones y aislamiento RLS en PostgreSQL 17; brecha: E2E contra un proyecto Supabase real de pruebas |
 | D5 | CI/CD, releases y entornos | 2 | 3 | 3 | **4** | Vercel + GitHub Actions (lint, tipos, secretos, audit, SBOM, tests, build, budget, E2E, RLS), CodeQL, monitor, release `v1.0.0`, changelog y rollback ensayado en producción |
 | D6 | Errores y resiliencia | 1 | 1 | 3 | **3** | Rate limit Upstash con fallback probado, timeout 8 s, reintento seguro GET/HEAD, mutaciones sin reintento, logs JSON sanitizados; brecha: Upstash sin configurar en Vercel |
 | D7 | Observabilidad y operación | 0 | 0 | 3 | **3** | `/api/health`, monitor cada 30 min con alerta por fallo, logs JSON en Vercel, runbook `docs/OPERACION.md`; brecha: sin APM/RUM de terceros (decisión de privacidad) |
-| D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **4** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org, **aplicada y verificada en producción el 2026-12-17** con backup previo); migraciones y aislamiento RLS automatizados en CI (PostgreSQL 17) y drill de restore/RLS local; brecha menor: D1/D9 sin formalizar |
-| D9 | Integraciones y contratos | 1 | 1 | 2 | **2** | Rutas API, health y variables documentadas en `web/docs/arquitectura.md` y READMEs; sin OpenAPI ni pruebas de contrato formales |
+| D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **4** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org, **aplicada y verificada en producción el 2026-12-17** con backup previo); migraciones y aislamiento RLS automatizados en CI (PostgreSQL 17) y drill de restore/RLS local; brecha: drill remoto en proyecto Supabase de pruebas |
+| D9 | Integraciones y contratos | 1 | 1 | 2 | **3** | Contrato **OpenAPI 3.1** (`docs/openapi.yaml`) para las 5 API routes con esquemas, errores, rate limit y bearer auth; rutas, health y variables documentadas en `web/docs/arquitectura.md`; brecha: pruebas de contrato automatizadas contra el YAML |
 | D10 | Seguridad, privacidad y cumplimiento | 2 | 3 | 3 | **3** | CSP, HSTS Vercel, service key solo servidor, JWT + master, RLS verificada en SQL, 0 secretos; CI con audit/SBOM/CodeQL (0 alertas); `/privacidad` + `docs/PRIVACIDAD.md`; brecha: CSP con `'unsafe-inline'` (nonces pendientes) |
-| D11 | UX y accesibilidad | 1 | 2 | 2 | **2** | 0 violaciones axe en local y producción (login 37 pases, privacidad 32, reservas 37), h1/main, contraste corregido, skeleton de carga; brecha: revisión con usuarios y E2E del panel autenticado |
+| D11 | UX y accesibilidad | 1 | 2 | 2 | **2** | 0 violaciones axe en local y producción (login 37 pases, privacidad 32, reservas 37), h1/main, contraste corregido, skeleton de carga; brecha: axe del panel autenticado y revisión con usuarios |
 | D12 | Rendimiento, escalabilidad y FinOps | 2 | 2 | 3 | **3** | Presupuesto de bundle en CI (`/` 791 KB raw/220 gzip, límite 850/240), split de `app-shell` (-21,6 KB en primer render), LCP 0,83–2,31 s, CLS ≤0,0053, TTFB ≤608 ms; brecha: LCP desktop 2,31 s sobre objetivo de laboratorio y sin pruebas de carga |
 | D13 | Backups y recuperación (DR) | 0 | 0 | 3 | **4** | `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO; `npm run backup` y `npm run restore` (dry-run por defecto, guard de producción); drill de restore real local: 14/14 tablas y 144 filas idénticas + RLS aislado; brecha: repetir en proyecto Supabase remoto de pruebas (recomendado) |
 | D14 | Documentación, contexto y agentes IA | 2 | 3 | 3 | **3** | README raíz + `web/README.md` + `docs/` (plan, auditoría, operación, backups, privacidad, rendimiento, release, ADR, handoffs, changelog), AGENTS.md, scripts y CI documentados; brecha: banco formal de evaluación de agentes |
-| D15 | Mantenimiento, soporte y ciclo de vida | 1 | 1 | 2 | **3** | Release `v1.0.0` etiquetado, changelog depurado, política de versionado/mantenimiento y cadencia de revisión en `docs/RELEASE.md`, monitor y contacto visible; brecha: sin SLA formal ni automatización de dependencias (Dependabot/renovate) |
+| D15 | Mantenimiento, soporte y ciclo de vida | 1 | 1 | 2 | **4** | Release `v1.0.0` etiquetado, changelog depurado, política de versionado/mantenimiento y revisión trimestral en `docs/RELEASE.md`, monitor, contacto visible y **Dependabot semanal** (`.github/dependabot.yml`) para npm y GitHub Actions; brecha: sin SLA/ventana de soporte formal |
 
 ## 3. Hallazgos priorizados
 
 | # | Hallazgo | Severidad | Estado |
 |---|---|---|---|
-| 1 | Sin pruebas automatizadas ni CI para app con auth/RLS/ventas | Alta | **Corregido en F2/F4**: 26 Vitest + 4 E2E con axe + job `rls` con migraciones y aislamiento RLS; CI verde (`50191683782`) |
+| 1 | Sin pruebas automatizadas ni CI para app con auth/RLS/ventas | Alta | **Corregido en F2/F4 y post-v1.0.0**: 26 Vitest + 5 E2E (públicas y panel autenticado/venta) + job `rls` con migraciones y aislamiento RLS; CI verde |
 | 2 | Login sin `main`/`h1` y contraste insuficiente en textos secundarios | Alta (accesibilidad) | **Corregido** en F1: axe 0 violaciones en login, privacidad y reservas |
 | 3 | Sin política de privacidad para datos de clientes/reservas | Alta (privacidad) | **Corregido** en F1: `/privacidad` + enlaces; revisión en `docs/PRIVACIDAD.md` (F3) |
 | 4 | Sin CSP | Media | **Corregido** en F1 en `web/next.config.mjs` (verificada en producción); nonces evaluados a futuro |
@@ -58,7 +59,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | 11 | Sin auditoría de dependencias, SAST ni SBOM en CI | Media (seguridad) | **Corregido en F3**: `npm audit` (0 vulnerabilidades), SBOM CycloneDX artefacto, CodeQL verde con 0 alertas; aviso `js/file-system-race` corregido |
 | 12 | RLS no verificada en base limpia; migración 0005 con orden frágil, 0009 revocaba EXECUTE de helpers y `UNIQUE` globales impedían multi-org | Alta (datos/seguridad) | **Corregido en F4**: job `rls` en CI (migraciones + aislamiento 14 tablas), migración `0013` (EXECUTE + `UNIQUE` compuestos) **aplicada y verificada en Supabase producción el 2026-12-17** (`auth_cur_org=true`, `anon_cur_org=false`, constraints compuestos activos) |
 | 13 | Sin release formal, changelog depurado ni rollback ensayado | Media | **Corregido en F4**: `v1.0.0` tag + GitHub Release, `CHANGELOG.md`, `docs/RELEASE.md`, rollback `a057aa5` ↔ `48ff80f` verificado en Vercel |
-| 14 | Sin E2E autenticado del panel/venta ni drill remoto en Supabase de pruebas | Media | **Backlog posterior a v1.0.0** (no bloqueante; RLS cubierta por SQL en CI) |
+| 14 | Sin E2E autenticado del panel/venta ni drill remoto en Supabase de pruebas | Media | **Parcialmente corregido post-v1.0.0**: E2E autenticado del panel y venta POS con Supabase simulado (`panel.spec.ts`); queda drill remoto en proyecto Supabase de pruebas y E2E contra Supabase real (no bloqueante) |
+| 15 | Sin matriz de requisitos, contrato API formal ni automatización de dependencias | Baja/Media | **Corregido post-v1.0.0**: `docs/REQUISITOS.md`, `docs/openapi.yaml` (OpenAPI 3.1) y `.github/dependabot.yml`; brecha: pruebas de contrato automatizadas y SLA formal |
 
 ## 4. Evidencia de línea base
 - `npm run lint` OK · `npx tsc --noEmit` OK · `npm run build` OK (Next.js 16.5.2, rutas `/`, `/reservar/[slug]`, `/api/*`).
@@ -94,8 +96,16 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **CI (`48ff80f`):** run `50191683782` ✅ con dos jobs: `quality` (lint, tipos, secretos, audit, SBOM, 26 tests, build, budget, E2E 4/4) y `rls` (PostgreSQL 17, migraciones `0001`–`0013`, `rls_isolation.sql`, 43 s). CodeQL `50191683734` ✅; 0 alertas abiertas.
 - **Rollback ensayado en Vercel:** promote de `dpl_DQL5LnAUWeoD6ZY8ggCwMpvDcgWk` (`a057aa5`) → health `a057aa5` y `check:prod` OK; re-promote de `dpl_8vgLJ4VPQ9ZJvyTyxgvt4hkdGeJf` (`48ff80f`) → health `48ff80f` y `check:prod` OK. Sin rebuild ni cambios de datos.
 - **Release:** `web/package.json`/lock `1.0.0`, `CHANGELOG.md` depurado, `docs/RELEASE.md` (notas, checklist, SemVer, mantenimiento), tag anotado `v1.0.0` (commit `89a56e5`) y GitHub Release; scorecard al release **43/60 = 71,7 %**.
-- **Migración `0013` aplicada en producción (post-release, 2026-12-17):** backup lógico previo en `backups/barberia-backup-2026-12-18T00-51-42.json` (144 filas, checksum `27e7f18e…a66b9`, ignorado por Git); ejecución en SQL Editor de Supabase (cuenta EstibenCapdevilla, proyecto `uprtvwsmxtrdjnwimiux`, org `drogueria`) → `Success. No rows returned`; verificación: `auth_cur_org=true`, `anon_cur_org=false`, `clientes_org_telefono_key UNIQUE (organizacion_id, telefono)`, `cierres_caja_org_fecha_key UNIQUE (organizacion_id, fecha)`; `npm run check:prod` OK y `/api/reservar/info?slug=default` HTTP 200. Scorecard final **44/60 = 73,3 %**.
+- **Migración `0013` aplicada en producción (post-release, 2026-12-17):** backup lógico previo en `backups/barberia-backup-2026-12-18T00-51-42.json` (144 filas, checksum `27e7f18e…a66b9`, ignorado por Git); ejecución en SQL Editor de Supabase (cuenta EstibenCapdevilla, proyecto `uprtvwsmxtrdjnwimiux`, org `drogueria`) → `Success. No rows returned`; verificación: `auth_cur_org=true`, `anon_cur_org=false`, `clientes_org_telefono_key UNIQUE (organizacion_id, telefono)`, `cierres_caja_org_fecha_key UNIQUE (organizacion_id, fecha)`; `npm run check:prod` OK y `/api/reservar/info?slug=default` HTTP 200. Scorecard tras release + `0013`: **44/60 = 73,3 %**.
 - **Pendiente opcional:** configurar Upstash en Vercel para rate limit global; el fallback por instancia sigue activo.
 
-## 9. Próxima reauditoría
-Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, E2E autenticado, drill remoto en proyecto de pruebas, matriz de requisitos, OpenAPI, nonces CSP, extraer modales). Objetivo: superar 80 % manteniendo D5/D8/D13 y cerrando D1/D4/D7/D9/D11/D12/D15.
+## 9. Evidencia endurecimiento continuo posterior a `v1.0.0` (2026-12-17)
+- **E2E autenticado del panel (`web/tests/e2e/panel.spec.ts`):** red simulada de Supabase (Auth `/auth/v1/*`, PostgREST `/rest/v1/*` y RPC `crear_venta`) sin tocar producción; el test inicia sesión, verifica Dashboard con datos (1 cita hoy, Ana Barbera), navega a Reportes (chunk `next/dynamic`) y registra una venta de “Cera capilar” por `$15.000` con método `nequi`; valida el payload RPC `p_items/p_metodo/p_cliente_id/p_barbero_id/p_cita_id`, el toast “Venta registrada” y la fila en Ventas. Suite completa: **5/5 E2E en verde local** (`PW_CHANNEL=chrome npm run test:e2e`).
+- **Contrato API:** `docs/openapi.yaml` (OpenAPI 3.1.0) con 5 paths y 5 schemas; validado sintácticamente con PyYAML.
+- **Requisitos:** `docs/REQUISITOS.md` con 13 RF + 7 RNF, criterios de aceptación, evidencia y cobertura de pruebas.
+- **Dependabot:** `.github/dependabot.yml` con 2 ecosistemas (npm en `/web`, GitHub Actions), actualización semanal agrupada; validado con PyYAML.
+- **Local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅, `npm run verify` ✅. **CI/CodeQL:** se registran en la bitácora al cerrar.
+- **Scorecard:** **48/60 = 80,0 % (Sólido)**; brechas restantes: Upstash en Vercel, axe del panel autenticado, nonces CSP, extraer modales, pruebas de contrato automatizadas, drill remoto en proyecto Supabase de pruebas y SLA formal.
+
+## 10. Próxima reauditoría
+Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, nonces CSP, modales, axe del panel, pruebas de contrato, drill remoto). Objetivo: superar 81 % manteniendo D4/D5/D8/D13/D15 y cerrando D7/D9/D11/D12.

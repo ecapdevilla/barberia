@@ -73,5 +73,5 @@ Ver `docs/BACKUPS_Y_RECUPERACION.md` (RPO/RTO, respaldo lógico `npm run backup`
 - **Revisión trimestral (próxima 2027-03-17):** dependencias (`npm outdated`, `npm audit`), revisión de RLS, rotación de llaves/variables, backups y scorecard del Playbook.
 - **Semanal:** backup lógico (`npm run backup`) fuera del repositorio; revisar runs del monitor.
 - **Mensual:** confirmar que el cron del monitor sigue activo; revisar hallazgos de CodeQL en Security.
-- **Política de dependencias:** actualizar parches de seguridad en ≤ 7 días para severidad alta/crítica; `npm audit --omit=dev` bloquea CI ante vulnerabilidades altas; Dependabot/actualizaciones mayores se planifican en una fase de mantenimiento.
+- **Política de dependencias:** actualizar parches de seguridad en ≤ 7 días para severidad alta/crítica; `npm audit --omit=dev` bloquea CI ante vulnerabilidades altas; Dependabot (`.github/dependabot.yml`) abre PRs semanales agrupados para npm en `/web` y GitHub Actions (revisar con `verify` + E2E + CI antes de mergear); actualizaciones mayores se planifican en una ventana de mantenimiento.
 - Responsable y soporte: Estiben Rafael Capdevilla Pacheco — estiben.capdevilla@gmail.com.

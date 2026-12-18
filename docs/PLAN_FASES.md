@@ -15,6 +15,7 @@ Fecha de inicio: 2026-12-17.
 | **F2 · Pruebas y CI** | Red de seguridad automatizada en flujos críticos | ✅ Completada | Vitest + Playwright (login, reserva pública) + GitHub Actions (lint, tsc, build, tests, secretos, axe) en verde |
 | **F3 · Rendimiento, observabilidad y operación** | Operar el sistema con métricas, backups y límites confiables | ✅ Completada (con drill de restore pendiente en F4) | Backups/RPO-RTO documentados + respaldo probado, rate limit compartido + timeouts, monitoreo/alertas, presupuesto de rendimiento, `app-shell` dividido, SAST/SBOM/auditoría en CI |
 | **F4 · Release y mejora continua** | Ciclo de vida gestionado | ✅ Completada | Release `v1.0.0` etiquetado, drill de restore/RLS local, rollback ensayado en Vercel, reauditoría y política de mantenimiento |
+| **F5 · Endurecimiento continuo (backlog post-v1.0.0)** | Reducir deuda residual con pruebas, contratos y automatización | 🔄 En curso | E2E autenticado/venta, OpenAPI, matriz de requisitos y Dependabot; pendientes Upstash, nonces, modales y restore remoto |
 
 ---
 
@@ -71,6 +72,15 @@ Fecha de inicio: 2026-12-17.
 - [x] **Reauditoría:** scorecard final **43/60 = 71,7 % (Sólido)**; D5 3→4 (release + rollback), D13 3→4 (restore drill + scripts + RLS), D15 2→3 (release, changelog, política de mantenimiento). Ver `docs/AUDITORIA_PLAYBOOK.md`.
 - [ ] **Backlog posterior a v1.0.0 (no bloqueante):** configurar Upstash en Vercel; E2E autenticado del panel/venta; drill de restore en proyecto Supabase remoto de pruebas; nonces CSP; extraer modales de `app-shell.tsx`; matriz de requisitos/trazabilidad (D1) y contratos OpenAPI (D9).
 
+## Fase 5 · Endurecimiento continuo (posterior a v1.0.0) — 🔄 En curso
+
+- [x] **E2E autenticado del panel y venta POS** (`web/tests/e2e/panel.spec.ts`): intercepta Supabase Auth/PostgREST/RPC con un mock de red (sin tocar datos reales); cubre login, dashboard con datos, vista dinámica Reportes y venta de producto verificando payload RPC `crear_venta` y fila en Ventas. Suite E2E: **5/5** local.
+- [x] **Contrato OpenAPI 3.1** (`docs/openapi.yaml`): 5 endpoints (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`), esquemas, errores, rate limit y bearer auth; YAML validado con PyYAML (`openapi 3.1.0`, 5 paths, 5 schemas).
+- [x] **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 RF + 7 RNF con criterios de aceptación, implementación/evidencia y cobertura de pruebas.
+- [x] **Dependabot** (`.github/dependabot.yml`): npm en `/web` y GitHub Actions, semanal, agrupado (minor/patch); validado con PyYAML.
+- [ ] **Pendiente (no bloqueante):** configurar Upstash en Vercel; nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; pruebas de contrato automatizadas contra `openapi.yaml`; revisión de accesibilidad del panel autenticado.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅ (Chrome local), `npm run verify` ✅. **CI:** se registra al cerrar la fase.
+
 ---
 
 ## Bitácora de avance
@@ -96,6 +106,6 @@ Fecha de inicio: 2026-12-17.
 - **Rate limit:** Upstash no configurado en Vercel todavía; el límite es por instancia hasta definir `UPSTASH_REDIS_REST_URL`/`TOKEN` (el fallback funciona).
 - **CSP:** usa `'unsafe-inline'` para scripts/estilos por requisito de Next.js; evaluar nonces en una iteración futura.
 - **Rendimiento:** LCP desktop de `/reservar/default` 2,31 s (aceptable < 2,5 s, por encima del objetivo de laboratorio 2,0 s); modales aún dentro de `app-shell.tsx` (~73 KB).
-- **Pruebas:** E2E no cubre panel autenticado/venta; RLS está cubierto por SQL en CI (PostgreSQL 17) pero no hay drill remoto en proyecto Supabase de pruebas.
+- **Pruebas:** E2E del panel usa Supabase simulado (no un proyecto Supabase real de pruebas); RLS está cubierto por SQL en CI (PostgreSQL 17) pero no hay drill remoto en proyecto Supabase de pruebas; el contrato OpenAPI es documental (sin pruebas de contrato automatizadas).
 - **Monitoreo:** depende de GitHub Actions (retrasos de cron y pausa tras 60 días sin actividad); revisar mensualmente.
-- **Trazabilidad/contratos:** sin matriz de requisitos (D1) ni OpenAPI formal (D9).
+- **Accesibilidad:** axe cubre login, privacidad y portal público; falta revisión automatizada del panel autenticado y revisión con usuarios.

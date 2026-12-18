@@ -30,10 +30,11 @@
 - `anon` no tiene permisos de esquema sobre `barberia`; el acceso público pasa por las API routes.
 
 ## Operación y calidad
-- CI (`.github/workflows/ci.yml`): lint, tipos, secretos, `npm audit --omit=dev`, SBOM CycloneDX, Vitest, build, presupuesto de bundle y Playwright + axe.
+- CI (`.github/workflows/ci.yml`): lint, tipos, secretos, `npm audit --omit=dev`, SBOM CycloneDX, Vitest, build, presupuesto de bundle y Playwright + axe (4 E2E públicas + 1 E2E del panel autenticado con Supabase simulado y venta POS); job `rls` con PostgreSQL 17 y migraciones `0001`–`0013`.
 - SAST (`.github/workflows/codeql.yml`): CodeQL JavaScript/TypeScript en push/PR/semanal.
 - Monitor (`.github/workflows/monitor.yml`): `scripts/check-production.mjs` cada 30 min contra producción.
-- Backups/RPO/RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`.
+- Dependabot (`.github/dependabot.yml`): actualizaciones semanales agrupadas de npm (`/web`) y GitHub Actions.
+- Backups/RPO/RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`; requisitos: `docs/REQUISITOS.md`; contrato API: `docs/openapi.yaml`; release: `docs/RELEASE.md`.
 
 ## Convenciones
 

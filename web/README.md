@@ -45,7 +45,7 @@ npm run start         # servir build de producción
 npm run lint          # ESLint (flat config)
 npm run typecheck     # tsc --noEmit
 npm run test          # Vitest (unitarias/componente/API)
-npm run test:e2e      # Playwright + axe (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
+npm run test:e2e      # Playwright + axe: 4 públicas + panel autenticado simulado/venta (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
 npm run check:secrets # escaneo de secretos en el repo
 npm run check:budget  # presupuesto de JS cliente tras el build
 npm run check:prod    # disponibilidad, health y cabeceras de producción
@@ -65,7 +65,7 @@ web/
 │   ├── lib/                 # data.ts, types, utils, rate-limit, fetch-timeout, logger, supabase/client
 │   └── proxy.ts             # middleware de subdominios -> cookie org_slug
 ├── scripts/                 # check-secrets, check-budget, check-production, backup-supabase
-├── tests/                   # unit/*.test.ts(x) y e2e/public.spec.ts
+├── tests/                   # unit/*.test.ts(x) y e2e/{public,panel}.spec.ts
 ├── supabase/migrations/     # 0001..0013 (esquema, RLS, RPCs, hardening, fix 0013)
 ├── supabase/tests/          # stubs Auth local + prueba SQL de aislamiento RLS
 ├── docs/                    # arquitectura y modelo de datos

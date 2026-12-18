@@ -1,0 +1,287 @@
+openapi: 3.1.0
+info:
+  title: Barbería El Corte — API
+  version: 1.0.0
+  description: |
+    Contrato de las API routes públicas y administrativas de Barbería El Corte.
+    Las operaciones sobre el esquema `barberia` (PostgREST/RLS) se consumen desde el cliente
+    con la anon key y JWT de Supabase; aquí se documentan los endpoints HTTP propios de Next.js.
+servers:
+  - url: https://barberia-three-sigma.vercel.app
+    description: Producción (Vercel)
+  - url: http://localhost:3000
+    description: Desarrollo local
+tags:
+  - name: Salud
+  - name: Reservas públicas
+  - name: Administración
+paths:
+  /api/health:
+    get:
+      tags: [Salud]
+      summary: Health check de disponibilidad
+      description: No consulta datos ni expone secretos; usado por el monitor programado.
+      responses:
+        "200":
+          description: Servicio operativo
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /api/reservar/info:
+    get:
+      tags: [Reservas públicas]
+      summary: Datos públicos de una barbería para el portal de reservas
+      parameters:
+        - $ref: "#/components/parameters/SlugQuery"
+      responses:
+        "200":
+          description: Organización, barberos y servicios activos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservaInfo"
+        "400":
+          description: Slug faltante o inválido
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: Barbería no encontrada o inactiva
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: Servicio no configurado en el servidor
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /api/reservar/slots:
+    get:
+      tags: [Reservas públicas]
+      summary: Horarios ocupados de un barbero en una fecha
+      parameters:
+        - $ref: "#/components/parameters/SlugQuery"
+        - name: barbero_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: fecha
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Lista de citas ocupadas (estado distinto de cancelada/no_show)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ocupados]
+                properties:
+                  ocupados:
+                    type: array
+                    items:
+                      type: object
+                      required: [hora, hora_fin]
+                      properties:
+                        hora: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", example: "10:00" }
+                        hora_fin: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", example: "10:30" }
+        "400":
+          description: Faltan parámetros
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "404":
+          description: Barbería no encontrada
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "503":
+          description: Servicio no configurado
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+  /api/reservar:
+    post:
+      tags: [Reservas públicas]
+      summary: Crear una reserva pública
+      description: |
+        Valida campos, UUID, fecha real/no pasada, horario de atención (09:00–20:00, bloques de 30 min)
+        y cruces con citas activas. Rate limit: 10 solicitudes por hora por IP (Upstash Redis si está
+        configurado; fallback a memoria por instancia).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservaInput"
+      responses:
+        "200":
+          description: Cita agendada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservaCreada"
+        "400":
+          description: Datos faltantes o inválidos (JSON, UUID, teléfono, fecha, horario)
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "404":
+          description: Barbería no encontrada
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "409":
+          description: El horario ya está ocupado
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "429":
+          description: Demasiadas reservas desde la misma IP
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Segundos restantes de la ventana (cuando está disponible)
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "500":
+          description: Error al registrar cliente/cita
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "503":
+          description: Servicio no configurado
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+  /api/admin/create-user:
+    post:
+      tags: [Administración]
+      summary: Crear usuario de Supabase Auth + perfil + membresía
+      description: Requiere JWT válido de un perfil con `master = true`; usa el service role solo en servidor.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 8, maxLength: 200 }
+                nombre: { type: string, maxLength: 100 }
+                rol: { type: string, enum: [admin, barbero], default: barbero }
+                barbero_id:
+                  type: [string, "null"]
+                  format: uuid
+                  description: Si viene, debe pertenecer a la organización del usuario master
+      responses:
+        "200":
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, user_id, email, rol]
+                properties:
+                  ok: { type: boolean, const: true }
+                  user_id: { type: string, format: uuid }
+                  email: { type: string, format: email }
+                  rol: { type: string, enum: [admin, barbero] }
+        "400":
+          description: Datos inválidos, correo duplicado o barbero de otra organización
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "403":
+          description: El usuario no es master activo
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        "500":
+          description: Configuración incompleta en el servidor
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token de Supabase Auth de un perfil master activo.
+  parameters:
+    SlugQuery:
+      name: slug
+      in: query
+      required: true
+      schema: { type: string, pattern: "^[a-z0-9-]+$", example: default }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, examples: ["Faltan datos obligatorios."] }
+    Health:
+      type: object
+      required: [status, service, timestamp]
+      properties:
+        status: { type: string, const: ok }
+        service: { type: string, const: barberia }
+        commit: { type: [string, "null"], description: SHA corto de Vercel si está disponible }
+        uptime_sec: { type: integer }
+        timestamp: { type: string, format: date-time }
+    ReservaInfo:
+      type: object
+      required: [org, barberos, servicios]
+      properties:
+        org:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            nombre: { type: string }
+            slug: { type: string }
+            telefono: { type: [string, "null"] }
+            direccion: { type: [string, "null"] }
+        barberos:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              nombre: { type: string }
+              color: { type: [string, "null"] }
+              activo: { type: boolean }
+        servicios:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              nombre: { type: string }
+              precio: { type: integer }
+              duracion: { type: integer, description: Minutos }
+              activo: { type: boolean }
+    ReservaInput:
+      type: object
+      required: [slug, barbero_id, servicio_id, fecha, hora, nombre, telefono]
+      properties:
+        slug: { type: string, example: default }
+        barbero_id: { type: string, format: uuid }
+        servicio_id: { type: string, format: uuid }
+        fecha: { type: string, format: date, description: "YYYY-MM-DD; no puede ser pasada" }
+        hora: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", description: "Bloque de 30 min entre 09:00 y 20:00" }
+        nombre: { type: string, minLength: 2, maxLength: 100 }
+        telefono: { type: string, pattern: "^[0-9+()\\-\\s]{7,25}$" }
+    ReservaCreada:
+      type: object
+      required: [ok, cita_id, barbero, servicio, fecha, hora, hora_fin, organizacion]
+      properties:
+        ok: { type: boolean, const: true }
+        cita_id: { type: string, format: uuid }
+        barbero: { type: string }
+        servicio: { type: string }
+        fecha: { type: string, format: date }
+        hora: { type: string }
+        hora_fin: { type: string }
+        organizacion: { type: string }
