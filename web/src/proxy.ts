@@ -6,8 +6,10 @@ function buildCsp(nonce: string) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
-    // React/Next usan atributos style inline en la UI; los nonces no aplican a style="".
-    "style-src 'self' 'unsafe-inline'",
+    // Sin 'unsafe-inline' para hojas/etiquetas <style>: los estilos van por CSS self.
+    // React/Next usan atributos style="..." inline; se permite solo en style-src-attr.
+    "style-src 'self'",
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.supabase.co",
     "font-src 'self' data:",
     isDev

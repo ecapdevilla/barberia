@@ -27,7 +27,7 @@ Documento vivo (iniciado en el endurecimiento posterior a `v1.0.0`, 2026-12-17).
 | RNF-01 | Seguridad de aplicación | CSP con nonce por petición y `strict-dynamic` en `script-src` (sin `'unsafe-inline'`); cabeceras activas; `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; entradas validadas; 0 secretos en repo; SAST/SBOM/audit en CI | `proxy.ts`, `next.config.mjs`, API routes, `scripts/check-secrets.mjs`, `.github/workflows/ci.yml` y `codeql.yml`, tests API/logger/proxy; `docs/OPERACION.md` | ✅ |
 | RNF-02 | Privacidad y protección de datos | Política pública `/privacidad`; inventario de datos/proveedores; logs sin PII; retención y derechos documentados | `privacidad/page.tsx`, `docs/PRIVACIDAD.md`, `logger.test.ts`, `logger.ts` | ✅ |
 | RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login, privacidad, portal de reservas, las 13 vistas del panel y los 13 modales; `h1`/`main`/etiquetas/contraste/diálogo/controles con nombre/toasts con `role="status"`; E2E axe en CI | `tests/e2e/public.spec.ts`, `tests/e2e/panel.spec.ts`, `auth-screens.tsx`, `reservar/[slug]/page.tsx`, `components/views/*`, `components/modals/*`, `globals.css`; `docs/AUDITORIA_PLAYBOOK.md` D11 | ✅ |
-| RNF-04 | Rendimiento | Presupuesto de bundle en CI; LCP < 2,5 s y CLS < 0,1 en producción; vistas pesadas con carga diferida | `scripts/check-budget.mjs`, `components/views/*`, `next/dynamic`, `docs/RENDIMIENTO.md` | ✅ |
+| RNF-04 | Rendimiento | Presupuesto de bundle en CI (`/` 770 KB raw/219 gzip); LCP < 2,5 s y CLS < 0,1 en producción; 5 vistas y 13 modales con carga diferida | `scripts/check-budget.mjs`, `components/views/*`, `components/modals/*`, `next/dynamic`, `docs/RENDIMIENTO.md` | ✅ |
 | RNF-05 | Disponibilidad, observabilidad y recuperación | `/api/health`; monitor cada 30 min; logs JSON; RPO/RTO definidos; backup/restore/RLS probados | `/api/health`, `.github/workflows/monitor.yml`, `docs/BACKUPS_Y_RECUPERACION.md`, `scripts/check-production.mjs` | ✅ |
 | RNF-06 | Calidad y entrega continua | `verify` + E2E + job RLS + CodeQL + audit + SBOM en verde antes de integrar; versionado SemVer y rollback ensayado | `web/package.json`, `.github/workflows/*`, `docs/RELEASE.md`, release `v1.0.0` | ✅ |
 | RNF-07 | Mantenimiento y ciclo de vida | Dependabot semanal para npm y GitHub Actions; política de parches y revisión trimestral | `.github/dependabot.yml`, `docs/RELEASE.md` sección 5, `docs/OPERACION.md` | ✅ |
@@ -41,5 +41,4 @@ Documento vivo (iniciado en el endurecimiento posterior a `v1.0.0`, 2026-12-17).
 ## Brechas conocidas
 - E2E contra un Supabase de pruebas real (hoy el panel usa Supabase simulado y el RLS se prueba en PostgreSQL local/CI).
 - Revisión de accesibilidad con usuarios reales y pentest externo.
-- `style-src` conserva `'unsafe-inline'` porque la UI usa atributos `style` inline; requiere migrar estilos a clases/CSS para retirarlo.
-- Los 13 modales están extraídos pero importados estáticamente (sin lazy load por modal).
+- `style-src-attr` conserva `'unsafe-inline'` porque la UI usa atributos `style` inline; requiere migrar estilos a clases/CSS para retirarlo (las hojas/etiquetas `<style>` ya van por `style-src 'self'`).

@@ -7,17 +7,17 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 
 | Ruta | Límite raw | Límite gzip | Medido tras Fase 3 (raw / gzip) |
 |---|---:|---:|---:|
-| `/` (login + app shell) | 850 KB | 240 KB | 804 KB / 224 KB |
+| `/` (login + app shell) | 850 KB | 240 KB | 770 KB / 219 KB |
 | `/reservar/[slug]` | 500 KB | 150 KB | 465 KB / 140 KB |
 | `/privacidad` | 500 KB | 150 KB | 456 KB / 137 KB |
 | `/_not-found` | 500 KB | 150 KB | 456 KB / 137 KB |
 
-> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 6 (CSP con nonce, accesibilidad, 13 vistas y 13 modales extraídos: `/` 804 KB raw / 224 KB gzip, dentro del límite). La extracción de los 13 modales a `components/modals/` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas (mantenibilidad); al seguir importados estáticamente, el JS de primer render no baja todavía. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
+> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 7 (13 vistas y 13 modales con `next/dynamic`, CSP con nonce y `style-src` restringido: `/` **770 KB raw / 219 KB gzip**, dentro del límite 850/240; antes 804/224 con modales estáticos). La extracción de los 13 modales a `components/modals/` y su carga con `next/dynamic` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas y el JS de primer render en ~34 KB raw. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
 
 ## 2. División de `app-shell.tsx` (Fase 3)
 - **Antes:** `web/src/components/app-shell.tsx` ~134 KB / 2.776 líneas; todas las vistas en un solo módulo y cargadas en el primer render de `/`. Primer render de `/`: **831.935 bytes raw** (≈ 812 KB).
 - **Después:** 13 vistas movidas a `web/src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic` bajo demanda. Además, en las iteraciones post-v1.0.0 se extrajeron **13/13 modales** a `web/src/components/modals/`, dejando `app-shell.tsx` en **29,1 KB / 682 líneas**. Primer render de `/`: **810.287 bytes raw** (≈ 791 KB) tras el split inicial, reducción de ~21,6 KB (-2,6 %); las vistas diferidas se descargan como chunks separados solo al abrirlas.
-- **Trabajo futuro:** los modales están modularizados pero se importan estáticamente; cargarlos con `next/dynamic` o por vista reduciría más el JS inicial.
+- **Modales:** los 13 modales están modularizados y se cargan con `next/dynamic` al abrirse; los chunks de cada modal se descargan bajo demanda.
 
 ## 3. Métricas web de producción
 Medición con Playwright + Chromium sobre `https://barberia-three-sigma.vercel.app` el 2026-12-17 tras el despliegue de `3993717` (CSP con nonce y renderizado dinámico). Viewports: desktop 1440×900 y mobile 390×844 (emulación táctil). Valores de laboratorio (una corrida; no hay RUM de terceros por privacidad).
@@ -37,7 +37,7 @@ Medición con Playwright + Chromium sobre `https://barberia-three-sigma.vercel.a
 
 ## 4. Otras medidas de rendimiento y resiliencia
 - **Cache/estáticos:** `/`, `/privacidad` y `/_not-found` se prerenderizan; API routes y `/reservar/[slug]` son dinámicas.
-- **CSP y fuentes:** CSP con nonce por petición + `strict-dynamic` en scripts (`proxy.ts`); `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
+- **CSP y fuentes:** CSP con nonce por petición + `strict-dynamic` en scripts y `style-src 'self'` + `style-src-attr 'unsafe-inline'` (`proxy.ts`); `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
 - **Supabase:** timeout de 8 s y reintento solo en GET/HEAD; mutaciones sin reintento para evitar duplicados.
 - **Rate limit:** 10 reservas/hora por IP; Upstash compartido si está configurado, fallback local si no.
 - **Presupuesto de E2E/axe:** 4 pruebas Playwright con `AxeBuilder` sin violaciones en login, privacidad y flujo de reserva.

@@ -106,6 +106,6 @@ Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → 
 ## Notas para mantenimiento
 
 - `docs/migracion-supabase.md` y `docs/supabase-barberia.md` son guías históricas de la migración a Supabase; el estado actual está documentado en `docs/arquitectura.md` y `docs/modelo-datos.md`.
-- La UI principal se dividió en `src/components/views/` (13 vistas); Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic`. `app-shell.tsx` conserva estado, sesión, modales y acciones.
+- La UI principal se dividió en `src/components/views/` (13 vistas) y `src/components/modals/` (13 modales); Reportes, Análisis, Configuración, Gastos, Liquidación y todos los modales se cargan con `next/dynamic`. `app-shell.tsx` (~29 KB) conserva estado, sesión, sidebar, topbar y acciones.
 - Backups/RPO-RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`; operación: `docs/OPERACION.md`; release/versionado: `docs/RELEASE.md`.
 - Release vigente: `v1.0.0` (ver `CHANGELOG.md` y GitHub Releases).

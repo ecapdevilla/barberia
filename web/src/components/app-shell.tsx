@@ -24,19 +24,22 @@ import { ProductosView } from "./views/ProductosView";
 import { VentasView } from "./views/VentasView";
 import { BarberosView } from "./views/BarberosView";
 import { CajaView } from "./views/CajaView";
-import { BarberoModal } from "./modals/BarberoModal";
-import { GastoModal } from "./modals/GastoModal";
-import { OrgModal } from "./modals/OrgModal";
-import { ClienteModal } from "./modals/ClienteModal";
-import { ServicioModal } from "./modals/ServicioModal";
-import { ProductoModal } from "./modals/ProductoModal";
-import { VentaModal } from "./modals/VentaModal";
-import { PagoModal } from "./modals/PagoModal";
-import { CierreCajaModal } from "./modals/CierreCajaModal";
-import { CreateUserModal } from "./modals/CreateUserModal";
-import { CitaModal } from "./modals/CitaModal";
-import { CitaDetailModal } from "./modals/CitaDetailModal";
-import { WalkInModal } from "./modals/WalkInModal";
+const modalLoading = () => (
+  <div className="modal-body"><p style={{ textAlign: "center", color: "var(--text-2)" }}>Cargando...</p></div>
+);
+const BarberoModal = dynamic(() => import("./modals/BarberoModal").then((m) => m.BarberoModal), { loading: modalLoading });
+const GastoModal = dynamic(() => import("./modals/GastoModal").then((m) => m.GastoModal), { loading: modalLoading });
+const OrgModal = dynamic(() => import("./modals/OrgModal").then((m) => m.OrgModal), { loading: modalLoading });
+const ClienteModal = dynamic(() => import("./modals/ClienteModal").then((m) => m.ClienteModal), { loading: modalLoading });
+const ServicioModal = dynamic(() => import("./modals/ServicioModal").then((m) => m.ServicioModal), { loading: modalLoading });
+const ProductoModal = dynamic(() => import("./modals/ProductoModal").then((m) => m.ProductoModal), { loading: modalLoading });
+const VentaModal = dynamic(() => import("./modals/VentaModal").then((m) => m.VentaModal), { loading: modalLoading });
+const PagoModal = dynamic(() => import("./modals/PagoModal").then((m) => m.PagoModal), { loading: modalLoading });
+const CierreCajaModal = dynamic(() => import("./modals/CierreCajaModal").then((m) => m.CierreCajaModal), { loading: modalLoading });
+const CreateUserModal = dynamic(() => import("./modals/CreateUserModal").then((m) => m.CreateUserModal), { loading: modalLoading });
+const CitaModal = dynamic(() => import("./modals/CitaModal").then((m) => m.CitaModal), { loading: modalLoading });
+const CitaDetailModal = dynamic(() => import("./modals/CitaDetailModal").then((m) => m.CitaDetailModal), { loading: modalLoading });
+const WalkInModal = dynamic(() => import("./modals/WalkInModal").then((m) => m.WalkInModal), { loading: modalLoading });
 
 const ReportesView = dynamic(() => import("./views/ReportesView").then((m) => m.ReportesView), {
   loading: () => <div className="view"><div className="empty"><p>Cargando reportes...</p></div></div>,
