@@ -8,7 +8,11 @@ async function expectNoAxeViolations(page: import("@playwright/test").Page) {
 
 test.describe("Páginas públicas de Barbería El Corte", () => {
   test("login accesible con formulario etiquetado", async ({ page }) => {
-    await page.goto("/");
+    const response = await page.goto("/");
+    const csp = response?.headers()["content-security-policy"] || "";
+    expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(csp).toContain("frame-ancestors 'self'");
     await expect(page.getByRole("heading", { level: 1, name: /Barbería El Corte/i })).toBeVisible();
     await expect(page.getByLabel("Correo")).toBeVisible();
     await expect(page.getByLabel("Contraseña")).toBeVisible();

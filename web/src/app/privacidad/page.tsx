@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Política de privacidad | Barbería El Corte",
@@ -17,7 +18,9 @@ const card: React.CSSProperties = {
 const h2: React.CSSProperties = { fontSize: 16, fontWeight: 800, marginBottom: 8, color: "var(--text)" };
 const p: React.CSSProperties = { fontSize: 13.5, lineHeight: 1.7, color: "var(--text-2)" };
 
-export default function PrivacidadPage() {
+export default async function PrivacidadPage() {
+  // Necesario para CSP con nonce por petición (renderizado dinámico).
+  await connection();
   return (
     <main style={{ height: "100vh", overflowY: "auto", background: "var(--bg)", padding: "40px 20px 60px" }}>
       <div style={{ maxWidth: 820, margin: "0 auto" }}>
