@@ -68,7 +68,8 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 - **Release vigente:** `v1.0.0` — ver `CHANGELOG.md` y `docs/RELEASE.md` (notas, checklist, versionado, rollback y mantenimiento).
 - Plan de fases, auditoría Playbook v2, operación, backups, privacidad, rendimiento, release y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/RELEASE.md`, `docs/ADRS.md`, `docs/handoffs/`.
 - Requisitos y contratos: `docs/REQUISITOS.md` (matriz RF/RNF con evidencia) y `docs/openapi.yaml` (OpenAPI 3.1 de las API routes).
-- Pruebas: 26 unitarias/componente (Vitest) + 5 E2E (Playwright + axe): públicas y panel autenticado con Supabase simulado y venta POS (`web/tests/e2e/panel.spec.ts`).
+- Pruebas: 34 unitarias/componente/contrato (Vitest) + 6 E2E (Playwright + axe): públicas y panel autenticado con Supabase simulado, venta POS y recorrido axe de las 13 vistas (`web/tests/e2e/panel.spec.ts`).
+- UI modular: 13 vistas en `web/src/components/views/` y 10 modales en `web/src/components/modals/`; `app-shell.tsx` ~41 KB.
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
 - Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.

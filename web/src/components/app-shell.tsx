@@ -10,21 +10,9 @@ import {
   updateCita,
   deleteCita as apiDeleteCita,
   registrarPago,
-  cerrarCaja,
-  createCliente,
-  updateCliente,
   deleteCliente as apiDeleteCliente,
-  createServicio,
-  updateServicio,
   deleteServicio as apiDeleteServicio,
-  createProducto,
-  updateProducto,
   deleteProducto as apiDeleteProducto,
-  crearVenta,
-  createBarbero,
-  updateBarbero,
-  deleteBarbero,
-  createGasto,
   deleteGasto,
   getUserOrgs,
   cambiarOrgActiva,
@@ -39,6 +27,16 @@ import { ProductosView } from "./views/ProductosView";
 import { VentasView } from "./views/VentasView";
 import { BarberosView } from "./views/BarberosView";
 import { CajaView } from "./views/CajaView";
+import { BarberoModal } from "./modals/BarberoModal";
+import { GastoModal } from "./modals/GastoModal";
+import { OrgModal } from "./modals/OrgModal";
+import { ClienteModal } from "./modals/ClienteModal";
+import { ServicioModal } from "./modals/ServicioModal";
+import { ProductoModal } from "./modals/ProductoModal";
+import { VentaModal } from "./modals/VentaModal";
+import { PagoModal } from "./modals/PagoModal";
+import { CierreCajaModal } from "./modals/CierreCajaModal";
+import { CreateUserModal } from "./modals/CreateUserModal";
 
 const ReportesView = dynamic(() => import("./views/ReportesView").then((m) => m.ReportesView), {
   loading: () => <div className="view"><div className="empty"><p>Cargando reportes...</p></div></div>,
@@ -664,439 +662,30 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
     openModal(<Modal />);
   };
 
-  const openBarberoModal = (id: string | null = null) => {
-    const b = id ? byId(state.barberos, id) : null;
-    const Modal = () => {
-      const [nombre, setNombre] = useState(b?.nombre || "");
-      const [color, setColor] = useState(b?.color || "#8b5cf6");
-      const [telefono, setTelefono] = useState(b?.telefono || "");
-      const [comision, setComision] = useState(b?.comisionPct ?? 50);
-      const [activo, setActivo] = useState(b?.activo ?? true);
-      const save = async () => {
-        const n = nombre.trim();
-        if (!n) { toast("Nombre obligatorio", "error"); return; }
-        try {
-          if (id) {
-            await updateBarbero(id, { nombre: n, color, telefono: telefono.trim(), comisionPct: comision, activo });
-            toast("Barbero actualizado", "success");
-          } else {
-            await createBarbero({ nombre: n, color, telefono: telefono.trim(), comisionPct: comision });
-            toast("Barbero creado", "success");
-          }
-          await reload(true);
-          closeModal();
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      const del = async () => {
-        if (!id || !confirm("Eliminar este barbero?")) return;
-        try {
-          await deleteBarbero(id);
-          await reload(true);
-          closeModal();
-          toast("Barbero eliminado", "info");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">{b ? "Editar barbero" : "Nuevo barbero"}</h2>
-              <div className="modal-sub">Define nombre, color y comision</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-11">Nombre</label>
-              <input id="modal-field-11" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Carlos Ruiz" />
-            </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-12">Color</label>
-                <input id="modal-field-12" type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ height: 40, padding: 4 }} />
-              </div>
-              <div className="field">
-                <label htmlFor="modal-field-13">Telefono</label>
-                <input id="modal-field-13" type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
-              </div>
-            </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-14">Comision (%)</label>
-                <input id="modal-field-14" type="number" min={0} max={100} value={comision} onChange={(e) => setComision(Number(e.target.value))} />
-              </div>
-              {b && (
-                <div className="field">
-                  <label htmlFor="modal-field-15">Activo</label>
-                  <select id="modal-field-15" value={activo ? "1" : "0"} onChange={(e) => setActivo(e.target.value === "1")}>
-                    <option value="1">Activo</option>
-                    <option value="0">Inactivo</option>
-                  </select>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="modal-footer">
-            {b && <button className="btn btn-danger" onClick={del} style={{ marginRight: "auto" }}><Trash2 /> Eliminar</button>}
-            <button className="btn btn-ghost" onClick={closeModal}>Cancelar</button>
-            <button className="btn btn-primary" onClick={save}><Check /> Guardar</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
-  const openGastoModal = () => {
-    const Modal = () => {
-      const [fecha, setFecha] = useState(todayStr());
-      const [concepto, setConcepto] = useState("");
-      const [categoria, setCategoria] = useState("operativo");
-      const [monto, setMonto] = useState(0);
-      const [barberoId, setBarberoId] = useState("");
-      const [productoId, setProductoId] = useState("");
-      const [cantidad, setCantidad] = useState(1);
-      const [notas, setNotas] = useState("");
-      const save = async () => {
-        const c = concepto.trim();
-        if (!c || monto <= 0) { toast("Concepto y monto obligatorios", "error"); return; }
-        if (categoria === "inventario" && (!productoId || cantidad <= 0)) {
-          toast("Selecciona producto y cantidad", "error"); return;
-        }
-        try {
-          await createGasto({
-            fecha,
-            concepto: c,
-            categoria,
-            monto,
-            barberoId: barberoId || null,
-            productoId: categoria === "inventario" ? productoId : null,
-            cantidad: categoria === "inventario" ? cantidad : 0,
-            notas: notas.trim(),
-          });
-          await reload(true);
-          closeModal();
-          toast("Gasto registrado", "success");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Nuevo gasto / compra</h2>
-              <div className="modal-sub">Registra un gasto operativo o una compra de inventario</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-16">Fecha</label>
-                <input id="modal-field-16" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="modal-field-17">Categoria</label>
-                <select id="modal-field-17" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                  <option value="operativo">Operativo (renta, servicios, etc.)</option>
-                  <option value="inventario">Compra de inventario</option>
-                  <option value="liquidacion">Liquidacion de barbero</option>
-                  <option value="otro">Otro</option>
-                </select>
-              </div>
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-18">Concepto</label>
-              <input id="modal-field-18" type="text" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Ej: Renta del local" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-19">Monto (COP)</label>
-              <input id="modal-field-19" type="number" min={0} value={monto} onChange={(e) => setMonto(Number(e.target.value))} />
-            </div>
-            {categoria === "inventario" && (
-              <div className="field-row">
-                <div className="field">
-                  <label htmlFor="modal-field-20">Producto</label>
-                  <select id="modal-field-20" value={productoId} onChange={(e) => setProductoId(e.target.value)}>
-                    <option value="">Selecciona...</option>
-                    {state.productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="modal-field-21">Cantidad</label>
-                  <input id="modal-field-21" type="number" min={1} value={cantidad} onChange={(e) => setCantidad(Number(e.target.value))} />
-                </div>
-              </div>
-            )}
-            <div className="field">
-              <label htmlFor="modal-field-22">Barbero (opcional)</label>
-              <select id="modal-field-22" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
-                <option value="">Sin barbero</option>
-                {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-23">Notas</label>
-              <input id="modal-field-23" type="text" value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones..." />
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}>Cancelar</button>
-            <button className="btn btn-primary" onClick={save}><Check /> Registrar gasto</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openBarberoModal = (id: string | null = null) =>
+    openModal(<BarberoModal state={state} reload={reload} closeModal={closeModal} toast={toast} id={id} />);
+  const openGastoModal = () =>
+    openModal(<GastoModal state={state} reload={reload} closeModal={closeModal} toast={toast} />);
   const openOrgModal = () => {
     const org = state.organizacion;
     if (!org) return;
-    const Modal = () => {
-      const [nombre, setNombre] = useState(org.nombre);
-      const [telefono, setTelefono] = useState("");
-      const [direccion, setDireccion] = useState("");
-      const [saving, setSaving] = useState(false);
-      const save = async () => {
-        const n = nombre.trim();
-        if (!n) { toast("Nombre obligatorio", "error"); return; }
-        setSaving(true);
-        try {
-          const { error } = await getSupabase()
-            .from("organizaciones")
-            .update({ nombre: n, telefono: telefono.trim() || null, direccion: direccion.trim() || null })
-            .eq("id", org.id);
-          if (error) throw new Error(error.message);
-          await reload(true);
-          closeModal();
-          toast("Barbería actualizada", "success");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        } finally {
-          setSaving(false);
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Editar barbería</h2>
-              <div className="modal-sub">Datos de tu organización</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-24">Nombre</label>
-              <input id="modal-field-24" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-25">Teléfono</label>
-              <input id="modal-field-25" type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="300 111 2233" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-26">Dirección</label>
-              <input id="modal-field-26" type="text" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Calle 123 #45-67" />
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}>Cancelar</button>
-            <button className="btn btn-primary" onClick={save} disabled={saving}>
-              {saving ? "Guardando..." : "Guardar"}
-            </button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
+    openModal(<OrgModal org={org} reload={reload} closeModal={closeModal} toast={toast} />);
   };
-
-  const openPagoModal = (citaId: string) => {
-    const c = byId(state.citas, citaId)!;
-    const svc = byId(state.servicios, c.servicioId)!;
-    const cli = byId(state.clientes, c.clienteId)!;
-
-    const Modal = () => {
-      const [monto, setMonto] = useState(svc.precio);
-      const [metodo, setMetodo] = useState("efectivo");
-      const save = async () => {
-        if (!monto || monto <= 0) { toast("Monto inválido", "error"); return; }
-        try {
-          await registrarPago({ citaId, monto, metodo });
-          await reload(true);
-          closeModal();
-          toast("Pago registrado: " + fmtMoney(monto), "success");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Registrar pago</h2>
-              <div className="modal-sub">{cli.nombre} · {svc.nombre}</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-27">Monto</label>
-              <input id="modal-field-27" type="number" value={monto} min={0} onChange={(e) => setMonto(Number(e.target.value))} />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-28">Método de pago</label>
-              <select id="modal-field-28" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
-                <option value="efectivo">Efectivo</option>
-                <option value="nequi">Nequi</option>
-                <option value="transferencia">Transferencia</option>
-              </select>
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X  /> Cancelar</button>
-            <button className="btn btn-success" onClick={save}><Check  /> Cobrar</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openPagoModal = (citaId: string) =>
+    openModal(<PagoModal state={state} reload={reload} closeModal={closeModal} toast={toast} citaId={citaId} />);
   const closeCajaFn = () => {
     const pagosHoy = state.pagos.filter((p) => p.fecha?.startsWith(today));
     const ventasHoy = state.ventas.filter((v) => v.fecha.startsWith(today));
     const movimientos = pagosHoy.length + ventasHoy.length;
-    if (!movimientos) { toast("No hay movimientos para cerrar", "error"); return; }
     const totalEfec = pagosHoy.filter((p) => p.metodo === "efectivo").reduce((a, p) => a + p.monto, 0) + ventasHoy.filter((v) => v.metodo === "efectivo").reduce((a, v) => a + v.total, 0);
     const totalDig = pagosHoy.filter((p) => p.metodo !== "efectivo").reduce((a, p) => a + p.monto, 0) + ventasHoy.filter((v) => v.metodo !== "efectivo").reduce((a, v) => a + v.total, 0);
-
-    const Modal = () => {
-      const [contado, setContado] = useState(totalEfec);
-      const [notas, setNotas] = useState("");
-      const confirm = async () => {
-        const diff = contado - totalEfec;
-        try {
-          await cerrarCaja({
-            fecha: today,
-            totalEfectivo: contado,
-            totalDigital: totalDig,
-            totalEsperado: totalEfec + totalDig,
-            diferencia: diff,
-            notas,
-          });
-          await reload(true);
-          closeModal();
-          toast(diff === 0 ? "Caja cuadrada ✓" : `Diferencia: ${fmtMoney(diff)}`, diff === 0 ? "success" : "info");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Cerrar caja</h2>
-              <div className="modal-sub">{fmtDateLong(today)}</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
-          </div>
-          <div className="modal-body">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
-              <div style={{ padding: 14, background: "var(--surface-2)", borderRadius: 10 }}>
-                <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>EFECTIVO ESPERADO</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{fmtMoney(totalEfec)}</div>
-              </div>
-              <div style={{ padding: 14, background: "var(--surface-2)", borderRadius: 10 }}>
-                <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>DIGITAL ESPERADO</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{fmtMoney(totalDig)}</div>
-              </div>
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-29">Efectivo contado en caja</label>
-              <input id="modal-field-29" type="number" value={contado} onChange={(e) => setContado(Number(e.target.value))} placeholder="0" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-30">Notas (opcional)</label>
-              <textarea id="modal-field-30" rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del cierre..." />
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X  /> Cancelar</button>
-            <button className="btn btn-success" onClick={confirm}><Check  /> Cerrar caja</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
+    if (!movimientos) { toast("No hay movimientos para cerrar", "error"); return; }
+    openModal(<CierreCajaModal today={today} totalEfec={totalEfec} totalDig={totalDig} reload={reload} closeModal={closeModal} toast={toast} />);
   };
 
   // ---------- CLIENTES ----------
-  const openClienteModal = (id: string | null = null) => {
-    const c = id ? byId(state.clientes, id) : null;
-    const Modal = () => {
-      const [nombre, setNombre] = useState(c?.nombre || "");
-      const [telefono, setTelefono] = useState(c?.telefono || "");
-      const [notas, setNotas] = useState(c?.notas || "");
-      const save = async () => {
-        const n = nombre.trim();
-        const t = telefono.trim();
-        if (!n || !t) { toast("Nombre y teléfono obligatorios", "error"); return; }
-        const dup = state.clientes.find((x) => x.telefono === t && x.id !== id);
-        if (dup) { toast("Teléfono ya registrado", "error"); return; }
-        try {
-          if (id) {
-            await updateCliente(id, { nombre: n, telefono: t, notas: notas.trim() });
-            toast("Cliente actualizado", "success");
-          } else {
-            await createCliente({ nombre: n, telefono: t, notas: notas.trim() });
-            toast("Cliente creado", "success");
-          }
-          await reload(true);
-          closeModal();
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">{c ? "Editar cliente" : "Nuevo cliente"}</h2>
-              <div className="modal-sub">Datos de contacto</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-31">Nombre completo</label>
-              <input id="modal-field-31" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-32">Teléfono</label>
-              <input id="modal-field-32" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 300 123 4567" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-33">Notas</label>
-              <textarea id="modal-field-33" rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Preferencias, alergias..." />
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X  /> Cancelar</button>
-            <button className="btn btn-primary" onClick={save}>{c ? <><Check  /> Guardar</> : <><Plus  /> Crear</>}</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openClienteModal = (id: string | null = null) =>
+    openModal(<ClienteModal state={state} reload={reload} closeModal={closeModal} toast={toast} id={id} />);
   const deleteCliente = async (id: string) => {
     if (!confirm("¿Eliminar este cliente? También se eliminarán sus citas asociadas.")) return;
     try {
@@ -1109,129 +698,11 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
   };
 
   // ---------- SERVICIOS ----------
-  const openServicioModal = (id: string | null = null) => {
-    const s = id ? byId(state.servicios, id) : null;
-    const Modal = () => {
-      const [nombre, setNombre] = useState(s?.nombre || "");
-      const [precio, setPrecio] = useState(s?.precio || 25000);
-      const [duracion, setDuracion] = useState(s?.duracion || 30);
-      const save = async () => {
-        const n = nombre.trim();
-        if (!n || !precio || !duracion) { toast("Completa todos los campos", "error"); return; }
-        try {
-          if (id) {
-            await updateServicio(id, { nombre: n, precio, duracion });
-            toast("Servicio actualizado", "success");
-          } else {
-            await createServicio({ nombre: n, precio, duracion });
-            toast("Servicio creado", "success");
-          }
-          await reload(true);
-          closeModal();
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">{s ? "Editar servicio" : "Nuevo servicio"}</h2>
-              <div className="modal-sub">Define nombre, precio y duración</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-34">Nombre del servicio</label>
-              <input id="modal-field-34" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Corte clásico" />
-            </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-35">Precio (COP)</label>
-                <input id="modal-field-35" type="number" value={precio} min={0} step={1000} onChange={(e) => setPrecio(Number(e.target.value))} />
-              </div>
-              <div className="field">
-                <label htmlFor="modal-field-36">Duración (min)</label>
-                <input id="modal-field-36" type="number" value={duracion} min={5} step={5} onChange={(e) => setDuracion(Number(e.target.value))} />
-              </div>
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X  /> Cancelar</button>
-            <button className="btn btn-primary" onClick={save}>{s ? <><Check  /> Guardar</> : <><Plus  /> Crear</>}</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openServicioModal = (id: string | null = null) =>
+    openModal(<ServicioModal state={state} reload={reload} closeModal={closeModal} toast={toast} id={id} />);
   // ---------- PRODUCTOS ----------
-  const openProductoModal = (id: string | null = null) => {
-    const p = id ? byId(state.productos, id) : null;
-    const Modal = () => {
-      const [nombre, setNombre] = useState(p?.nombre || "");
-      const [precio, setPrecio] = useState(p?.precio || 20000);
-      const [stock, setStock] = useState(p?.stock || 10);
-      const [categoria, setCategoria] = useState(p?.categoria || "");
-      const save = async () => {
-        const n = nombre.trim();
-        if (!n || precio <= 0 || stock < 0) { toast("Completa nombre, precio y stock válidos", "error"); return; }
-        const cat = categoria.trim() || undefined;
-        try {
-          if (id) {
-            await updateProducto(id, { nombre: n, precio, stock, categoria: cat });
-            toast("Producto actualizado", "success");
-          } else {
-            await createProducto({ nombre: n, precio, stock, categoria: cat });
-            toast("Producto creado", "success");
-          }
-          await reload(true);
-          closeModal();
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">{p ? "Editar producto" : "Nuevo producto"}</h2>
-              <div className="modal-sub">Inventario de venta al público</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-37">Nombre del producto</label>
-              <input id="modal-field-37" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Pomada mate" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-38">Categoría (opcional)</label>
-              <input id="modal-field-38" type="text" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ej: Peinado, Barba, Lavado" />
-            </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-39">Precio (COP)</label>
-                <input id="modal-field-39" type="number" value={precio} min={0} step={500} onChange={(e) => setPrecio(Number(e.target.value))} />
-              </div>
-              <div className="field">
-                <label htmlFor="modal-field-40">Stock</label>
-                <input id="modal-field-40" type="number" value={stock} min={0} step={1} onChange={(e) => setStock(Number(e.target.value))} />
-              </div>
-            </div>
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X /> Cancelar</button>
-            <button className="btn btn-primary" onClick={save}>{p ? <><Check /> Guardar</> : <><Plus /> Crear</>}</button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openProductoModal = (id: string | null = null) =>
+    openModal(<ProductoModal state={state} reload={reload} closeModal={closeModal} toast={toast} id={id} />);
   const deleteProducto = async (id: string) => {
     if (!confirm("¿Eliminar este producto?")) return;
     try {
@@ -1244,125 +715,8 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
   };
 
   // ---------- VENTAS (POS) ----------
-  const openVentaModal = (presetClienteId: string | null = null, presetBarberoId: string | null = null, presetCitaId: string | null = null) => {
-    const activos = state.productos.filter((p) => p.activo);
-    const Modal = () => {
-      const [clienteId, setClienteId] = useState(presetClienteId || "");
-      const [barberoId, setBarberoId] = useState(presetBarberoId || "");
-      const [metodo, setMetodo] = useState("efectivo");
-      const [cart, setCart] = useState<Record<string, number>>({});
-      const total = Object.entries(cart).reduce((acc, [pid, qty]) => {
-        const prod = byId(state.productos, pid);
-        return acc + (prod ? prod.precio * qty : 0);
-      }, 0);
-      const sinStock = Object.entries(cart).some(([pid, qty]) => {
-        const prod = byId(state.productos, pid);
-        return prod ? qty > prod.stock : false;
-      });
-      const addQty = (pid: string, delta: number) => setCart((c) => {
-        const next = Math.max(0, (c[pid] || 0) + delta);
-        const copy = { ...c };
-        if (next === 0) delete copy[pid]; else copy[pid] = next;
-        return copy;
-      });
-      const save = async () => {
-        const items = Object.entries(cart).map(([productoId, cantidad]) => {
-          const prod = byId(state.productos, productoId)!;
-          return { productoId, cantidad, precioUnitario: prod.precio };
-        }).filter((i) => i.cantidad > 0);
-        if (!items.length) { toast("Agrega al menos un producto", "error"); return; }
-        if (items.some((i) => { const prod = byId(state.productos, i.productoId)!; return i.cantidad > prod.stock; })) {
-          toast("Stock insuficiente para un producto", "error"); return;
-        }
-        try {
-          await crearVenta({
-            items: items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })),
-            metodo,
-            clienteId: clienteId || null,
-            barberoId: barberoId || null,
-            citaId: presetCitaId,
-          });
-          await reload(true);
-          closeModal();
-          toast("Venta registrada: " + fmtMoney(total), "success");
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Nueva venta de producto</h2>
-              <div className="modal-sub">Se descuenta del inventario y suma a caja</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            {activos.length === 0 ? (
-              <div className="empty" style={{ padding: 20 }}><p>No hay productos activos. Crea uno primero.</p></div>
-            ) : (
-              <>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {activos.map((prod) => {
-                    const qty = cart[prod.id] || 0;
-                    return (
-                      <div key={prod.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "var(--surface-2)", borderRadius: 10 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{prod.nombre}</div>
-                          <div style={{ fontSize: 12, color: "var(--text-3)" }}>{fmtMoney(prod.precio)} · Stock {prod.stock}{prod.stock <= 5 ? " · Bajo" : ""}</div>
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <button className="btn btn-ghost btn-icon btn-sm" onClick={() => addQty(prod.id, -1)} disabled={!qty} aria-label="Quitar">−</button>
-                          <span style={{ minWidth: 18, textAlign: "center", fontWeight: 700 }}>{qty}</span>
-                          <button className="btn btn-ghost btn-icon btn-sm" onClick={() => addQty(prod.id, 1)} disabled={qty >= prod.stock} aria-label="Agregar">+</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="field-row">
-                  <div className="field">
-                    <label htmlFor="modal-field-41">Cliente (opcional)</label>
-                    <select id="modal-field-41" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-                      <option value="">Sin cliente</option>
-                      {state.clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="modal-field-42">Barbero (opcional)</label>
-                    <select id="modal-field-42" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
-                      <option value="">Sin barbero</option>
-                      {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="modal-field-43">Método de pago</label>
-                  <select id="modal-field-43" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
-                    <option value="efectivo">Efectivo</option>
-                    <option value="nequi">Nequi</option>
-                    <option value="transferencia">Transferencia</option>
-                  </select>
-                </div>
-                {sinStock && <div className="error-text show"><AlertTriangle /> Stock insuficiente para un producto.</div>}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: 12, background: "var(--surface-2)", borderRadius: 10 }}>
-                  <span style={{ fontWeight: 700 }}>Total</span>
-                  <span style={{ fontWeight: 800, fontSize: 18 }}>{fmtMoney(total)}</span>
-                </div>
-              </>
-            )}
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}><X /> Cancelar</button>
-            {activos.length > 0 && <button className="btn btn-success" onClick={save} disabled={!Object.keys(cart).length || sinStock}><Check /> Cobrar {fmtMoney(total)}</button>}
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openVentaModal = (presetClienteId: string | null = null, presetBarberoId: string | null = null, presetCitaId: string | null = null) =>
+    openModal(<VentaModal state={state} reload={reload} closeModal={closeModal} toast={toast} presetClienteId={presetClienteId} presetBarberoId={presetBarberoId} presetCitaId={presetCitaId} />);
   const deleteServicio = async (id: string) => {
     if (!confirm("¿Eliminar este servicio?")) return;
     try {
@@ -1374,106 +728,8 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
     }
   };
 
-  const openCreateUserModal = () => {
-    const Modal = () => {
-      const [email, setEmail] = useState("");
-      const [password, setPassword] = useState("");
-      const [nombre, setNombre] = useState("");
-      const [rol, setRol] = useState("barbero");
-      const [barberoId, setBarberoId] = useState("");
-      const [saving, setSaving] = useState(false);
-      const [msg, setMsg] = useState<string | null>(null);
-      const save = async () => {
-        if (!email.trim() || password.length < 8) {
-          setMsg("Email y contraseña (mín. 8) obligatorios.");
-          return;
-        }
-        setSaving(true);
-        setMsg(null);
-        try {
-          const { data: sessionData } = await getSupabase().auth.getSession();
-          const accessToken = sessionData.session?.access_token;
-          if (!accessToken) throw new Error("Sesión expirada. Vuelve a iniciar sesión.");
-          const res = await fetch("/api/admin/create-user", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: "Bearer " + accessToken,
-            },
-            body: JSON.stringify({
-              email: email.trim(),
-              password,
-              nombre: nombre.trim(),
-              rol,
-              barbero_id: barberoId || null,
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error || "Error al crear usuario.");
-          setMsg("Usuario creado: " + data.email + " (" + data.rol + ").");
-          setEmail(""); setPassword(""); setNombre(""); setBarberoId("");
-        } catch (e) {
-          setMsg(errMsg(e));
-        } finally {
-          setSaving(false);
-        }
-      };
-      return (
-        <>
-          <div className="modal-header">
-            <div>
-              <h2 id="modal-title" className="modal-title">Crear usuario</h2>
-              <div className="modal-sub">Crea un usuario Auth + perfil de barbería (requiere service_role en el servidor)</div>
-            </div>
-            <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X /></button>
-          </div>
-          <div className="modal-body">
-            <div className="field">
-              <label htmlFor="modal-field-44">Correo</label>
-              <input id="modal-field-44" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="usuario@correo.com" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-45">Contraseña (mín. 8)</label>
-              <input id="modal-field-45" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" />
-            </div>
-            <div className="field">
-              <label htmlFor="modal-field-46">Nombre (opcional)</label>
-              <input id="modal-field-46" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Juan Pérez" />
-            </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="modal-field-47">Rol</label>
-                <select id="modal-field-47" value={rol} onChange={(e) => setRol(e.target.value)}>
-                  <option value="barbero">Barbero</option>
-                  <option value="admin">Administrador</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="modal-field-48">Vincular a barbero (opcional)</label>
-                <select id="modal-field-48" value={barberoId} onChange={(e) => setBarberoId(e.target.value)}>
-                  <option value="">Sin vincular</option>
-                  {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
-                </select>
-              </div>
-            </div>
-            {msg && (
-              <div className={msg.startsWith("Usuario creado") ? "auth-user" : "auth-error"} style={{ marginTop: 10 }}>
-                {msg}
-              </div>
-            )}
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-ghost" onClick={closeModal}>Cerrar</button>
-            <button className="btn btn-primary" onClick={save} disabled={saving}>
-              {saving ? "Creando..." : "Crear usuario"}
-            </button>
-          </div>
-        </>
-      );
-    };
-    openModal(<Modal />);
-  };
-
+  const openCreateUserModal = () =>
+    openModal(<CreateUserModal state={state} closeModal={closeModal} />);
   const exportarRespaldo = () => {
     const data = {
       exported_at: new Date().toISOString(),
@@ -1535,13 +791,13 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
       return (
         <>
           <div className="date-nav">
-            <button className="btn btn-ghost btn-icon" onClick={() => shiftDate(-1)}><ChevronLeft  /></button>
-            <div className="date-display" onClick={() => (document.getElementById("dateInput") as HTMLInputElement)?.showPicker?.()}>
+            <button type="button" className="btn btn-ghost btn-icon" aria-label="Día anterior" onClick={() => shiftDate(-1)}><ChevronLeft  /></button>
+            <button type="button" className="date-display" aria-label={`Cambiar fecha: ${fmtDateLong(agendaDate)}`} onClick={() => (document.getElementById("dateInput") as HTMLInputElement)?.showPicker?.()}>
               <CalendarDays  />
               {fmtDateLong(agendaDate)}
-            </div>
-            <input type="date" id="dateInput" value={agendaDate} style={{ display: "none" }} onChange={(e) => setAgendaDate(e.target.value)} />
-            <button className="btn btn-ghost btn-icon" onClick={() => shiftDate(1)}><ChevronRight  /></button>
+            </button>
+            <input type="date" id="dateInput" aria-label="Seleccionar fecha de agenda" value={agendaDate} style={{ display: "none" }} onChange={(e) => setAgendaDate(e.target.value)} />
+            <button type="button" className="btn btn-ghost btn-icon" aria-label="Día siguiente" onClick={() => shiftDate(1)}><ChevronRight  /></button>
           </div>
           <button className="btn btn-primary" onClick={() => openCitaModal()}><Plus  /> Nueva cita</button>
            <button className="btn btn-success" onClick={() => openWalkInModal()}><Check  /> Atención directa</button>

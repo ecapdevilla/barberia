@@ -70,3 +70,6 @@ export function hasOverlap(
     return start < e && end > s;
   });
 }
+
+export const errMsg = (e: unknown) =>
+  e instanceof Error ? e.message : typeof e === "string" ? e : "Error inesperado";

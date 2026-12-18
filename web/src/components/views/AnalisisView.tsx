@@ -100,7 +100,7 @@ export function AnalisisView(props: Props) {
               {p === "7" ? "7 dias" : p === "30" ? "30 dias" : "Todo"}
             </button>
           ))}
-          <select value={analisisBarbero} onChange={(e) => setAnalisisBarbero(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+          <select aria-label="Filtrar análisis por barbero" value={analisisBarbero} onChange={(e) => setAnalisisBarbero(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
             <option value="">Todos los barberos</option>
             {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
           </select>

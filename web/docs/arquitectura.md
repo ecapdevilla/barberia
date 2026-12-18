@@ -9,7 +9,7 @@
 
 ## Rutas y capas
 
-- `/` → `src/app/page.tsx` renderiza `AppShell`, que resuelve sesión/perfil y muestra login, onboarding o la app de gestión. Las 13 vistas viven en `src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic`.
+- `/` → `src/app/page.tsx` renderiza `AppShell`, que resuelve sesión/perfil y muestra login, onboarding o la app de gestión. Las 13 vistas viven en `src/components/views/*View.tsx` (Reportes, Análisis, Configuración, Gastos y Liquidación con `next/dynamic`) y 10 modales en `src/components/modals/*Modal.tsx`; el contenedor conserva cita, atención directa y detalle de cita (~41 KB).
 - `/privacidad` → página estática de política de privacidad.
 - `/reservar/[slug]` → portal público de reservas de una organización (client component que consume `/api/reservar/*`).
 - `/api/health` → health check de disponibilidad (sin datos ni secretos), usado por el monitor programado.

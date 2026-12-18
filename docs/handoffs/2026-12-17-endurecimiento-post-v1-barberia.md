@@ -1,7 +1,7 @@
 # Handoff — Endurecimiento continuo posterior a v1.0.0 (2026-12-17)
 
 ## Estado
-- `main` incluye `6db332a` (E2E panel/venta, OpenAPI, requisitos, Dependabot), `198c478` (axe del panel + pruebas de contrato) y `32f58dd` (rate limit Upstash en producción con alias `KV_REST_API_*`) + commit documental de cierre. Tag `v1.0.0` sigue en `89a56e5`.
+- `main` incluye `6db332a` (E2E panel/venta, OpenAPI, requisitos, Dependabot), `198c478` (axe del panel + pruebas de contrato), `32f58dd` (rate limit Upstash en producción con alias `KV_REST_API_*`), la iteración 4 (axe de las 13 vistas, validación runtime OpenAPI y extracción de 10 modales) + commits documentales de cierre. Tag `v1.0.0` sigue en `89a56e5`.
 - Producción: deploy `32f58dd` activo; `npm run check:prod` OK; health reporta `32f58dd`.
 - Completado en esta etapa:
   - **E2E autenticado del panel y venta POS** (`web/tests/e2e/panel.spec.ts`): Supabase simulado por red (Auth, PostgREST, RPC `crear_venta`); cubre login, dashboard, vista dinámica Reportes y venta de producto verificando payload RPC/fila listada. Incluye **axe sin violaciones** en dashboard, Reportes y modal de venta. Suite E2E **5/5**.
@@ -11,14 +11,14 @@
   - **Dependabot** (`.github/dependabot.yml`, npm + GitHub Actions semanal agrupado; primer PR abierto con CI verde).
   - **Upstash Redis en producción:** base `upstash-kv-coffee-bell` (plan Free, región iad1) creada vía integración Vercel Marketplace y conectada al proyecto `barberia` (Production y Preview); variables `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Sensitive), `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` presentes en Vercel. `rate-limit.ts` acepta `KV_REST_API_*` y `UPSTASH_REDIS_REST_*`; fallback en memoria se mantiene.
 - Evidencia:
-  - Local (`198c478`/`32f58dd`): lint ✅, typecheck ✅, Vitest **33/33** ✅, E2E **5/5** ✅, `verify` ✅, PyYAML OK.
-  - CI/CodeQL: `50200243079`/`50200243076` (198c478) ✅; `50201236169`/`50201236029` (32f58dd) ✅, 0 alertas abiertas. Deploy `32f58dd` verificado con `check:prod`.
-  - Scorecard: **50/60 = 83,3 % (Avanzado)**.
+  - Local (iteración 4): lint ✅, typecheck ✅, Vitest **34/34** ✅, E2E **6/6** ✅, `verify` ✅, PyYAML OK. Axe 0 violaciones en las 13 vistas del panel + modal de venta. `app-shell.tsx` 40,9 KB / 947 líneas; 10 modales en `components/modals/`.
+  - CI/CodeQL: `50200243079`/`50200243076` (198c478) ✅; `50201236169`/`50201236029` (32f58dd) ✅, 0 alertas abiertas. Deploy `32f58dd` verificado con `check:prod`; CI de la iteración 4 se registra en la bitácora.
+  - Scorecard: **51/60 = 85,0 % (Avanzado)**.
 - Pendientes (backlog F5, no bloqueantes):
   1. Nonces CSP para retirar `'unsafe-inline'` de `script-src`/`style-src` (evaluar impacto en páginas estáticas/rendimiento).
-  2. Extraer modales de `app-shell.tsx` (~73 KB) a componentes por entidad.
-  3. Axe de las demás vistas del panel (Clientes, Productos, Caja, etc.) y revisión con usuarios.
-  4. Validación de esquemas de respuesta en runtime contra `docs/openapi.yaml`.
+  2. Extraer los 3 modales restantes del contenedor (cita, atención directa y detalle de cita).
+  3. Axe de los modales no abiertos en el E2E y revisión de accesibilidad con usuarios.
+  4. Validación de respuestas exitosas de info/slots/reservar contra `openapi.yaml` con Supabase simulado.
   5. Drill de restore/E2E en proyecto Supabase real de pruebas (hoy RLS en PostgreSQL 17/CI y panel con Supabase simulado).
   6. Revisar/mergear PR de Dependabot cuando convenga; revisión trimestral 2027-03-17.
   7. Monitorear cuota Free de Upstash (500.000 comandos/mes) y salud de la base `upstash-kv-coffee-bell`.

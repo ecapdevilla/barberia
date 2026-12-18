@@ -7,12 +7,12 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 
 | Ruta | Límite raw | Límite gzip | Medido tras Fase 3 (raw / gzip) |
 |---|---:|---:|---:|
-| `/` (login + app shell) | 850 KB | 240 KB | 795 KB / 221 KB |
+| `/` (login + app shell) | 850 KB | 240 KB | 796 KB / 221 KB |
 | `/reservar/[slug]` | 500 KB | 150 KB | 458 KB / 137 KB |
 | `/privacidad` | 500 KB | 150 KB | 456 KB / 137 KB |
 | `/_not-found` | 500 KB | 150 KB | 448 KB / 134 KB |
 
-> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras el endurecimiento post-v1.0.0 (helper `contrastTextColor` y ajustes de accesibilidad: `/` 795 KB raw / 221 KB gzip). Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
+> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración post-v1.0.0 (helper `contrastTextColor`, ajustes de accesibilidad y extracción de modales: `/` 796 KB raw / 221 KB gzip). La extracción de 10 modales a `components/modals/` reduce el código fuente de `app-shell.tsx` a ~41 KB / 947 líneas (mantenibilidad); al seguir importados estáticamente, el JS de primer render no baja todavía. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
 
 ## 2. División de `app-shell.tsx` (Fase 3)
 - **Antes:** `web/src/components/app-shell.tsx` ~134 KB / 2.776 líneas; todas las vistas en un solo módulo y cargadas en el primer render de `/`. Primer render de `/`: **831.935 bytes raw** (≈ 812 KB).

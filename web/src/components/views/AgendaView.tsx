@@ -45,7 +45,7 @@ export function AgendaView(props: Props) {
                 const covered = citas.some((c) => slotMin >= toMin(c.hora) && slotMin < toMin(c.horaFin));
                 if (!covered) {
                   emptyBtns.push(
-                    <button key={i} className="empty-slot-btn" style={{ top: i * SLOT_H, height: SLOT_H }} onClick={() => openCitaModal(null, b.id, agendaDate, h)} />
+                    <button key={i} type="button" className="empty-slot-btn" aria-label={`Agendar cita con ${b.nombre} el ${agendaDate} a las ${h}`} style={{ top: i * SLOT_H, height: SLOT_H }} onClick={() => openCitaModal(null, b.id, agendaDate, h)} />
                   );
                 }
               }

@@ -34,7 +34,7 @@ export function GastosView(props: Props) {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Monto</th><th>Barbero</th><th>Producto</th><th></th></tr>
+              <tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Monto</th><th>Barbero</th><th>Producto</th><th>Acciones</th></tr>
             </thead>
             <tbody>
               {gastosOrdenados.length ? gastosOrdenados.map((g) => (

@@ -44,8 +44,8 @@ npm run build         # build de producción
 npm run start         # servir build de producción
 npm run lint          # ESLint (flat config)
 npm run typecheck     # tsc --noEmit
-npm run test          # Vitest (32: unitarias/componente/API + contrato OpenAPI)
-npm run test:e2e      # Playwright + axe: 4 públicas + panel autenticado simulado/venta (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
+npm run test          # Vitest (34: unitarias/componente/API + contrato OpenAPI con validación runtime)
+npm run test:e2e      # Playwright + axe (6: 4 públicas + panel autenticado/venta + recorrido de 13 vistas; local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
 npm run check:secrets # escaneo de secretos en el repo
 npm run check:budget  # presupuesto de JS cliente tras el build
 npm run check:prod    # disponibilidad, health y cabeceras de producción
@@ -61,7 +61,7 @@ npm run verify        # lint + tipos + secretos + tests + build + presupuesto
 web/
 ├── src/
 │   ├── app/                 # layout, página principal, /privacidad, /reservar/[slug], /api/*
-│   ├── components/          # app-shell.tsx (contenedor), auth-screens.tsx, views/*View.tsx (13 vistas)
+│   ├── components/          # app-shell.tsx (contenedor ~41 KB), auth-screens.tsx, views/*View.tsx (13), modals/*Modal.tsx (10)
 │   ├── lib/                 # data.ts, types, utils, rate-limit, fetch-timeout, logger, supabase/client
 │   └── proxy.ts             # middleware de subdominios -> cookie org_slug
 ├── scripts/                 # check-secrets, check-budget, check-production, backup-supabase

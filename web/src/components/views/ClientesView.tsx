@@ -18,7 +18,7 @@ export function ClientesView(props: Props) {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Cliente</th><th>Teléfono</th><th>Notas</th><th>Citas</th><th></th></tr>
+              <tr><th>Cliente</th><th>Teléfono</th><th>Notas</th><th>Citas</th><th>Acciones</th></tr>
             </thead>
             <tbody>
               {list.length ? list.map((c) => {

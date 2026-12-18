@@ -251,4 +251,46 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
     });
     expect(errors).toEqual([]);
   });
+
+  test("recorrido de todas las vistas del panel sin violaciones axe", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await mockSupabase(page);
+
+    await page.goto("/");
+    await page.getByLabel("Correo").fill("admin@demo.test");
+    await page.getByLabel("Contraseña").fill("demo-password-123");
+    await page.getByRole("button", { name: /^entrar$/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+
+    const vistas: [string, string][] = [
+      ["Agenda", "Agenda"],
+      ["Clientes", "Clientes"],
+      ["Ventas", "Ventas"],
+      ["Caja", "Caja"],
+      ["Gastos", "Gastos"],
+      ["Barberos", "Barberos"],
+      ["Liquidación", "Liquidación"],
+      ["Servicios", "Servicios"],
+      ["Productos", "Productos"],
+      ["Reportes", "Reportes"],
+      ["Análisis", "Análisis"],
+      ["Configuración", "Configuración"],
+    ];
+
+    for (const [nav, titulo] of vistas) {
+      await page.getByRole("button", { name: nav, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: titulo, exact: true })).toBeVisible();
+      // Esperar carga de vistas dinámicas y fin de la animación fadeIn (0.3 s) antes de medir contraste
+      await page.waitForTimeout(750);
+      const res = await new AxeBuilder({ page }).analyze();
+      const resumen = res.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        nodes: v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} :: ${n.failureSummary?.replace(/\n/g, " ")}`),
+      }));
+      expect(resumen, `Vista ${titulo}: ${JSON.stringify(resumen)}`).toEqual([]);
+    }
+    expect(errors).toEqual([]);
+  });
 });

@@ -7,16 +7,82 @@ import { parse } from "yaml";
 const DOCS = path.resolve(process.cwd(), "..", "docs", "openapi.yaml");
 const APP = path.resolve(process.cwd(), "src", "app");
 
-type Operation = { responses?: Record<string, unknown>; security?: unknown[]; requestBody?: unknown };
+type Schema = Record<string, unknown>;
+type MediaType = { schema?: Schema };
+type ResponseDoc = { description?: string; headers?: Record<string, unknown>; content?: Record<string, MediaType> };
+type Operation = { responses?: Record<string, ResponseDoc>; security?: unknown[]; requestBody?: unknown };
 type OpenApiDoc = {
   openapi: string;
   info: { title: string; version: string };
   paths: Record<string, Record<string, Operation>>;
-  components: { schemas: Record<string, unknown>; parameters: Record<string, unknown>; securitySchemes: Record<string, unknown> };
+  components: { schemas: Record<string, Schema>; parameters: Record<string, unknown>; securitySchemes: Record<string, unknown> };
 };
 
 function loadDoc(): OpenApiDoc {
   return parse(fs.readFileSync(DOCS, "utf8")) as OpenApiDoc;
+}
+
+function resolveSchema(doc: OpenApiDoc, schema: Schema): Schema {
+  let current = schema;
+  while (typeof current.$ref === "string" && current.$ref.startsWith("#/components/schemas/")) {
+    current = doc.components.schemas[current.$ref.split("/").pop() as string];
+  }
+  return current;
+}
+
+/** Validador mínimo del subconjunto JSON Schema usado por docs/openapi.yaml. */
+function validateSchema(doc: OpenApiDoc, input: Schema, value: unknown, at = "$"): string[] {
+  const schema = resolveSchema(doc, input);
+  const errors: string[] = [];
+  if (schema.const !== undefined && value !== schema.const) errors.push(`${at}: se esperaba ${JSON.stringify(schema.const)}`);
+  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) errors.push(`${at}: valor fuera de enum`);
+
+  if (schema.type !== undefined) {
+    const types = Array.isArray(schema.type) ? (schema.type as string[]) : [schema.type as string];
+    const ok = types.some((t) => {
+      if (t === "null") return value === null;
+      if (t === "array") return Array.isArray(value);
+      if (t === "object") return typeof value === "object" && value !== null && !Array.isArray(value);
+      if (t === "integer") return typeof value === "number" && Number.isInteger(value);
+      if (t === "number") return typeof value === "number" && Number.isFinite(value);
+      if (t === "string") return typeof value === "string";
+      if (t === "boolean") return typeof value === "boolean";
+      return true;
+    });
+    if (!ok) return [`${at}: tipo ${types.join("|")} esperado, recibido ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}`];
+  }
+
+  if (typeof value === "string") {
+    if (typeof schema.minLength === "number" && value.length < schema.minLength) errors.push(`${at}: longitud menor a ${schema.minLength}`);
+    if (typeof schema.maxLength === "number" && value.length > schema.maxLength) errors.push(`${at}: longitud mayor a ${schema.maxLength}`);
+    if (typeof schema.pattern === "string" && !new RegExp(schema.pattern).test(value)) errors.push(`${at}: no cumple patrón ${schema.pattern}`);
+    if (schema.format === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) errors.push(`${at}: fecha inválida`);
+    if (schema.format === "date-time" && Number.isNaN(Date.parse(value))) errors.push(`${at}: date-time inválido`);
+    if (schema.format === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors.push(`${at}: email inválido`);
+    if (schema.format === "uuid" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) errors.push(`${at}: uuid inválido`);
+  }
+
+  if (Array.isArray(value) && schema.items && typeof schema.items === "object") {
+    value.forEach((item, i) => errors.push(...validateSchema(doc, schema.items as Schema, item, `${at}[${i}]`)));
+  }
+
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    for (const req of (schema.required as string[] | undefined) ?? []) {
+      if (!(req in obj)) errors.push(`${at}: falta campo requerido "${req}"`);
+    }
+    const props = (schema.properties as Record<string, Schema> | undefined) ?? {};
+    for (const [key, propSchema] of Object.entries(props)) {
+      if (key in obj) errors.push(...validateSchema(doc, propSchema, obj[key], `${at}.${key}`));
+    }
+  }
+  return errors;
+}
+
+function responseSchema(doc: OpenApiDoc, route: string, method: string, status: string): Schema {
+  const schema = doc.paths[route][method].responses?.[status]?.content?.["application/json"]?.schema;
+  if (!schema) throw new Error(`Sin esquema application/json para ${method.toUpperCase()} ${route} ${status}`);
+  return schema;
 }
 
 describe("Contrato OpenAPI (docs/openapi.yaml)", () => {
@@ -70,5 +136,40 @@ describe("Contrato OpenAPI (docs/openapi.yaml)", () => {
     const reservar = doc.paths["/api/reservar"].post;
     expect(reservar.responses?.["429"]).toBeTruthy();
     expect(reservar.responses?.["409"]).toBeTruthy();
+  });
+
+  it("las respuestas reales de las API routes cumplen el esquema OpenAPI documentado", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-demo";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-demo";
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    const { NextRequest } = await import("next/server");
+
+    const health = await (await import("@/app/api/health/route")).GET();
+    expect(health.status).toBe(200);
+    expect(validateSchema(doc, responseSchema(doc, "/api/health", "get", "200"), await health.json())).toEqual([]);
+
+    const info = await (await import("@/app/api/reservar/info/route")).GET(new NextRequest("http://localhost/api/reservar/info"));
+    expect(info.status).toBe(400);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar/info", "get", "400"), await info.json())).toEqual([]);
+
+    const slots = await (await import("@/app/api/reservar/slots/route")).GET(new NextRequest("http://localhost/api/reservar/slots"));
+    expect(slots.status).toBe(400);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar/slots", "get", "400"), await slots.json())).toEqual([]);
+
+    const reservar = await (await import("@/app/api/reservar/route")).POST(
+      new NextRequest("http://localhost/api/reservar", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{no-json" })
+    );
+    expect(reservar.status).toBe(400);
+    expect(validateSchema(doc, responseSchema(doc, "/api/reservar", "post", "400"), await reservar.json())).toEqual([]);
+
+    const admin = await (await import("@/app/api/admin/create-user/route")).POST(
+      new NextRequest("http://localhost/api/admin/create-user", { method: "POST" })
+    );
+    expect(admin.status).toBe(401);
+    expect(validateSchema(doc, responseSchema(doc, "/api/admin/create-user", "post", "401"), await admin.json())).toEqual([]);
   });
 });

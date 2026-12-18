@@ -21,6 +21,7 @@ Registro breve de decisiones vigentes al cierre de Fase 3 (2026-12-17).
 - **Contexto:** `web/src/components/app-shell.tsx` concentraba ~137 KB y 2.776 líneas; todo el JS de todas las vistas se cargaba al iniciar sesión.
 - **Decisión:** las 13 vistas se movieron a `web/src/components/views/*View.tsx` como componentes con props; las vistas pesadas (Reportes, Análisis, Configuración, Gastos, Liquidación) se cargan con `next/dynamic` al abrirse. El contenedor conserva estado, sesión, modales y acciones.
 - **Consecuencias:** `app-shell.tsx` baja a ~73 KB / 1.692 líneas; el primer render de `/` reduce su JS y las vistas diferidas se descargan bajo demanda. El presupuesto de bundle se verifica en CI (`npm run check:budget`).
+- **Actualización post-v1.0.0:** 10 de 13 modales se extrajeron a `web/src/components/modals/` (Barbero, Gasto, Org, Cliente, Servicio, Producto, Venta, Pago, CierreCaja, CreateUser); `app-shell.tsx` queda en ~41 KB / 947 líneas. Los modales siguen importados estáticamente (sin cambio de bundle); los 3 restantes (cita, atención directa, detalle de cita) permanecen en el contenedor.
 
 ## ADR-005 · Seguridad y privacidad verificables en CI
 - **Contexto:** la app maneja datos personales y credenciales de servicio.
