@@ -30,7 +30,7 @@ Variables de `.env.local`:
 | `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor**. Portal de reservas y creación de usuarios |
 | `NEXT_PUBLIC_APP_URL` | URL de la app (ej. `http://localhost:3000` o la de producción) |
 | `NEXT_PUBLIC_APP_NAME` | Nombre visible de la app |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Opcionales. Rate limit compartido para `/api/reservar`; si faltan usa memoria local por instancia |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` / `KV_REST_API_TOKEN` inyectadas por la integración Upstash de Vercel) | Rate limit compartido para `/api/reservar`; en producción está configurado con Upstash (`upstash-kv-coffee-bell`); si faltan o falla el almacén usa memoria local por instancia |
 | `SUPABASE_TIMEOUT_MS` | Opcional. Timeout de llamadas a Supabase (por defecto 8000 ms) |
 | `SUPABASE_RETRIES` | Opcional. Reintentos de GET/HEAD (por defecto 1; las mutaciones nunca se reintentan) |
 

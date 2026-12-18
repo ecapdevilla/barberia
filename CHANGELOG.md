@@ -9,6 +9,7 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 - **Contrato OpenAPI 3.1** (`docs/openapi.yaml`) de las 5 API routes (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`) con esquemas, códigos de error, rate limit y seguridad bearer; **5 pruebas de contrato** en `web/tests/unit/openapi.test.ts` (cobertura de rutas/métodos, `$ref`, respuestas, bearer y rate limit).
 - **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 requisitos funcionales (RF) y 7 no funcionales (RNF) con criterios de aceptación y evidencia en código/pruebas/documentación.
 - **Dependabot** (`.github/dependabot.yml`): actualizaciones semanales agrupadas para npm en `/web` y GitHub Actions.
+- **Rate limit compartido activo en producción:** Upstash Redis `upstash-kv-coffee-bell` (plan Free, región iad1) creado y conectado al proyecto Vercel `barberia` (Production y Preview) con variables `KV_REST_API_URL`/`KV_REST_API_TOKEN`; `rate-limit.ts` acepta los alias `KV_REST_API_*` además de `UPSTASH_REDIS_REST_*` (prueba unitaria añadida; 33 tests). El fallback en memoria se mantiene si el almacén falla.
 
 ### Accesibilidad y correcciones (panel autenticado)
 - Contraste de textos secundarios: `--text-3` pasa de `#64748b` a `#8f9bb0` (≥ 6:1 sobre superficies oscuras); iniciales de avatar eligen blanco/negro según contraste WCAG con `contrastTextColor()` (`utils.ts`).

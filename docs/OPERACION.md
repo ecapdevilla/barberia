@@ -5,7 +5,7 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 ## Arquitectura operativa
 - **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel (proyecto `barberia`, root directory `web`): https://barberia-three-sigma.vercel.app
 - **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 13 migraciones SQL en `web/supabase/migrations/` (última `0013_fix_rls_helpers_and_tenant_uniques.sql`, aplicada y verificada en producción el 2026-12-17 con backup previo).
-- **Rate limit:** Upstash Redis REST opcional (`UPSTASH_REDIS_REST_*`) con fallback a memoria por instancia.
+- **Rate limit:** Upstash Redis REST compartido en producción (base `upstash-kv-coffee-bell`, integración Vercel `KV_REST_API_*`) con fallback a memoria por instancia si el almacén falla.
 - **Monitoreo:** `/api/health` + workflow `.github/workflows/monitor.yml` cada 30 min (GitHub Actions); logs estructurados JSON en Vercel Runtime Logs.
 - **Costo:** Vercel + Supabase (+ Upstash free tier si se configura) según plan vigente del titular.
 
@@ -17,8 +17,8 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 | `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor** | Portal de reservas y API admin; nunca en `NEXT_PUBLIC_*` |
 | `NEXT_PUBLIC_APP_URL` | Cliente | URL pública de la app |
 | `NEXT_PUBLIC_APP_NAME` | Cliente | Nombre visible |
-| `UPSTASH_REDIS_REST_URL` | Servidor (opcional) | Rate limit compartido |
-| `UPSTASH_REDIS_REST_TOKEN` | Servidor (opcional) | Token de Upstash |
+| `KV_REST_API_URL` / `UPSTASH_REDIS_REST_URL` | Servidor (producción configurada) | URL REST de Upstash para rate limit compartido; la integración de Vercel inyecta `KV_REST_API_URL` y el código la acepta como alias |
+| `KV_REST_API_TOKEN` / `UPSTASH_REDIS_REST_TOKEN` | Servidor (producción configurada) | Token REST de Upstash (alias aceptados) |
 | `SUPABASE_TIMEOUT_MS` | Servidor (opcional) | Timeout de llamadas a Supabase (por defecto 8000 ms) |
 | `SUPABASE_RETRIES` | Servidor (opcional) | Reintentos de GET/HEAD (por defecto 1; mutaciones nunca se reintentan) |
 

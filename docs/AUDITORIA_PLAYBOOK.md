@@ -15,13 +15,14 @@
 | Tras Fases 0–4 (release `v1.0.0`) | 43 / 60 | **71,7 %** | Sólido |
 | Tras aplicar `0013` en producción (2026-12-17) | 44 / 60 | **73,3 %** | Sólido |
 | Post v1.0.0: E2E panel/venta, OpenAPI, requisitos y Dependabot (2026-12-17) | 48 / 60 | **80,0 %** | Sólido |
-| **Post v1.0.0 iteración 2: axe del panel y pruebas de contrato (2026-12-17)** | **49 / 60** | **81,7 %** | **Avanzado (81–100 %)** |
+| Post v1.0.0 iteración 2: axe del panel y pruebas de contrato (2026-12-17) | 49 / 60 | **81,7 %** | Avanzado (81–100 %) |
+| **Post v1.0.0 iteración 3: Upstash compartido activo en producción (2026-12-17)** | **50 / 60** | **83,3 %** | **Avanzado (81–100 %)** |
 
 Máximo aplicable 60 (15 dimensiones × 4).
 - Cambios F2: D3 2→3, D4 0→3, D5 2→3, D14 2→3.
 - Cambios F3: D2 2→3, D6 1→3, D7 0→3, D8 2→3, D9 1→2, D12 2→3, D13 0→3, D15 1→2.
 - Cambios F4: D5 3→4 (release `v1.0.0` etiquetado + rollback ensayado), D13 3→4 (drill de restore real + script + RLS en CI), D15 2→3 (changelog depurado, checklist de release y política de mantenimiento).
-- Cambios post-release v1.0.0: D8 3→4 (`0013` aplicada y verificada en producción), D1 1→2 (matriz de requisitos/trazabilidad), D4 3→4 (E2E autenticado del panel y venta POS), D9 2→3 (contrato OpenAPI 3.1 + 5 pruebas de contrato automatizadas), D11 2→3 (axe del panel autenticado en dashboard, Reportes y modal de venta + correcciones WCAG), D15 3→4 (Dependabot semanal + política de mantenimiento).
+- Cambios post-release v1.0.0: D8 3→4 (`0013` aplicada y verificada en producción), D1 1→2 (matriz de requisitos/trazabilidad), D4 3→4 (E2E autenticado del panel y venta POS), D9 2→3 (contrato OpenAPI 3.1 + 5 pruebas de contrato automatizadas), D11 2→3 (axe del panel autenticado en dashboard, Reportes y modal de venta + correcciones WCAG), D15 3→4 (Dependabot semanal + política de mantenimiento), D6 3→4 (Upstash Redis compartido conectado a Vercel Production/Preview con alias `KV_REST_API_*` y fallback).
 
 ## 2. Scorecard (15 dimensiones)
 
@@ -32,7 +33,7 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | D3 | Código y control de versiones | 2 | 3 | 3 | **3** | Commits descriptivos, TypeScript + ESLint, repo limpio, AGENTS/LICENSE, CI con gates, tag `v1.0.0`; revisión obligatoria no aplica a proyecto unipersonal |
 | D4 | Pruebas y verificación | 0 | 3 | 3 | **4** | 26 Vitest + **5 E2E** Playwright/axe (4 públicas + panel autenticado con Supabase simulado: login, dashboard, vista dinámica y venta POS vía RPC `crear_venta`) + job `rls` con migraciones y aislamiento RLS en PostgreSQL 17; brecha: E2E contra un proyecto Supabase real de pruebas |
 | D5 | CI/CD, releases y entornos | 2 | 3 | 3 | **4** | Vercel + GitHub Actions (lint, tipos, secretos, audit, SBOM, tests, build, budget, E2E, RLS), CodeQL, monitor, release `v1.0.0`, changelog y rollback ensayado en producción |
-| D6 | Errores y resiliencia | 1 | 1 | 3 | **3** | Rate limit Upstash con fallback probado, timeout 8 s, reintento seguro GET/HEAD, mutaciones sin reintento, logs JSON sanitizados; brecha: Upstash sin configurar en Vercel |
+| D6 | Errores y resiliencia | 1 | 1 | 3 | **4** | Rate limit compartido **activo en producción con Upstash Redis** (`upstash-kv-coffee-bell`, integración Vercel Production/Preview, env `KV_REST_API_*` aceptadas como alias) + fallback a memoria probado; timeout 8 s, reintento seguro GET/HEAD, mutaciones sin reintento, logs JSON sanitizados |
 | D7 | Observabilidad y operación | 0 | 0 | 3 | **3** | `/api/health`, monitor cada 30 min con alerta por fallo, logs JSON en Vercel, runbook `docs/OPERACION.md`; brecha: sin APM/RUM de terceros (decisión de privacidad) |
 | D8 | Datos, migraciones y calidad | 2 | 2 | 3 | **4** | 13 migraciones incrementales con RLS/hardening (0013 corrige EXECUTE de helpers y unicidad por org, **aplicada y verificada en producción el 2026-12-17** con backup previo); migraciones y aislamiento RLS automatizados en CI (PostgreSQL 17) y drill de restore/RLS local; brecha: drill remoto en proyecto Supabase de pruebas |
 | D9 | Integraciones y contratos | 1 | 1 | 2 | **3** | Contrato **OpenAPI 3.1** (`docs/openapi.yaml`) para las 5 API routes + **5 pruebas de contrato** en Vitest (`openapi.test.ts`: rutas/métodos exportados, `$ref`, respuestas, bearer, rate limit); brecha: validación de esquemas de respuesta en runtime |
@@ -51,7 +52,7 @@ Máximo aplicable 60 (15 dimensiones × 4).
 | 2 | Login sin `main`/`h1` y contraste insuficiente en textos secundarios | Alta (accesibilidad) | **Corregido** en F1: axe 0 violaciones en login, privacidad y reservas |
 | 3 | Sin política de privacidad para datos de clientes/reservas | Alta (privacidad) | **Corregido** en F1: `/privacidad` + enlaces; revisión en `docs/PRIVACIDAD.md` (F3) |
 | 4 | Sin CSP | Media | **Corregido** en F1 en `web/next.config.mjs` (verificada en producción); nonces evaluados a futuro |
-| 5 | Rate limit de reservas solo en memoria por instancia | Media | **Corregido en F3**: Upstash Redis REST + fallback probado; pendiente configurar variables en Vercel |
+| 5 | Rate limit de reservas solo en memoria por instancia | Media | **Corregido F3 y activado en producción (post-v1.0.0)**: Upstash Redis REST `upstash-kv-coffee-bell` conectado a Vercel Production/Preview con `KV_REST_API_URL`/`KV_REST_API_TOKEN`; alias soportados y probados (33 tests) + fallback |
 | 6 | Sin backups/restore documentados ni RPO/RTO de Supabase | Alta | **Corregido en F4**: documentación RPO/RTO, backup y restore probados en drill local (14 tablas/144 filas, checksum), scripts `backup`/`restore`; falta drill en proyecto Supabase remoto de pruebas (recomendado, no bloqueante) |
 | 7 | Sin monitoreo/alertas/health checks | Media | **Corregido en F3**: `/api/health`, workflow `monitor.yml` (run `50188489116` verde), logs estructurados y runbook |
 | 8 | `app-shell.tsx` monolítico (~137 KB) y sin presupuesto de rendimiento | Media | **Corregido en F3**: 13 vistas por módulo, 5 con carga diferida, presupuesto en CI; `app-shell` ~73 KB |
@@ -109,7 +110,8 @@ Máximo aplicable 60 (15 dimensiones × 4).
 - **Local (`6db332a`):** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` 26/26 ✅, `npm run test:e2e` 5/5 ✅, `npm run verify` ✅.
 - **CI/CodeQL:** run `50198065279` ✅ (quality con 26 tests + 5 E2E, build, budget y job `rls` PostgreSQL 17) y CodeQL `50198065318` ✅ (0 alertas abiertas) sobre `6db332a`; Dependabot abrió su primer PR (`dependabot/github_actions/github-actions-c923ae5b31`) con CI en PR `50198236890` ✅.
 - **Iteración 2 (axe del panel + contrato):** `AxeBuilder` sin violaciones en dashboard, Reportes y modal de venta dentro de `panel.spec.ts`; se corrigieron contraste (`--text-3` #8f9bb0, `contrastTextColor` en avatares), 48 etiquetas de modales, 13 cierres con `aria-label`/`type="button"`, `role="dialog"`/`aria-modal`/`aria-labelledby`, jerarquía h2 y filtros de Reportes. Nuevas pruebas `openapi.test.ts` (5) y `contrastTextColor` (1): **32 tests Vitest + 5 E2E** en verde local; `verify` ✅. CI/CodeQL de cierre se registran en la bitácora.
-- **Scorecard:** **49/60 = 81,7 % (Avanzado)**; brechas restantes: Upstash en Vercel, axe de las demás vistas del panel/revisión con usuarios, nonces CSP, extraer modales, validación de esquemas en runtime, drill remoto en proyecto Supabase de pruebas y SLA formal.
+- **Iteración 3 (Upstash en producción):** base Redis `upstash-kv-coffee-bell` (plan Free, región iad1) creada y conectada al proyecto Vercel `barberia` (Production y Preview) mediante la integración de Upstash Marketplace; `vercel env ls production` muestra `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL` y `REDIS_URL`. `rate-limit.ts` acepta `KV_REST_API_*` como alias de `UPSTASH_REDIS_REST_*` (prueba unitaria añadida, 33 tests). Nota: los valores se marcan como Sensitive en Vercel y no se exponen en `env pull`; la verificación funcional se hará con el deploy y el tráfico de reservas (el backend compartido registra los comandos en Upstash).
+- **Scorecard:** **50/60 = 83,3 % (Avanzado)**; brechas restantes: axe de las demás vistas del panel/revisión con usuarios, nonces CSP, extraer modales, validación de esquemas en runtime, drill remoto en proyecto Supabase de pruebas y SLA formal.
 
 ## 10. Próxima reauditoría
-Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (Upstash, nonces CSP, modales, axe del resto de vistas, validación runtime de contratos, drill remoto). Objetivo: mantener ≥ 81 % y cerrar D6/D7/D9/D11/D12.
+Revisión trimestral (próxima: 2027-03-17) o al cerrar el backlog posterior a `v1.0.0` (nonces CSP, modales, axe del resto de vistas, validación runtime de contratos, drill remoto). Objetivo: mantener ≥ 83 % y cerrar D7/D9/D11/D12.

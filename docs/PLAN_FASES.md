@@ -79,8 +79,9 @@ Fecha de inicio: 2026-12-17.
 - [x] **Contrato OpenAPI 3.1** (`docs/openapi.yaml`): 5 endpoints (`/api/health`, `/api/reservar/info`, `/api/reservar/slots`, `/api/reservar`, `/api/admin/create-user`), esquemas, errores, rate limit y bearer auth; YAML validado con PyYAML (`openapi 3.1.0`, 5 paths, 5 schemas); **5 pruebas de contrato** automatizadas (`web/tests/unit/openapi.test.ts`) verifican rutas/métodos exportados, `$ref`, descripciones de respuestas, bearer y rate limit.
 - [x] **Matriz de requisitos y trazabilidad** (`docs/REQUISITOS.md`): 13 RF + 7 RNF con criterios de aceptación, implementación/evidencia y cobertura de pruebas.
 - [x] **Dependabot** (`.github/dependabot.yml`): npm en `/web` y GitHub Actions, semanal, agrupado (minor/patch); validado con PyYAML y primer PR abierto con CI en verde.
-- [ ] **Pendiente (no bloqueante):** configurar Upstash en Vercel; nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; validación de esquemas de respuesta en runtime contra `openapi.yaml`; axe de las demás vistas del panel y revisión con usuarios.
-- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **32/32** ✅ (26 previas + contraste + 5 OpenAPI), `npm run test:e2e` **5/5** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ (quality con 5 E2E + job `rls`) y CodeQL `50198065318` ✅ sobre `6db332a`; el cierre de esta iteración se registra en la bitácora.
+- [x] **Rate limit compartido en producción (Upstash/Vercel):** base Upstash Redis `upstash-kv-coffee-bell` (plan Free, región iad1) creada y conectada al proyecto Vercel `barberia` (Production y Preview); variables `KV_REST_API_URL`/`KV_REST_API_TOKEN` verificadas en Vercel; `rate-limit.ts` acepta alias `KV_REST_API_*` y `UPSTASH_REDIS_REST_*` (prueba unitaria añadida; 33 tests).
+- [ ] **Pendiente (no bloqueante):** nonces CSP (retirar `'unsafe-inline'`); extraer modales de `app-shell.tsx`; drill de restore en proyecto Supabase remoto de pruebas; validación de esquemas de respuesta en runtime contra `openapi.yaml`; axe de las demás vistas del panel y revisión con usuarios.
+- **Evidencia local:** `npm run lint` ✅, `npm run typecheck` ✅, `npm run test` **33/33** ✅ (26 previas + contraste + 5 OpenAPI + alias KV), `npm run test:e2e` **5/5** ✅ (Chrome local), `npm run verify` ✅, PyYAML OK. **CI:** run `50198065279` ✅ (quality con 5 E2E + job `rls`) y CodeQL `50198065318` ✅ sobre `6db332a`; el cierre de esta iteración se registra en la bitácora.
 
 ---
 
@@ -105,7 +106,7 @@ Fecha de inicio: 2026-12-17.
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.
-- **Rate limit:** Upstash no configurado en Vercel todavía; el límite es por instancia hasta definir `UPSTASH_REDIS_REST_URL`/`TOKEN` (el fallback funciona).
+- **Rate limit:** compartido activo con Upstash Redis (`upstash-kv-coffee-bell`, plan Free) conectado a Vercel Production/Preview vía `KV_REST_API_URL`/`KV_REST_API_TOKEN`; el fallback por instancia permanece como resiliencia. Monitorear la cuota Free (500.000 comandos/mes).
 - **CSP:** usa `'unsafe-inline'` para scripts/estilos por requisito de Next.js; evaluar nonces en una iteración futura.
 - **Rendimiento:** LCP desktop de `/reservar/default` 2,31 s (aceptable < 2,5 s, por encima del objetivo de laboratorio 2,0 s); modales aún dentro de `app-shell.tsx` (~73 KB).
 - **Pruebas:** E2E del panel usa Supabase simulado (no un proyecto Supabase real de pruebas); RLS está cubierto por SQL en CI (PostgreSQL 17) pero no hay drill remoto en proyecto Supabase de pruebas; el contrato OpenAPI es documental (sin pruebas de contrato automatizadas).

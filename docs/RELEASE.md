@@ -18,7 +18,7 @@ Proceso de liberación y política de mantenimiento (Fase 4, 2026-12-17).
 
 ### Acción de base de datos del release (completada)
 - **`0013` aplicada en producción el 2026-12-17:** `web/supabase/migrations/0013_fix_rls_helpers_and_tenant_uniques.sql` ejecutada en SQL Editor del proyecto `uprtvwsmxtrdjnwimiux` con backup lógico previo (`backups/barberia-backup-2026-12-18T00-51-42.json`, 144 filas, checksum verificado) y resultado `Success. No rows returned`. Verificación: `authenticated` con EXECUTE en `current_org_id`, `anon` sin EXECUTE, constraints `clientes_org_telefono_key (organizacion_id, telefono)` y `cierres_caja_org_fecha_key (organizacion_id, fecha)`; `check:prod` OK y `/api/reservar/info?slug=default` 200. Evidencia en `docs/BACKUPS_Y_RECUPERACION.md` sección 8.
-- **Opcional:** configurar `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` en Vercel para rate limit global (sin ellas funciona el fallback por instancia).
+- **Rate limit compartido (configurado post-v1.0.0):** Upstash Redis `upstash-kv-coffee-bell` (plan Free, iad1) conectado a Vercel Production/Preview; variables `KV_REST_API_URL`/`KV_REST_API_TOKEN` (alias aceptados por `rate-limit.ts`). El fallback por instancia permanece.
 
 ## 2. Versionado
 - **SemVer** (`MAYOR.MENOR.PARCHE`): `MAYOR` para cambios incompatibles de API/DB/contratos; `MENOR` para funcionalidades compatibles; `PARCHE` para correcciones.

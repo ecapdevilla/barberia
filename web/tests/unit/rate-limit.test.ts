@@ -8,6 +8,8 @@ describe("checkRateLimit (fallback en memoria)", () => {
     resetMemoryRateLimit();
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
   });
 
   it("permite hasta el límite y luego bloquea con retryAfterSec", async () => {
@@ -48,6 +50,23 @@ describe("checkRateLimit (fallback en memoria)", () => {
     fetchSpy.mockRestore();
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  });
+
+  it("acepta las variables KV_REST_API_* de la integración Upstash de Vercel", async () => {
+    process.env.KV_REST_API_URL = "https://kv.example.com";
+    process.env.KV_REST_API_TOKEN = "token-vercel";
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify([{ result: "OK" }, { result: 2 }]), { status: 200 })
+    );
+    const ok = await checkRateLimit("ip-kv", { limit: 5, windowSec: 60 });
+    expect(ok.backend).toBe("upstash");
+    expect(ok.allowed).toBe(true);
+    expect(ok.remaining).toBe(3);
+    expect(fetchSpy.mock.calls[0][0]).toBe("https://kv.example.com/pipeline");
+    expect((fetchSpy.mock.calls[0][1] as RequestInit).headers).toMatchObject({ Authorization: "Bearer token-vercel" });
+    fetchSpy.mockRestore();
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
   });
 });
 
