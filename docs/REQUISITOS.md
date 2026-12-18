@@ -24,7 +24,7 @@ Documento vivo (iniciado en el endurecimiento posterior a `v1.0.0`, 2026-12-17).
 
 | ID | Requisito | Criterio de aceptación | Implementación / evidencia | Estado |
 |---|---|---|---|---|
-| RNF-01 | Seguridad de aplicación | CSP y cabeceras activas; `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; entradas validadas; 0 secretos en repo; SAST/SBOM/audit en CI | `next.config.mjs`, API routes, `scripts/check-secrets.mjs`, `.github/workflows/ci.yml` y `codeql.yml`, tests API/logger; `docs/OPERACION.md` | ✅ |
+| RNF-01 | Seguridad de aplicación | CSP con nonce por petición y `strict-dynamic` en `script-src` (sin `'unsafe-inline'`); cabeceras activas; `SUPABASE_SERVICE_ROLE_KEY` solo en servidor; entradas validadas; 0 secretos en repo; SAST/SBOM/audit en CI | `proxy.ts`, `next.config.mjs`, API routes, `scripts/check-secrets.mjs`, `.github/workflows/ci.yml` y `codeql.yml`, tests API/logger/proxy; `docs/OPERACION.md` | ✅ |
 | RNF-02 | Privacidad y protección de datos | Política pública `/privacidad`; inventario de datos/proveedores; logs sin PII; retención y derechos documentados | `privacidad/page.tsx`, `docs/PRIVACIDAD.md`, `logger.test.ts`, `logger.ts` | ✅ |
 | RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login, privacidad, portal de reservas y las 13 vistas del panel autenticado + modal de venta; `h1`/`main`/etiquetas/contraste/diálogo/controles con nombre; E2E axe en CI | `tests/e2e/public.spec.ts`, `tests/e2e/panel.spec.ts`, `auth-screens.tsx`, `reservar/[slug]/page.tsx`, `components/views/*`, `components/modals/*`, `globals.css`; `docs/AUDITORIA_PLAYBOOK.md` D11 | ✅ |
 | RNF-04 | Rendimiento | Presupuesto de bundle en CI; LCP < 2,5 s y CLS < 0,1 en producción; vistas pesadas con carga diferida | `scripts/check-budget.mjs`, `components/views/*`, `next/dynamic`, `docs/RENDIMIENTO.md` | ✅ |
@@ -33,12 +33,14 @@ Documento vivo (iniciado en el endurecimiento posterior a `v1.0.0`, 2026-12-17).
 | RNF-07 | Mantenimiento y ciclo de vida | Dependabot semanal para npm y GitHub Actions; política de parches y revisión trimestral | `.github/dependabot.yml`, `docs/RELEASE.md` sección 5, `docs/OPERACION.md` | ✅ |
 
 ## Cobertura de pruebas por requisito
-- **Unitarias/componente (Vitest, 34):** `utils.test.ts` (RF-03, RF-10, RNF-03), `auth-screens.test.tsx` (RF-01, RNF-03), `api-reservar.test.ts` (RF-11, RNF-01), `api-admin.test.ts` (RF-12, RNF-01), `rate-limit.test.ts` (RNF-01, RNF-04), `logger.test.ts` (RNF-02, RNF-05), `openapi.test.ts` (contrato D9: 6 pruebas, incluida validación runtime de respuestas reales).
-- **E2E (Playwright + axe, 6):** `public.spec.ts` (RF-01, RF-11, RNF-03) y `panel.spec.ts` (RF-01, RF-04, RF-05, RF-06, RF-10, RNF-03; Supabase simulado sin tocar producción; axe en las 13 vistas del panel y modal de venta).
+- **Unitarias/componente (Vitest, 36):** `utils.test.ts` (RF-03, RF-10, RNF-03), `auth-screens.test.tsx` (RF-01, RNF-03), `api-reservar.test.ts` (RF-11, RNF-01), `api-admin.test.ts` (RF-12, RNF-01), `rate-limit.test.ts` (RNF-01, RNF-04), `logger.test.ts` (RNF-02, RNF-05), `openapi.test.ts` (contrato D9: 6 pruebas, incluida validación runtime de respuestas reales), `proxy.test.ts` (CSP con nonce y cookie org_slug, 2 pruebas).
+- **E2E (Playwright + axe, 6):** `public.spec.ts` (RF-01, RF-11, RNF-01, RNF-03; incluye verificación de CSP nonce) y `panel.spec.ts` (RF-01, RF-04, RF-05, RF-06, RF-10, RNF-03; Supabase simulado sin tocar producción; axe en las 13 vistas del panel y modal de venta).
 - **Datos/RLS (CI PostgreSQL 17):** `rls_isolation.sql` (RF-02, RNF-01).
 - **Operación:** `check:prod` (RNF-05), `check:budget` (RNF-04), `check:secrets`/`audit`/SBOM/CodeQL (RNF-01, RNF-06).
 
 ## Brechas conocidas
 - Validación de respuestas exitosas de `/api/reservar/info`, `/api/reservar/slots` y `/api/reservar` (200/409/429) contra `docs/openapi.yaml` con Supabase simulado (hoy se validan health 200 y errores 400/401 de las 5 rutas).
 - E2E contra un Supabase de pruebas real (hoy el panel usa Supabase simulado y el RLS se prueba en PostgreSQL local/CI).
-- Axe de los modales no abiertos en el E2E, revisión de accesibilidad con usuarios reales y nonces CSP.
+- Axe de los modales no abiertos en el E2E y revisión de accesibilidad con usuarios reales.
+- `style-src` conserva `'unsafe-inline'` porque la UI usa atributos `style` inline; requiere migrar estilos a clases/CSS para retirarlo.
+- 3 modales (cita, atención directa, detalle de cita) siguen en `app-shell.tsx`.

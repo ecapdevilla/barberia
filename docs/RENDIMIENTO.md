@@ -7,12 +7,12 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 
 | Ruta | Límite raw | Límite gzip | Medido tras Fase 3 (raw / gzip) |
 |---|---:|---:|---:|
-| `/` (login + app shell) | 850 KB | 240 KB | 796 KB / 221 KB |
-| `/reservar/[slug]` | 500 KB | 150 KB | 458 KB / 137 KB |
+| `/` (login + app shell) | 850 KB | 240 KB | 804 KB / 224 KB |
+| `/reservar/[slug]` | 500 KB | 150 KB | 465 KB / 140 KB |
 | `/privacidad` | 500 KB | 150 KB | 456 KB / 137 KB |
-| `/_not-found` | 500 KB | 150 KB | 448 KB / 134 KB |
+| `/_not-found` | 500 KB | 150 KB | 456 KB / 137 KB |
 
-> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración post-v1.0.0 (helper `contrastTextColor`, ajustes de accesibilidad y extracción de modales: `/` 796 KB raw / 221 KB gzip). La extracción de 10 modales a `components/modals/` reduce el código fuente de `app-shell.tsx` a ~41 KB / 947 líneas (mantenibilidad); al seguir importados estáticamente, el JS de primer render no baja todavía. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
+> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 5 (CSP con nonce, helper `contrastTextColor`, accesibilidad y extracción de modales: `/` 804 KB raw / 224 KB gzip, dentro del límite). La extracción de 10 modales a `components/modals/` reduce el código fuente de `app-shell.tsx` a ~41 KB / 947 líneas (mantenibilidad); al seguir importados estáticamente, el JS de primer render no baja todavía. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
 
 ## 2. División de `app-shell.tsx` (Fase 3)
 - **Antes:** `web/src/components/app-shell.tsx` ~134 KB / 2.776 líneas; todas las vistas en un solo módulo y cargadas en el primer render de `/`. Primer render de `/`: **831.935 bytes raw** (≈ 812 KB).
@@ -20,24 +20,24 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 - **Trabajo futuro:** los modales de creación/edición siguen en `app-shell.tsx` (~73 KB); extraerlos por entidad permitiría reducir más el JS inicial.
 
 ## 3. Métricas web de producción
-Medición con Playwright + Chromium sobre `https://barberia-three-sigma.vercel.app` el 2026-12-17 tras el despliegue de `dd5f355`. Viewports: desktop 1440×900 y mobile 390×844 (emulación táctil). Valores de laboratorio (una corrida; no hay RUM de terceros por privacidad).
+Medición con Playwright + Chromium sobre `https://barberia-three-sigma.vercel.app` el 2026-12-17 tras el despliegue de `3993717` (CSP con nonce y renderizado dinámico). Viewports: desktop 1440×900 y mobile 390×844 (emulación táctil). Valores de laboratorio (una corrida; no hay RUM de terceros por privacidad).
 
 | Ruta | Perfil | TTFB | FCP | LCP | CLS |
 |---|---|---:|---:|---:|---:|
-| `/` (login) | Desktop | 564 ms | 976 ms | 1376 ms | 0 |
-| `/` (login) | Mobile | 392 ms | 872 ms | 1288 ms | 0 |
-| `/privacidad` | Desktop | 538 ms | 832 ms | 832 ms | 0 |
-| `/privacidad` | Mobile | 608 ms | 980 ms | 980 ms | 0 |
-| `/reservar/default` | Desktop | 538 ms | 1428 ms | 2312 ms | 0,0012 |
-| `/reservar/default` | Mobile | 486 ms | 1060 ms | 1760 ms | 0,0053 |
+| `/` (login) | Desktop | 280 ms | 664 ms | 928 ms | 0 |
+| `/` (login) | Mobile | 294 ms | 608 ms | 908 ms | 0 |
+| `/privacidad` | Desktop | 480 ms | 968 ms | 968 ms | 0 |
+| `/privacidad` | Mobile | 356 ms | 836 ms | 836 ms | 0 |
+| `/reservar/default` | Desktop | 293 ms | 528 ms | 2080 ms | 0,0012 |
+| `/reservar/default` | Mobile | 310 ms | 752 ms | 1084 ms | 0,0012 |
 
-**Corrección de CLS en el portal de reservas:** la medición previa (commit `5c75de2`) dio CLS **0,3131 mobile** y **0,0726 desktop** porque la pantalla “Cargando...” se centraba y luego el formulario aparecía arriba. En `dd5f355` se reemplazó por un skeleton alineado arriba con la misma estructura del formulario; el CLS bajó a **0,0053 mobile** y **0,0012 desktop**, y LCP quedó en 1,76 s mobile / 2,31 s desktop.
+**Notas:** el CLS del portal se corrigió con un skeleton en `dd5f355` (venía de 0,3131 mobile / 0,0726 desktop). En la iteración 5 las páginas pasaron a renderizado dinámico para poder aplicar el nonce CSP por petición; la medición de producción no mostró degradación (TTFB 280–480 ms, LCP 836–2080 ms). El LCP desktop de `/reservar/default` (2,08 s) sigue por encima del objetivo de laboratorio (2,0 s) aunque dentro del objetivo de campo (< 2,5 s).
 
-**Objetivos (Core Web Vitals, p75 mobile):** LCP < 2,5 s · CLS < 0,1 · INP < 200 ms · TTFB < 0,8 s. En laboratorio se busca LCP < 2,0 s y CLS < 0,05; `/reservar/default` desktop (2,31 s) queda dentro del objetivo de campo (< 2,5 s) pero por encima del objetivo de laboratorio, condicionado por la latencia de la API de disponibilidad.
+**Objetivos (Core Web Vitals, p75 mobile):** LCP < 2,5 s · CLS < 0,1 · INP < 200 ms · TTFB < 0,8 s. En laboratorio se busca LCP < 2,0 s y CLS < 0,05; `/reservar/default` desktop (2,08 s) queda dentro del objetivo de campo (< 2,5 s) y cerca del objetivo de laboratorio, condicionado por la latencia de la API de disponibilidad.
 
 ## 4. Otras medidas de rendimiento y resiliencia
 - **Cache/estáticos:** `/`, `/privacidad` y `/_not-found` se prerenderizan; API routes y `/reservar/[slug]` son dinámicas.
-- **CSP y fuentes:** `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
+- **CSP y fuentes:** CSP con nonce por petición + `strict-dynamic` en scripts (`proxy.ts`); `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
 - **Supabase:** timeout de 8 s y reintento solo en GET/HEAD; mutaciones sin reintento para evitar duplicados.
 - **Rate limit:** 10 reservas/hora por IP; Upstash compartido si está configurado, fallback local si no.
 - **Presupuesto de E2E/axe:** 4 pruebas Playwright con `AxeBuilder` sin violaciones en login, privacidad y flujo de reserva.

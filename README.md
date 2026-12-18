@@ -68,11 +68,12 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 - **Release vigente:** `v1.0.0` — ver `CHANGELOG.md` y `docs/RELEASE.md` (notas, checklist, versionado, rollback y mantenimiento).
 - Plan de fases, auditoría Playbook v2, operación, backups, privacidad, rendimiento, release y handoffs: `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/RELEASE.md`, `docs/ADRS.md`, `docs/handoffs/`.
 - Requisitos y contratos: `docs/REQUISITOS.md` (matriz RF/RNF con evidencia) y `docs/openapi.yaml` (OpenAPI 3.1 de las API routes).
-- Pruebas: 34 unitarias/componente/contrato (Vitest) + 6 E2E (Playwright + axe): públicas y panel autenticado con Supabase simulado, venta POS y recorrido axe de las 13 vistas (`web/tests/e2e/panel.spec.ts`).
+- Pruebas: 36 unitarias/componente/contrato (Vitest) + 6 E2E (Playwright + axe): públicas y panel autenticado con Supabase simulado, venta POS y recorrido axe de las 13 vistas (`web/tests/e2e/panel.spec.ts`).
 - UI modular: 13 vistas en `web/src/components/views/` y 10 modales en `web/src/components/modals/`; `app-shell.tsx` ~41 KB.
+- CSP con nonce por petición: `web/src/proxy.ts` emite `script-src 'self' 'nonce-…' 'strict-dynamic'` (sin `'unsafe-inline'`) y `style-src` conserva `'unsafe-inline'` por estilos inline; `/` y `/privacidad` se renderizan dinámicamente (`await connection()`).
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
-- Cabecera `Content-Security-Policy` configurada en `web/next.config.mjs`.
+- Cabecera `Content-Security-Policy` con nonce por petición emitida en `web/src/proxy.ts`; `web/next.config.mjs` mantiene HSTS/X-Frame-Options/nosniff/Referrer-Policy/Permissions-Policy.
 - Verificación mínima antes de publicar (en `web/`): `npm run verify` (lint, tipos, secretos, tests unitarios, build y presupuesto de bundle) y `npm run test:e2e` (Playwright + axe). En local sin Chromium: `PW_CHANNEL=chrome npm run test:e2e`. Verificación de producción: `npm run check:prod`.
 - CI: `.github/workflows/ci.yml` ejecuta lint, tipos, secretos, auditoría de dependencias, SBOM, pruebas, build, presupuesto de bundle y E2E (incluye job `rls` con PostgreSQL 17); CodeQL (`.github/workflows/codeql.yml`) hace SAST; el monitor (`.github/workflows/monitor.yml`) verifica disponibilidad y cabeceras de producción cada 30 minutos; Dependabot (`.github/dependabot.yml`) propone actualizaciones semanales de npm y GitHub Actions.
 - Rate limit compartido: Upstash Redis (`upstash-kv-coffee-bell`, plan Free) conectado a Vercel Production/Preview (`KV_REST_API_URL`/`KV_REST_API_TOKEN`), con fallback a memoria si falla.
