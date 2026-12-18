@@ -1,51 +1,62 @@
 # Changelog
 
-Todos los cambios relevantes de Barbería El Corte se documentan en este archivo.
+Todos los cambios relevantes de Barbería El Corte se documentan en este archivo. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar] — 2026-12-17 · Fase 3: rendimiento, observabilidad y operación
+## [1.0.0] — 2026-12-17
 
-### Añadido
-- **Rate limit compartido y resiliencia:** `web/src/lib/rate-limit.ts` usa Upstash Redis REST (`SET ... EX NX` + `INCR`) si está configurado y cae a memoria local si falta o falla; `web/src/lib/fetch-timeout.ts` añade timeout de 8 s y reintento seguro solo para GET/HEAD (`supabaseFetch`); nunca se reintentan mutaciones. Nuevas variables `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SUPABASE_TIMEOUT_MS`, `SUPABASE_RETRIES`.
-- **Health check y monitoreo:** `GET /api/health` (sin datos ni secretos) y `.github/workflows/monitor.yml` cada 30 min con `scripts/check-production.mjs` (HTTP 200, health, texto esperado, CSP, `frame-ancestors`, nosniff).
-- **Observabilidad de errores:** `web/src/lib/logger.ts` emite logs JSON de una línea con denylist de campos sensibles/datos personales; integrado en API routes de reservas y admin.
-- **Presupuesto de rendimiento:** `web/scripts/check-budget.mjs` verifica JS cliente por ruta tras el build (integrado en `verify` y CI); límites documentados en `docs/RENDIMIENTO.md`.
-- **División de `app-shell.tsx`:** 13 vistas movidas a `web/src/components/views/*View.tsx`; Reportes, Análisis, Configuración, Gastos y Liquidación con `next/dynamic`. `app-shell.tsx` pasa de ~134 KB / 2.776 líneas a ~73 KB / 1.692 líneas; primer render de `/` de 831.935 a 810.287 bytes raw.
-- **Backups y recuperación:** `web/scripts/backup-supabase.mjs` (`npm run backup`) exporta las 14 tablas de `barberia` con verificación de checksum; `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO, procedimientos de restore y plan de recuperación. Prueba de respaldo: 14 tablas, 144 filas, 42 KB, checksum OK.
-- **Seguridad y privacidad en CI:** pasos de `npm audit --omit=dev --audit-level=high` y SBOM CycloneDX (artefacto); workflow CodeQL (SAST) en push/PR/semanal; `docs/PRIVACIDAD.md` con inventario de datos, proveedores y controles.
-- **Documentación:** `docs/RENDIMIENTO.md`, `docs/OPERACION.md` actualizado, `docs/ADRS.md` con 5 decisiones de arquitectura; READMEs actualizados.
-
-### Pruebas
-- Nuevas pruebas unitarias de `rate-limit` (memoria, Upstash y fallback), `fetchWithTimeout`/`supabaseFetch` (timeout, reintento GET, no reintento POST) y `logger` (sanitización y `/api/health`): total 26 pruebas Vitest.
-
-### Rendimiento y operación (evidencia de cierre)
-- Portal de reservas: skeleton de carga alineado con el formulario para eliminar el layout shift; CLS baja de 0,3131 a 0,0053 en mobile y de 0,0726 a 0,0012 en desktop (`dd5f355`). Producción: TTFB 392–608 ms, LCP 832–2312 ms, CLS ≤ 0,0053.
-- CI en verde: `50187836343` (commit `5c75de2`) y `50188331413` (commit `dd5f355`); CodeQL `50187836229` y `50188331498`; monitor manual `50188489116`. Se corrigió el aviso CodeQL `js/file-system-race` en `check-secrets.mjs`.
-- `npm run check:prod` OK en `/api/health`, `/`, `/privacidad` y `/reservar/default`; axe en vivo 0 violaciones (37/32/37 pases).
-- Documentación de cierre: `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/ADRS.md`, `docs/OPERACION.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md` (40/60 = 66,7 %, Sólido) y handoff de Fase 3.
-
-## [Sin publicar] — 2026-12-17 · Fases 0 y 1 del plan de madurez (Playbook v2)
+Primera versión estable del sistema de gestión y portal de reservas, con el plan de madurez Playbook v2 (Fases 0–4) completado.
 
 ### Añadido
-- Documentación base del repositorio: `AGENTS.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/handoffs/` y `LICENSE`.
-- Página pública de privacidad `/privacidad` con política de tratamiento de datos del sistema y del portal de reservas; enlaces desde el login y el pie del portal `/reservar/[slug]`.
+- **App de gestión multi-tenant:** login Supabase Auth, perfiles `admin`/`barbero`/`master`, agenda por barbero, clientes, servicios, productos/inventario, ventas POS, caja/cierres, gastos, barberos, liquidación, reportes/análisis con CSV y configuración con respaldo JSON/CSV.
+- **Portal público de reservas** `/reservar/[slug]` con API routes `/api/reservar/*` (info, slots, crear reserva), validación de entradas y protección contra cruces de horario.
+- **Privacidad:** página pública `/privacidad` enlazada desde login y portal; `docs/PRIVACIDAD.md` con inventario de datos, proveedores y controles.
+- **Observabilidad y operación:** `GET /api/health`, monitor programado `.github/workflows/monitor.yml` cada 30 min con `scripts/check-production.mjs`, logs JSON sanitizados (`web/src/lib/logger.ts`) y runbook `docs/OPERACION.md`.
+- **Resiliencia:** rate limit de reservas con Upstash Redis REST y fallback a memoria (`web/src/lib/rate-limit.ts`), timeout de 8 s y reintento solo GET/HEAD (`web/src/lib/fetch-timeout.ts`).
+- **Backups y recuperación:** `docs/BACKUPS_Y_RECUPERACION.md` con RPO/RTO y procedimientos; `npm run backup` (14 tablas, checksum SHA-256) y `npm run restore` (dry-run por defecto, transacción con `ON CONFLICT DO NOTHING`, bloqueo de destino producción).
+- **Pruebas de datos/RLS:** `web/supabase/tests/local_auth_stub.sql` y `rls_isolation.sql`; job `rls` en CI con PostgreSQL 17 que aplica migraciones `0001`–`0013` y verifica aislamiento entre dos organizaciones en las 14 tablas.
+- **Migración `0013`:** re-otorga `EXECUTE` de helpers RLS a `authenticated/service_role` y reemplaza `UNIQUE` globales de `clientes.telefono` y `cierres_caja.fecha` por compuestos con `organizacion_id` (hallazgos del drill de restore/RLS). *Pendiente aplicar en el proyecto Supabase de producción compartido.*
+- **Documentación:** `AGENTS.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md`, `docs/OPERACION.md`, `docs/BACKUPS_Y_RECUPERACION.md`, `docs/PRIVACIDAD.md`, `docs/RENDIMIENTO.md`, `docs/ADRS.md`, `docs/RELEASE.md`, handoffs, `LICENSE` y `CHANGELOG.md`.
 
 ### Seguridad
-- Cabecera `Content-Security-Policy` en `web/next.config.mjs` (self, inline de Next, Supabase como `connect-src`/`img-src`, `frame-ancestors 'self'`, `object-src 'none'`, `upgrade-insecure-requests` en producción).
-- Endurecimiento de eventos de formulario: botones “Cerrar sesión” con `type="button"` para evitar envíos accidentales.
+- Cabecera `Content-Security-Policy` en `web/next.config.mjs` (self, inline de Next, Supabase como `connect-src`/`img-src`, `frame-ancestors 'self'`, `object-src 'none'`, `upgrade-insecure-requests` en producción), junto a HSTS de Vercel, X-Frame-Options, nosniff, Referrer-Policy y Permissions-Policy.
+- `SUPABASE_SERVICE_ROLE_KEY` solo en API routes del servidor; RLS activo en las 14 tablas del esquema `barberia`; perfiles/invitaciones restringidos a `master`.
+- CI con escaneo de secretos, `npm audit --omit=dev --audit-level=high` (0 vulnerabilidades), SBOM CycloneDX como artefacto, CodeQL `security-extended` (0 alertas abiertas; corregido `js/file-system-race` en `check-secrets.mjs`).
+- CSP mantiene `'unsafe-inline'` para scripts/estilos por requisito de Next.js; nonces evaluados para una versión futura.
 
 ### Accesibilidad (WCAG 2.2 AA)
-- Login y pantallas de autenticación con landmark `role="main"`, un único `h1` por pantalla y contraste corregido en textos secundarios (`.auth-sub`, `.auth-footer`).
-- Título de vista del panel principal convertido en `h1` (`.topbar-title`).
-- Portal de reservas `/reservar/[slug]`: `role="main"` en todas las ramas, etiquetas asociadas (`htmlFor`/`id`) a los campos de servicio, barbero, fecha, nombre y teléfono, y contraste de textos secundarios corregido.
-- Resultado `axe-core` en producción: **0 violaciones** en login (37 pases), privacidad (32) y reservas (37); antes había 3 fallos serios de contraste, 3 moderados de estructura en login y 2 críticas + 2 moderadas en reservas.
+- Login/auth con `role="main"`, un único `h1`, contraste corregido en textos secundarios, `type="button"` en cierre de sesión y enlace a privacidad.
+- Portal de reservas con `role="main"` en todas las ramas, etiquetas asociadas (`htmlFor`/`id`) a servicio, barbero, fecha, nombre y teléfono, y contraste corregido.
+- Resultado `axe-core` en producción: **0 violaciones** en login (37 pases), privacidad (32) y reservas (37).
+
+### Rendimiento
+- `app-shell.tsx` dividido en 13 vistas (`web/src/components/views/`), 5 con `next/dynamic`; el contenedor pasa de ~134 KB / 2.776 líneas a ~73 KB / 1.692 líneas y el primer render de `/` baja de 831.935 a 810.287 bytes raw.
+- Presupuesto de bundle en CI (`web/scripts/check-budget.mjs`): `/` 791 KB raw / 220 KB gzip (límite 850/240), `/reservar/[slug]` 458/137, `/privacidad` 456/137.
+- Portal de reservas con skeleton de carga alineado: CLS de 0,3131 a 0,0053 en mobile y de 0,0726 a 0,0012 en desktop. Producción: TTFB 392–608 ms, LCP 832–2312 ms.
+- `docs/RENDIMIENTO.md` con metodología, límites y mediciones.
+
+### Pruebas y CI/CD
+- Vitest + Testing Library: 26 pruebas (utilidades de agenda/formato, `LoginScreen`, validación de `POST /api/reservar`, control de acceso de `POST /api/admin/create-user`, rate limit/Upstash/fallback, timeout/reintento seguro, logger sanitizado y `/api/health`).
+- Playwright + axe-core: 4 E2E (login accesible, validación de login, privacidad y flujo completo de reserva con API simulada).
+- GitHub Actions `ci.yml`: `npm ci`, lint, tipos, secretos, audit, SBOM, Vitest, build, presupuesto de bundle, Playwright + axe y job `rls` con PostgreSQL 17; artefactos de SBOM y reporte de fallos.
+- `codeql.yml` (SAST en push/PR/semanal), `monitor.yml` (disponibilidad cada 30 min) y plantilla de Pull Request.
+- Scripts en `web/`: `verify`, `typecheck`, `test`, `test:watch`, `test:e2e`, `check:secrets`, `check:budget`, `check:prod`, `audit:prod`, `backup`, `restore`.
+
+### Operación y ciclo de vida
+- `docs/RELEASE.md` con notas de `v1.0.0`, checklist de release, SemVer y política de mantenimiento.
+- Rollback ensayado en Vercel: promoción de `a057aa5` (F3) y restauración a `48ff80f` (F4) con `check:prod` y health check verificados en ambos estados.
+- Drill de restore local (PostgreSQL 17): 14/14 tablas restauradas con conteos idénticos (144 filas), RLS aislado en las 14 tablas, unicidad por organización verificada; cluster temporal eliminado.
+- Migración `0013` aplicada en el drill local; **pendiente de aplicar en Supabase producción** (ver `docs/BACKUPS_Y_RECUPERACION.md`).
 
 ### Correcciones
-- Integración del crédito de desarrollo del commit remoto `4cdca24`: se corrigió la codificación/BOM que dañaba título y descripción en `layout.tsx` y se ubicó como pie fijo discreto y accesible sin romper el layout (`5a24b72`).
+- Integración del crédito de desarrollo del commit remoto `4cdca24`: se corrigió la codificación/BOM que dañaba título/descripción en `layout.tsx` y se ubicó como pie fijo discreto accesible (`5a24b72`).
+- Sincronización `package.json` ↔ `package-lock.json` para `npm ci` reproducible (`1edd516`).
+- `check-secrets.mjs`: lectura del archivo antes de validar tamaño para eliminar condición de carrera (`js/file-system-race` de CodeQL).
 
-### Pruebas y CI (Fase 2)
-- Vitest + Testing Library (17 pruebas unitarias/componente/API) y Playwright + axe-core (4 E2E: login, privacidad y flujo completo de reserva con API simulada).
-- Scripts `web/npm run verify`, `typecheck`, `test`, `test:watch`, `test:e2e`, `check:secrets`; configuraciones `vitest.config.mts`, `playwright.config.ts`.
-- GitHub Actions `.github/workflows/ci.yml` (lint, tipos, secretos, tests, build, E2E y artefacto de reporte) y plantilla de Pull Request.
+### Conocido / próximos pasos
+- Aplicar migración `0013` en Supabase producción (acción humana con backup previo).
+- Configurar Upstash en Vercel para rate limit global (sin ello opera el fallback por instancia).
+- E2E autenticado del panel/venta y drill de restore en un proyecto Supabase de pruebas remoto.
+- CSP sin `'unsafe-inline'` (nonces) y extracción de modales fuera de `app-shell.tsx`.
 
-### Versión base (0.x)
+## [0.1.0] — versión base inicial
 - Sistema de gestión multi-organización con Supabase Auth + RLS, agenda, clientes, servicios, productos, ventas POS, caja, gastos, barberos, liquidación, reportes, análisis, portal público `/reservar/[slug]` y 12 migraciones SQL de esquema/seguridad.

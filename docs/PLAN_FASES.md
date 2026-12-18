@@ -14,7 +14,7 @@ Fecha de inicio: 2026-12-17.
 | **F1 · Seguridad, privacidad y accesibilidad** | Cerrar brechas de seguridad, privacidad y accesibilidad detectadas | ✅ Completada | CSP activa, política de privacidad publicada, axe 0 violaciones en login, privacidad y reservas |
 | **F2 · Pruebas y CI** | Red de seguridad automatizada en flujos críticos | ✅ Completada | Vitest + Playwright (login, reserva pública) + GitHub Actions (lint, tsc, build, tests, secretos, axe) en verde |
 | **F3 · Rendimiento, observabilidad y operación** | Operar el sistema con métricas, backups y límites confiables | ✅ Completada (con drill de restore pendiente en F4) | Backups/RPO-RTO documentados + respaldo probado, rate limit compartido + timeouts, monitoreo/alertas, presupuesto de rendimiento, `app-shell` dividido, SAST/SBOM/auditoría en CI |
-| **F4 · Release y mejora continua** | Ciclo de vida gestionado | Pendiente | Release etiquetado `v1.0.0`, drill de restore completo, rollback ensayado, reauditoría y mantenimiento |
+| **F4 · Release y mejora continua** | Ciclo de vida gestionado | ✅ Completada | Release `v1.0.0` etiquetado, drill de restore/RLS local, rollback ensayado en Vercel, reauditoría y política de mantenimiento |
 
 ---
 
@@ -61,13 +61,15 @@ Fecha de inicio: 2026-12-17.
 
 **Riesgos residuales de F3:** Upstash aún no está configurado en Vercel (rate limit activo con fallback por instancia; configurar `UPSTASH_REDIS_REST_URL`/`TOKEN` para límite global); drill de restore real pendiente (F4); el monitor depende de GitHub Actions (puede retrasarse y el cron se pausa tras 60 días sin actividad); LCP desktop en `/reservar/default` 2,31 s (dentro de 2,5 s de campo, sobre objetivo de laboratorio 2,0 s); CSP mantiene `'unsafe-inline'` por requisito de Next.js; E2E no cubre aún panel autenticado/venta.
 
-## Fase 4 · Release y mejora continua (pendiente)
-- [ ] Drill de restore real en proyecto/esquema de pruebas + evidencia.
-- [ ] Configurar Upstash en Vercel (o confirmar fallback aceptado) y verificar rate limit compartido.
-- [ ] Versión `v1.0.0` etiquetada + changelog depurado y checklist de release.
-- [ ] Rollback ensayado en Vercel (promote/revert) y runbook de incidentes validado.
-- [ ] Pruebas de aislamiento RLS entre organizaciones con Supabase de pruebas y E2E autenticado (login/venta).
-- [ ] Reauditoría trimestral del scorecard, deuda priorizada y política de mantenimiento.
+## Fase 4 · Release y mejora continua — ✅ Completada (2026-12-17, commits `48ff80f` + cierre documental/tag `v1.0.0`)
+
+- [x] **Drill de restore real:** cluster temporal PostgreSQL 17 local (puerto 55432, base `barberia_drill`), stubs de Auth, migraciones `0001`–`0013`, respaldo lógico (`npm run backup`: 14 tablas, 144 filas, 42 KB, checksum verificado), `restore-supabase.mjs` en dry-run y `--apply --local-auth-stub`; conteos restaurados idénticos en las 14 tablas; cluster detenido y eliminado. Script `web/scripts/restore-supabase.mjs` (`npm run restore`) con dry-run por defecto, transacción y bloqueo de destino de producción compartida (verificado: exit 1 al apuntar a `uprtvwsmxtrdjnwimiux`). Evidencia en `docs/BACKUPS_Y_RECUPERACION.md`.
+- [x] **Aislamiento RLS automatizado:** `web/supabase/tests/local_auth_stub.sql` y `rls_isolation.sql` (2 organizaciones, 2 admins, 1 fila por tabla en cada org): usuario A/B solo ven su organización en las 14 tablas; UPDATE/DELETE/INSERT cruzados bloqueados; UPDATE propio permitido; ROLLBACK final. Job `rls` en CI con PostgreSQL 17 aplica migraciones y ejecuta la prueba (run `50191683782` en verde, 43 s).
+- [x] **Hallazgos corregidos con migración `0013`:** helper RLS sin `EXECUTE` para `authenticated` por 0009 y `UNIQUE` globales de `clientes.telefono`/`cierres_caja.fecha`; `0013_fix_rls_helpers_and_tenant_uniques.sql` re-otorga EXECUTE y crea `clientes_org_telefono_key`/`cierres_caja_org_fecha_key`; verificado en local (mismo teléfono y fecha permitidos en 2 orgs). **Pendiente aplicar en Supabase producción compartida** (ver riesgos).
+- [x] **Versión `v1.0.0`:** `web/package.json`/lock a 1.0.0; `CHANGELOG.md` depurado a `[1.0.0]`; `docs/RELEASE.md` con notas, checklist, SemVer y política de mantenimiento; tag anotado `v1.0.0` y GitHub Release.
+- [x] **Rollback ensayado en Vercel:** promoción de `dpl_DQL5LnAUWeoD6ZY8ggCwMpvDcgWk` (`a057aa5`, F3) → health `a057aa5` y `check:prod` OK; re-promoción de `dpl_8vgLJ4VPQ9ZJvyTyxgvt4hkdGeJf` (`48ff80f`, F4) → health `48ff80f` y `check:prod` OK. Registrado en `docs/RELEASE.md`.
+- [x] **Reauditoría:** scorecard final **43/60 = 71,7 % (Sólido)**; D5 3→4 (release + rollback), D13 3→4 (restore drill + scripts + RLS), D15 2→3 (release, changelog, política de mantenimiento). Ver `docs/AUDITORIA_PLAYBOOK.md`.
+- [ ] **Backlog posterior a v1.0.0 (no bloqueante):** aplicar `0013` en Supabase producción; configurar Upstash en Vercel; E2E autenticado del panel/venta; drill de restore en proyecto Supabase remoto de pruebas; nonces CSP; extraer modales de `app-shell.tsx`; matriz de requisitos/trazabilidad (D1) y contratos OpenAPI (D9).
 
 ---
 
@@ -83,12 +85,16 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F2 | Sincronización `package.json` ↔ `package-lock.json` para `npm ci` | `1edd516` | CI en verde en `main`: run `50185275767` (lint, tipos, secretos, 17 tests, build, 4 E2E) |
 | 2026-12-17 | F3 | Resiliencia (rate limit Upstash/fallback, timeout/retry seguro), health, monitor, logger, backups, presupuesto, vistas por módulo y SAST/SBOM/audit | `5c75de2` | Local: verify (26 tests, build, budget) y E2E 4/4; backup 14 tablas/144 filas/42 KB checksum OK; CI `50187836343` y CodeQL `50187836229` en verde |
 | 2026-12-17 | F3 | Skeleton de carga en reservas (CLS) y reintentos en `check-production` | `dd5f355` | check:prod OK; axe en vivo 0/37, 0/32, 0/37; CLS mobile 0,3131→0,0053 y desktop 0,0726→0,0012; CI `50188331413`, CodeQL `50188331498`, monitor `50188489116` en verde |
-| 2026-12-17 | F3 | Cierre documental: auditoría, rendimiento, backups, privacidad, ADR, handoff y fix CodeQL en `check-secrets` | (commit de cierre) | CodeQL sin alertas abiertas; documentación actualizada con evidencia de producción |
+| 2026-12-17 | F3 | Cierre documental: auditoría, rendimiento, backups, privacidad, ADR, handoff y fix CodeQL en `check-secrets` | `a057aa5` | CodeQL sin alertas abiertas; documentación actualizada con evidencia de producción |
+| 2026-12-17 | F4 | Drill de restore/RLS local, script `restore-supabase.mjs`, migración `0013`, tests SQL y job `rls` en CI; versión 1.0.0 | `48ff80f` | CI `50191683782` verde (quality + rls PostgreSQL 17) y CodeQL `50191683734` verde; restore 14/14 tablas (144 filas) y RLS aislado OK; guard de producción verificado |
+| 2026-12-17 | F4 | Rollback ensayado en Vercel: `a057aa5` → `48ff80f` | `48ff80f` | Promote a `dpl_DQL5...` OK (health `a057aa5`, check:prod OK); re-promote a `dpl_8vgL...` OK (health `48ff80f`, check:prod OK); registrado en `docs/RELEASE.md` |
+| 2026-12-17 | F4 | Release `v1.0.0`: changelog depurado, notas/checklist, reauditoría 71,7 % y cierre documental | tag `v1.0.0` | `CHANGELOG.md`, `docs/RELEASE.md`, `docs/AUDITORIA_PLAYBOOK.md`, handoff F4; tag y GitHub Release publicados |
 
-## Riesgos abiertos
-- **Backups:** respaldo lógico probado, pero el drill de restauración real sigue pendiente (requiere proyecto de pruebas o aprobación; no se toca la producción compartida).
-- **Rate limit:** Upstash no configurado en Vercel todavía; el límite es por instancia hasta definir las variables (el fallback funciona).
+## Riesgos abiertos / backlog posterior a v1.0.0
+- **Migración `0013` pendiente en Supabase producción:** aplicada y verificada en local; requiere ejecución humana en SQL Editor con backup previo (`npm run backup`). Hasta aplicarla, un restore limpio fallaría en RLS/unicidad; el código actual no depende de ella.
+- **Rate limit:** Upstash no configurado en Vercel todavía; el límite es por instancia hasta definir `UPSTASH_REDIS_REST_URL`/`TOKEN` (el fallback funciona).
 - **CSP:** usa `'unsafe-inline'` para scripts/estilos por requisito de Next.js; evaluar nonces en una iteración futura.
 - **Rendimiento:** LCP desktop de `/reservar/default` 2,31 s (aceptable < 2,5 s, por encima del objetivo de laboratorio 2,0 s); modales aún dentro de `app-shell.tsx` (~73 KB).
-- **Pruebas:** E2E no cubre panel autenticado/venta ni aislamiento RLS real entre organizaciones.
+- **Pruebas:** E2E no cubre panel autenticado/venta; RLS está cubierto por SQL en CI (PostgreSQL 17) pero no hay drill remoto en proyecto Supabase de pruebas.
 - **Monitoreo:** depende de GitHub Actions (retrasos de cron y pausa tras 60 días sin actividad); revisar mensualmente.
+- **Trazabilidad/contratos:** sin matriz de requisitos (D1) ni OpenAPI formal (D9).

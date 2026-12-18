@@ -4,7 +4,7 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 
 ## Arquitectura operativa
 - **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel (proyecto `barberia`, root directory `web`): https://barberia-three-sigma.vercel.app
-- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 12 migraciones SQL en `web/supabase/migrations/`.
+- **Datos/Auth:** Supabase (PostgreSQL + RLS + Auth), esquema `barberia` en proyecto compartido (`uprtvwsmxtrdjnwimiux`). 13 migraciones SQL en `web/supabase/migrations/` (última `0013_fix_rls_helpers_and_tenant_uniques.sql`; **pendiente aplicar en producción**, ver `docs/RELEASE.md`).
 - **Rate limit:** Upstash Redis REST opcional (`UPSTASH_REDIS_REST_*`) con fallback a memoria por instancia.
 - **Monitoreo:** `/api/health` + workflow `.github/workflows/monitor.yml` cada 30 min (GitHub Actions); logs estructurados JSON en Vercel Runtime Logs.
 - **Costo:** Vercel + Supabase (+ Upstash free tier si se configura) según plan vigente del titular.
@@ -48,7 +48,7 @@ Runbook para desplegar, verificar, monitorear, revertir y recuperar el sistema.
 ## Rollback
 - **Código:** `git revert <sha>` + push a `main` (Vercel redespliega), o en Vercel promover el despliegue anterior desde Deployments → Promote to Production / Instant Rollback.
 - **Base de datos:** las migraciones deben ser expand–contract; si una migración rompe, aplicar script de roll-forward documentado; restaurar backup solo con aprobación humana.
-- **Rollback ensayado:** Fase 4 (pendiente de registrar drill con fecha, commit y verificación).
+- **Rollback ensayado (2026-12-17):** promoción en Vercel de `a057aa5` (deployment `dpl_DQL5...`) y re-promoción a `48ff80f` (`dpl_8vgL...`), con health check y `check:prod` OK en ambos estados. Detalle y checklist en `docs/RELEASE.md`.
 
 ## Backups y recuperación
 Ver `docs/BACKUPS_Y_RECUPERACION.md` (RPO/RTO, respaldo lógico `npm run backup`, procedimientos de restauración y estado del drill). Resumen:
@@ -69,7 +69,8 @@ Ver `docs/BACKUPS_Y_RECUPERACION.md` (RPO/RTO, respaldo lógico `npm run backup`
 | Lentitud o timeout en reservas | Supabase lento o Upstash caído | Revisar logs; el fallback a memoria mantiene el servicio; confirmar estado de Supabase/Upstash |
 
 ## Mantenimiento
-- **Revisión trimestral:** dependencias (`npm outdated`, `npm audit`), revisión de RLS, rotación de llaves/variables, backups y scorecard del Playbook.
+- **Release y versionado:** ver `docs/RELEASE.md` (SemVer, checklist, notas `v1.0.0`, rollback y política de mantenimiento).
+- **Revisión trimestral (próxima 2027-03-17):** dependencias (`npm outdated`, `npm audit`), revisión de RLS, rotación de llaves/variables, backups y scorecard del Playbook.
 - **Semanal:** backup lógico (`npm run backup`) fuera del repositorio; revisar runs del monitor.
 - **Mensual:** confirmar que el cron del monitor sigue activo; revisar hallazgos de CodeQL en Security.
 - **Política de dependencias:** actualizar parches de seguridad en ≤ 7 días para severidad alta/crítica; `npm audit --omit=dev` bloquea CI ante vulnerabilidades altas; Dependabot/actualizaciones mayores se planifican en una fase de mantenimiento.

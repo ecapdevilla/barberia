@@ -51,6 +51,7 @@ npm run check:budget  # presupuesto de JS cliente tras el build
 npm run check:prod    # disponibilidad, health y cabeceras de producción
 npm run audit:prod    # npm audit --omit=dev --audit-level=high
 npm run backup        # respaldo lógico JSON del esquema barberia (requiere .env.local)
+npm run restore -- <backup.json> --database-url "postgresql://..." [--apply]  # dry-run por defecto; bloquea producción compartida
 npm run verify        # lint + tipos + secretos + tests + build + presupuesto
 ```
 
@@ -65,7 +66,8 @@ web/
 │   └── proxy.ts             # middleware de subdominios -> cookie org_slug
 ├── scripts/                 # check-secrets, check-budget, check-production, backup-supabase
 ├── tests/                   # unit/*.test.ts(x) y e2e/public.spec.ts
-├── supabase/migrations/     # 0001..0012 (esquema, RLS, RPCs, hardening)
+├── supabase/migrations/     # 0001..0013 (esquema, RLS, RPCs, hardening, fix 0013)
+├── supabase/tests/          # stubs Auth local + prueba SQL de aislamiento RLS
 ├── docs/                    # arquitectura y modelo de datos
 ├── eslint.config.mjs
 ├── next.config.mjs
@@ -93,7 +95,7 @@ web/
 
 ### Migraciones
 
-Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → `0012`) desde el SQL Editor de Supabase o con `psql` usando la cadena de conexión del proyecto. La migración `0012_profiles_master_hardening.sql` incluye el endurecimiento de perfiles/invitaciones.
+Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → `0013`) desde el SQL Editor de Supabase o con `psql` usando la cadena de conexión del proyecto. La migración `0012_profiles_master_hardening.sql` endurece perfiles/invitaciones; `0013_fix_rls_helpers_and_tenant_uniques.sql` re-otorga EXECUTE de helpers RLS a `authenticated/service_role` y corrige la unicidad por organización de `clientes.telefono` y `cierres_caja.fecha` (**pendiente de aplicar en producción**). En PostgreSQL local limpio, aplicar las migraciones con `PGOPTIONS="-c check_function_bodies=off"` (ver `docs/BACKUPS_Y_RECUPERACION.md`).
 
 ## Despliegue en Vercel
 
@@ -105,4 +107,5 @@ Los archivos están en `supabase/migrations/` y se aplican en orden (`0001` → 
 
 - `docs/migracion-supabase.md` y `docs/supabase-barberia.md` son guías históricas de la migración a Supabase; el estado actual está documentado en `docs/arquitectura.md` y `docs/modelo-datos.md`.
 - La UI principal se dividió en `src/components/views/` (13 vistas); Reportes, Análisis, Configuración, Gastos y Liquidación se cargan con `next/dynamic`. `app-shell.tsx` conserva estado, sesión, modales y acciones.
-- Backups/RPO-RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`; operación: `docs/OPERACION.md`.
+- Backups/RPO-RTO: `docs/BACKUPS_Y_RECUPERACION.md`; rendimiento: `docs/RENDIMIENTO.md`; privacidad: `docs/PRIVACIDAD.md`; decisiones: `docs/ADRS.md`; operación: `docs/OPERACION.md`; release/versionado: `docs/RELEASE.md`.
+- Release vigente: `v1.0.0` (ver `CHANGELOG.md` y GitHub Releases).

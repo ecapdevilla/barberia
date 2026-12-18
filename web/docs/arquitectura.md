@@ -13,6 +13,8 @@
 - `/privacidad` → página estática de política de privacidad.
 - `/reservar/[slug]` → portal público de reservas de una organización (client component que consume `/api/reservar/*`).
 - `/api/health` → health check de disponibilidad (sin datos ni secretos), usado por el monitor programado.
+- `supabase/tests/` → `local_auth_stub.sql` y `rls_isolation.sql`; el job `rls` de CI levanta PostgreSQL 17, aplica migraciones `0001`–`0013` y verifica aislamiento entre dos organizaciones.
+- `scripts/backup-supabase.mjs` y `scripts/restore-supabase.mjs` → respaldo lógico JSON con checksum y restauración transaccional (dry-run por defecto, guard de producción).
 - `/api/reservar/*` → API pública (info, slots, crear reserva). Usa `SUPABASE_SERVICE_ROLE_KEY` solo en servidor, valida fechas/horarios/teléfono, aplica rate limit y timeout/reintento seguro.
 - `/api/admin/create-user` → crea usuario en Auth + perfil + membresía; exige JWT válido de un perfil `master`.
 - `src/lib/data.ts` → capa de acceso a datos del cliente Supabase (schema `barberia`), CRUD y RPCs.
@@ -37,4 +39,4 @@
 
 - Fechas `YYYY-MM-DD`, horas `HH:MM` (bloques de 30 min, atención 09:00–20:00).
 - Estados de cita: `pendiente`, `confirmada`, `atendida`, `no_show`, `cancelada`.
-- Migraciones SQL incrementales en `supabase/migrations/` (última: `0012_profiles_master_hardening.sql`).
+- Migraciones SQL incrementales en `supabase/migrations/` (última: `0013_fix_rls_helpers_and_tenant_uniques.sql`, pendiente de aplicar en Supabase producción).
