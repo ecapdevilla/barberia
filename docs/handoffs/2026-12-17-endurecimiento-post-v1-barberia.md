@@ -12,7 +12,7 @@
   - **Upstash Redis en producción:** base `upstash-kv-coffee-bell` (plan Free, región iad1) creada vía integración Vercel Marketplace y conectada al proyecto `barberia` (Production y Preview); variables `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Sensitive), `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` presentes en Vercel. `rate-limit.ts` acepta `KV_REST_API_*` y `UPSTASH_REDIS_REST_*`; fallback en memoria se mantiene.
 - Evidencia:
   - Local (iteración 4): lint ✅, typecheck ✅, Vitest **34/34** ✅, E2E **6/6** ✅, `verify` ✅, PyYAML OK. Axe 0 violaciones en las 13 vistas del panel + modal de venta. `app-shell.tsx` 40,9 KB / 947 líneas; 10 modales en `components/modals/`.
-  - CI/CodeQL: `50200243079`/`50200243076` (198c478) ✅; `50201236169`/`50201236029` (32f58dd) ✅, 0 alertas abiertas. Deploy `32f58dd` verificado con `check:prod`; CI de la iteración 4 se registra en la bitácora.
+  - CI/CodeQL: `50200243079`/`50200243076` (198c478) ✅; `50201236169`/`50201236029` (32f58dd) ✅; `50203509136`/`50203509104` (e94fb2d) ✅, 0 alertas abiertas. Deploy `e94fb2d` verificado con `check:prod` (health `e94fb2d`).
   - Scorecard: **51/60 = 85,0 % (Avanzado)**.
 - Pendientes (backlog F5, no bloqueantes):
   1. Nonces CSP para retirar `'unsafe-inline'` de `script-src`/`style-src` (evaluar impacto en páginas estáticas/rendimiento).

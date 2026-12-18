@@ -108,7 +108,7 @@ Fecha de inicio: 2026-12-17.
 | 2026-12-17 | F5 | E2E autenticado del panel y venta POS, OpenAPI 3.1, matriz de requisitos y Dependabot | `6db332a` | Local: lint/typecheck/26 tests/5 E2E/verify OK; CI `50198065279` ✅ (quality + rls), CodeQL `50198065318` ✅ (0 alertas); PyYAML OK; Dependabot abrió su primer PR con CI en verde |
 | 2026-12-17 | F5 (iteración 2) | Axe del panel (0 violaciones) + correcciones WCAG + 5 pruebas de contrato OpenAPI | `198c478` | Local: 32 tests, 5 E2E, verify ✅; CI `50200243079` ✅ (quality + rls), CodeQL `50200243076` ✅ (0 alertas) |
 | 2026-12-17 | F5 (iteración 3) | Upstash Redis `upstash-kv-coffee-bell` conectado a Vercel Production/Preview y alias `KV_REST_API_*` en `rate-limit.ts` | `32f58dd` | `vercel env ls production` muestra `KV_REST_API_URL`/`KV_REST_API_TOKEN` (+ `KV_URL`, `REDIS_URL`, read-only); 33 tests; CI `50201236169` ✅ (quality + rls), CodeQL `50201236029` ✅ (0 alertas); deploy `32f58dd` y `check:prod` OK |
-| 2026-12-17 | F5 (iteración 4) | Axe en las 13 vistas + validación runtime OpenAPI + extracción de 10 modales | (commit de esta iteración) | Local: 34 tests, 6 E2E, verify ✅; axe 0 violaciones en todas las vistas; `app-shell` 40,9 KB / 947 líneas; CI/CodeQL en cierre |
+| 2026-12-17 | F5 (iteración 4) | Axe en las 13 vistas + validación runtime OpenAPI + extracción de 10 modales | `e94fb2d` | Local: 34 tests, 6 E2E, verify ✅; axe 0 violaciones en todas las vistas; `app-shell` 40,9 KB / 947 líneas; CI `50203509136` ✅ (quality + rls), CodeQL `50203509104` ✅ (0 alertas); deploy `e94fb2d` y `check:prod` OK |
 
 ## Riesgos abiertos / backlog posterior a v1.0.0
 - **Migración `0013`:** aplicada y verificada en local, CI y Supabase producción (2026-12-17); sin pendientes.
