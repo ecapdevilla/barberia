@@ -76,26 +76,26 @@ export function ReportesView(props: Props) {
 
     return (
       <div className="view">
-        <div className="card" style={{ marginBottom: 20, padding: 14 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <div className="field" style={{ margin: 0 }}>
-              <label htmlFor="reportes-desde" style={{ fontSize: 11, color: "var(--text-3)" }}>Desde</label>
-              <input id="reportes-desde" type="date" value={desde} onChange={(e) => setReportesDesde(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
+        <div className="card u1tois7g" >
+          <div className="uwdb6l7">
+            <div className="field u1jmxxhq" >
+              <label htmlFor="reportes-desde" className="ugg71w7">Desde</label>
+              <input id="reportes-desde" type="date" value={desde} onChange={(e) => setReportesDesde(e.target.value)} className="ujt95rl" />
             </div>
-            <div className="field" style={{ margin: 0 }}>
-              <label htmlFor="reportes-hasta" style={{ fontSize: 11, color: "var(--text-3)" }}>Hasta</label>
-              <input id="reportes-hasta" type="date" value={hasta} onChange={(e) => setReportesHasta(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }} />
+            <div className="field u1jmxxhq" >
+              <label htmlFor="reportes-hasta" className="ugg71w7">Hasta</label>
+              <input id="reportes-hasta" type="date" value={hasta} onChange={(e) => setReportesHasta(e.target.value)} className="ujt95rl" />
             </div>
-            <div className="field" style={{ margin: 0 }}>
-              <label htmlFor="reportes-barbero" style={{ fontSize: 11, color: "var(--text-3)" }}>Barbero</label>
-              <select id="reportes-barbero" value={reportesBarbero} onChange={(e) => setReportesBarbero(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+            <div className="field u1jmxxhq" >
+              <label htmlFor="reportes-barbero" className="ugg71w7">Barbero</label>
+              <select id="reportes-barbero" value={reportesBarbero} onChange={(e) => setReportesBarbero(e.target.value)} className="ujt95rl">
                 <option value="">Todos</option>
                 {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
               </select>
             </div>
-            <div className="field" style={{ margin: 0 }}>
-              <label htmlFor="reportes-metodo" style={{ fontSize: 11, color: "var(--text-3)" }}>Metodo</label>
-              <select id="reportes-metodo" value={reportesMetodo} onChange={(e) => setReportesMetodo(e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+            <div className="field u1jmxxhq" >
+              <label htmlFor="reportes-metodo" className="ugg71w7">Metodo</label>
+              <select id="reportes-metodo" value={reportesMetodo} onChange={(e) => setReportesMetodo(e.target.value)} className="ujt95rl">
                 <option value="">Todos</option>
                 <option value="efectivo">Efectivo</option>
                 <option value="nequi">Nequi</option>
@@ -106,7 +106,7 @@ export function ReportesView(props: Props) {
           </div>
         </div>
 
-        <div className="grid grid-3" style={{ marginBottom: 20 }}>
+        <div className="grid grid-3 u5a1hc4" >
           <div className="card stat-card">
             <div className="stat-icon green"><DollarSign /></div>
             <div className="stat-label">Ingresos del periodo</div>
@@ -127,15 +127,15 @@ export function ReportesView(props: Props) {
           </div>
         </div>
 
-        <div className="card" style={{ marginBottom: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h2>
+        <div className="card u5a1hc4" >
+          <h2 className="u7kqhv3">Ingresos por dia</h2>
           <div className="bar-chart">
             {days.map((d, i) => {
               const h = (ingresosPorDia[i] / maxIngreso) * 100;
               return (
                 <div key={d} className="bar-item">
-                  <div style={{ flex: 1, display: "flex", alignItems: "flex-end", width: "100%" }}>
-                    <div className="bar" style={{ height: Math.max(h, 2) + "%" }} title={fmtMoney(ingresosPorDia[i])} />
+                  <div className="uvvc53s">
+                    <div className="bar" ref={(el) => { if (el) el.style.height = Math.max(h, 2) + "%"; }} title={fmtMoney(ingresosPorDia[i])} />
                   </div>
                   <div className="bar-label">{fmtDateShort(d)}</div>
                 </div>
@@ -144,69 +144,69 @@ export function ReportesView(props: Props) {
           </div>
         </div>
 
-        <div className="grid grid-2" style={{ marginBottom: 20 }}>
+        <div className="grid grid-2 u5a1hc4" >
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Ingresos por barbero</h2>
+            <h2 className="uq9aw0y">Ingresos por barbero</h2>
             {porBarbero.map((x) => (
-              <div key={x.barbero.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.barbero.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{fmtMoney(x.total)} · {x.citas} citas</span>
+              <div key={x.barbero.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.barbero.nombre}</span>
+                  <span className="uagih5i">{fmtMoney(x.total)} · {x.citas} citas</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.total / maxBarbero) * 100 + "%", background: x.barbero.color, borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar" ref={(el) => { if (el) { el.style.width = (x.total / maxBarbero) * 100 + "%"; el.style.background = x.barbero.color; } }} />
                 </div>
               </div>
             ))}
-            {porBarbero.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin datos</div>}
+            {porBarbero.length === 0 && <div className="ub9kc4h">Sin datos</div>}
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h2>
+            <h2 className="uq9aw0y">Metodos de pago</h2>
             {metodoEntries.map(([metodo, monto]) => (
-              <div key={metodo} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, textTransform: "capitalize" }}>{metodo}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{fmtMoney(monto)}</span>
+              <div key={metodo} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u1chswfl">{metodo}</span>
+                  <span className="uagih5i">{fmtMoney(monto)}</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (monto / maxMetodo) * 100 + "%", background: "linear-gradient(90deg,#8b5cf6,#ec4899)", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-purple" ref={(el) => { if (el) el.style.width = (monto / maxMetodo) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {metodoEntries.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin pagos en el periodo</div>}
+            {metodoEntries.length === 0 && <div className="ub9kc4h">Sin pagos en el periodo</div>}
           </div>
         </div>
 
-        <div className="grid grid-2" style={{ marginBottom: 20 }}>
+        <div className="grid grid-2 u5a1hc4" >
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h2>
+            <h2 className="uq9aw0y">Servicios mas solicitados</h2>
             {porServicio.map((x) => (
-              <div key={x.servicio.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.servicio.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{x.count}</span>
+              <div key={x.servicio.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.servicio.nombre}</span>
+                  <span className="uagih5i">{x.count}</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.count / maxServ) * 100 + "%", background: "linear-gradient(90deg,var(--accent),var(--accent-3))", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-accent" ref={(el) => { if (el) el.style.width = (x.count / maxServ) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {porServicio.every((x) => x.count === 0) && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin servicios</div>}
+            {porServicio.every((x) => x.count === 0) && <div className="ub9kc4h">Sin servicios</div>}
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h2>
+            <h2 className="uq9aw0y">Productos mas vendidos</h2>
             {porProducto.map((x) => (
-              <div key={x.producto.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.producto.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{x.count} u.</span>
+              <div key={x.producto.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.producto.nombre}</span>
+                  <span className="uagih5i">{x.count} u.</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.count / maxProd) * 100 + "%", background: "linear-gradient(90deg,#10b981,#3b82f6)", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-green-blue" ref={(el) => { if (el) el.style.width = (x.count / maxProd) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {porProducto.every((x) => x.count === 0) && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin ventas de productos</div>}
+            {porProducto.every((x) => x.count === 0) && <div className="ub9kc4h">Sin ventas de productos</div>}
           </div>
         </div>
       </div>

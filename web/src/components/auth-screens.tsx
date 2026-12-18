@@ -6,8 +6,8 @@ import { getSupabase } from "@/lib/supabase/client";
 
 function Brand() {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
-      <div className="auth-icon" style={{ marginBottom: 0 }}>
+    <div className="u12ry7ht">
+      <div className="auth-icon ukzjgwk" >
         <Scissors />
       </div>
       <div>
@@ -21,9 +21,9 @@ function Brand() {
 export function LoadingScreen({ label = "Cargando..." }: { label?: string }) {
   return (
     <div className="screen-center" role="main">
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+      <div className="u3yeiz0">
         <div className="spinner" />
-        <div style={{ fontSize: 13, color: "var(--text-3)", fontWeight: 600 }}>{label}</div>
+        <div className="uu747vt">{label}</div>
       </div>
     </div>
   );
@@ -37,21 +37,11 @@ export function ConfigScreen() {
           <Database />
         </div>
         <h1 className="auth-title">Falta configurar Supabase</h1>
-        <div className="auth-sub" style={{ marginTop: 6 }}>
+        <div className="auth-sub u37zs3a" >
           Crea <code>web/.env.local</code> a partir de <code>.env.local.example</code> y define:
         </div>
         <pre
-          style={{
-            marginTop: 16,
-            padding: 14,
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            borderRadius: 10,
-            fontSize: 12,
-            color: "var(--text-2)",
-            overflowX: "auto",
-            lineHeight: 1.7,
-          }}
+          className="u1hzn7u4"
         >
           {`NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co\nNEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...`}
         </pre>
@@ -139,7 +129,7 @@ export function LoginScreen() {
               disabled={loading}
             />
           </div>
-          <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: "100%" }}>
+          <button className="btn btn-primary u1ysugti" type="submit" disabled={loading} >
             {loading ? <Loader2 className="spin-icon" /> : <LogIn />}
             {loading ? "Entrando..." : "Entrar"}
           </button>
@@ -199,7 +189,7 @@ export function CreateOrgScreen({
           <Scissors />
         </div>
         <h1 className="auth-title">Crea tu barbería</h1>
-        <div className="auth-sub" style={{ marginTop: 6 }}>
+        <div className="auth-sub u37zs3a" >
           Es tu primera vez. Crea tu organización para empezar a gestionar tu barbería.
         </div>
 
@@ -244,12 +234,12 @@ export function CreateOrgScreen({
               disabled={loading}
             />
           </div>
-          <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: "100%" }}>
+          <button className="btn btn-primary u1ysugti" type="submit" disabled={loading} >
             {loading ? "Creando..." : "Crear barbería"}
           </button>
         </div>
 
-        <button type="button" className="btn btn-ghost" onClick={onSignOut} style={{ width: "100%", marginTop: 12 }}>
+        <button type="button" className="btn btn-ghost u1qb2i91" onClick={onSignOut} >
           Cerrar sesión
         </button>
       </form>
@@ -269,37 +259,27 @@ export function NoProfileScreen({
   return (
     <div className="screen-center" role="main">
       <div className="auth-card">
-        <div className="auth-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)" }}>
+        <div className="auth-icon urom9te" >
           <ShieldAlert />
         </div>
         <h1 className="auth-title">Usuario sin perfil de barbería</h1>
-        <div className="auth-sub" style={{ marginTop: 6 }}>
+        <div className="auth-sub u37zs3a" >
           Tu sesión existe, pero no tienes una fila activa en <code>barberia.profiles</code>.
           Por seguridad no puedes ver datos hasta que un administrador te asigne rol.
         </div>
         {email && <div className="auth-user">Sesión: {email}</div>}
         {error && (
-          <div className="auth-error" style={{ marginTop: 14 }}>
+          <div className="auth-error u2ugh4d" >
             <AlertTriangle />
             <span>{error}</span>
           </div>
         )}
         <pre
-          style={{
-            marginTop: 16,
-            padding: 12,
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            borderRadius: 10,
-            fontSize: 11.5,
-            color: "var(--text-2)",
-            overflowX: "auto",
-            lineHeight: 1.7,
-          }}
+          className="u1t71xfe"
         >
           {`insert into barberia.profiles (id, nombre, rol)\nselect id, email, 'admin' from auth.users\nwhere email = '${email ?? "tu@correo.com"}';\n\n-- luego: select * from barberia.profiles;`}
         </pre>
-        <button type="button" className="btn btn-ghost" onClick={onSignOut} style={{ width: "100%", marginTop: 18 }}>
+        <button type="button" className="btn btn-ghost u1ecfgbz" onClick={onSignOut} >
           <LogOut /> Cerrar sesión
         </button>
       </div>

@@ -11,17 +11,18 @@
   - **Dependabot** (`.github/dependabot.yml`, npm + GitHub Actions semanal agrupado; primer PR abierto con CI verde).
   - **Upstash Redis en producción:** base `upstash-kv-coffee-bell` (plan Free, región iad1) creada vía integración Vercel Marketplace y conectada al proyecto `barberia` (Production y Preview); variables `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Sensitive), `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` presentes en Vercel. `rate-limit.ts` acepta `KV_REST_API_*` y `UPSTASH_REDIS_REST_*`; fallback en memoria se mantiene.
 - Evidencia:
-  - Local (iteración 9): lint ✅, typecheck ✅, Vitest **37/37** ✅, E2E **8/8** ✅, `verify` ✅. Nuevos `error.tsx`/`global-error.tsx` y E2E de enforcement CSP (script inline/onerror bloqueados); bundle `/` 780 KB raw/223 KB gzip (límite 850/240).
+  - Local (iteración 10): lint ✅, typecheck ✅, Vitest **37/37** ✅, E2E **8/8** ✅, `verify` ✅. 363 estilos estáticos migrados a clases en `app/migrated.css` y 45 dinámicos a CSSOM/refs; 0 atributos `style` en TSX y en HTML SSR; CSP `style-src 'self'` estricta (sin `style-src-attr`); E2E de enforcement bloquea script inline, `onerror` y `style="..."`; bundle `/` 776 KB raw/222 KB gzip.
+  - Local (iteración 9): `error.tsx`/`global-error.tsx` y E2E de enforcement CSP; bundle `/` 780 KB raw/223 KB gzip.
   - Local (iteración 8): `npm run test:e2e:prod` **7/7 en vivo** ✅ (backend simulado, sin escrituras reales). Nuevos `SECURITY.md`, `docs/SEGURIDAD.md` y script `test:e2e:prod`.
   - Local (iteración 7): CSP `style-src 'self'` + `style-src-attr 'unsafe-inline'`, 0 etiquetas `<style>` inline; 13 modales con `next/dynamic`; bundle `/` **770 KB raw / 219 KB gzip** (antes 804/224). Axe 0 violaciones en 13 vistas y 13 modales; `app-shell.tsx` 29,1 KB / 682 líneas.
   - CI/CodeQL: `50200243079`/`50200243076` (198c478) ✅; `50201236169`/`50201236029` (32f58dd) ✅; `50203509136`/`50203509104` (e94fb2d) ✅; `50204430866`/`50204430839` (3993717) ✅; `50206557110`/`50206557044` (da5110a) ✅; `50207468862`/`50207468674` (aee5f83) ✅; `50208701620`/`50208701540` (4848835) ✅; `50209950334`/`50209950298` (84da170) ✅, 0 alertas abiertas. Deploy `84da170` verificado con `check:prod` (health `84da170`); CSP en vivo con nonce y `style-src 'self'` + `style-src-attr 'unsafe-inline'`; perf live TTFB 280–480 ms, LCP 836–2080 ms, CLS ≤0,0012. PR Dependabot #1 fusionado en `cf1d68c`.
   - Scorecard: **55/60 = 91,7 % (Avanzado)**.
 - Pendientes (backlog F5, no bloqueantes):
-  1. Migrar atributos `style` inline a clases/CSS para retirar `style-src-attr 'unsafe-inline'`.
-  2. Revisión de accesibilidad con usuarios reales y ejecución de pentest externo (checklist en `docs/SEGURIDAD.md`).
-  3. Drill de restore/E2E en proyecto Supabase real de pruebas (hoy RLS en PostgreSQL 17/CI y panel con Supabase simulado).
-  4. Revisión trimestral 2027-03-17.
-  5. Monitorear cuota Free de Upstash (500.000 comandos/mes) y salud de la base `upstash-kv-coffee-bell`.
+  1. Revisión de accesibilidad con usuarios reales y ejecución de pentest externo (checklist en `docs/SEGURIDAD.md`).
+  2. Drill de restore/E2E en proyecto Supabase real de pruebas (hoy RLS en PostgreSQL 17/CI y panel con Supabase simulado).
+  3. Revisión trimestral 2027-03-17.
+  4. Monitorear cuota Free de Upstash (500.000 comandos/mes) y salud de la base `upstash-kv-coffee-bell`.
+  5. Limpieza opcional del CSS migrado (`migrated.css` usa `!important` para preservar prioridad) y lazy-load ya aplicado a 13 modales.
 
 ## Rollback
 - Código: Vercel → Deployments → Promote/Rollback o `git revert <sha>` + push a `main`.

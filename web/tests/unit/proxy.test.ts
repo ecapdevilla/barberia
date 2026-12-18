@@ -19,8 +19,8 @@ describe("proxy CSP con nonce", () => {
     expect(cspA).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
     expect(cspA).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(cspA).toMatch(/style-src 'self'(;|$)/);
-    expect(cspA).not.toMatch(/style-src(?!-attr)[^;]*'unsafe-inline'/);
-    expect(cspA).toContain("style-src-attr 'unsafe-inline'");
+    expect(cspA).not.toContain("style-src-attr");
+    expect(cspA).not.toMatch(/style-src[^;]*'unsafe-inline'/);
     expect(cspA).toContain("frame-ancestors 'self'");
     expect(cspA).toContain("object-src 'none'");
     expect(cspA).toContain("connect-src 'self' https://*.supabase.co wss://*.supabase.co");

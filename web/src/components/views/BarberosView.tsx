@@ -1,5 +1,6 @@
 import type { AppState } from "@/lib/types";
-import { fmtMoney, byId, initials, contrastTextColor } from "@/lib/utils";
+import { ColorAvatar } from "@/components/ColorAvatar";
+import { fmtMoney, byId, initials } from "@/lib/utils";
 import { Pencil } from "lucide-react";
 
 type Props = {
@@ -18,24 +19,24 @@ export function BarberosView(props: Props) {
           const ingresosHoy = state.citas.filter((c) => c.fecha === today && c.barberoId === b.id && c.estado === "atendida").reduce((a, c) => a + (byId(state.servicios, c.servicioId)?.precio || 0), 0);
           return (
             <div key={b.id} className="card">
-              <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-                <div className="avatar lg" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
+              <div className="u1pipke0">
+                <ColorAvatar background={b.color} className="lg">{initials(b.nombre)}</ColorAvatar>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 16 }}>{b.nombre}</div>
-                  <div style={{ color: "var(--text-3)", fontSize: 12 }}>{b.telefono}</div>
+                  <div className="uof7mg8">{b.nombre}</div>
+                  <div className="u1oolbwg">{b.telefono}</div>
                 </div>
               </div>
-              <div className="grid grid-2" style={{ gap: 10 }}>
-                <div style={{ background: "var(--surface-2)", padding: 12, borderRadius: 10 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>CITAS HOY</div>
-                  <div style={{ fontSize: 20, fontWeight: 800 }}>{citasHoy}</div>
+              <div className="grid grid-2 ua6y8ov" >
+                <div className="u1r04280">
+                  <div className="u1f8e08j">CITAS HOY</div>
+                  <div className="utnawfj">{citasHoy}</div>
                 </div>
-                <div style={{ background: "var(--surface-2)", padding: 12, borderRadius: 10 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>INGRESOS</div>
-                  <div style={{ fontSize: 20, fontWeight: 800 }}>{fmtMoney(ingresosHoy)}</div>
+                <div className="u1r04280">
+                  <div className="u1f8e08j">INGRESOS</div>
+                  <div className="utnawfj">{fmtMoney(ingresosHoy)}</div>
                 </div>
               </div>
-              <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--border)", fontSize: 12, color: "var(--text-3)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div className="uyta7bs">
                 <span>Comisión: {b.comisionPct}% · {b.activo ? "Activo" : "Inactivo"}</span>
                 <button className="btn btn-ghost btn-sm" onClick={() => openBarberoModal(b.id)}><Pencil /> Editar</button>
               </div>

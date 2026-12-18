@@ -1,5 +1,6 @@
 import type { AppState } from "@/lib/types";
-import { fmtMoney, byId, initials, toMin, todayStr, contrastTextColor } from "@/lib/utils";
+import { ColorAvatar } from "@/components/ColorAvatar";
+import { fmtMoney, byId, initials, toMin, todayStr } from "@/lib/utils";
 import { Calendar, DollarSign, Clock, XCircle } from "lucide-react";
 
 type Props = { state: AppState };
@@ -19,7 +20,7 @@ export function DashboardView({ state }: Props) {
 
   return (
     <div className="view">
-      <div className="grid grid-4" style={{ marginBottom: 20 }}>
+      <div className="grid grid-4 u5a1hc4" >
         <div className="card stat-card">
           <div className="stat-icon purple"><Calendar  /></div>
           <div className="stat-label">Citas hoy</div>
@@ -47,8 +48,8 @@ export function DashboardView({ state }: Props) {
       </div>
       <div className="grid grid-2">
         <div className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Próxima cita</h2>
+          <div className="us3ui0a">
+            <h2 className="u1lle3r">Próxima cita</h2>
             {nextCita && <span className={"badge " + nextCita.estado}>{nextCita.estado}</span>}
           </div>
           {nextCita ? (() => {
@@ -57,39 +58,39 @@ export function DashboardView({ state }: Props) {
             const svc = byId(state.servicios, nextCita.servicioId)!;
             return (
               <>
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-                  <div className="avatar lg" style={{ background: bar.color, color: contrastTextColor(bar.color) }}>{initials(bar.nombre)}</div>
+                <div className="u1pipke0">
+                  <ColorAvatar background={bar.color} className="lg">{initials(bar.nombre)}</ColorAvatar>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 16 }}>{cli.nombre}</div>
-                    <div style={{ color: "var(--text-3)", fontSize: 13 }}>{svc.nombre} · con {bar.nombre}</div>
+                    <div className="u1jysdet">{cli.nombre}</div>
+                    <div className="uax62sd">{svc.nombre} · con {bar.nombre}</div>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 12 }}>
-                  <div style={{ flex: 1, background: "var(--surface-2)", padding: 12, borderRadius: 10 }}>
-                    <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>HORA</div>
-                    <div style={{ fontWeight: 800, fontSize: 16 }}>{nextCita.hora} – {nextCita.horaFin}</div>
+                <div className="uy13udk">
+                  <div className="ucv2062">
+                    <div className="u1f8e08j">HORA</div>
+                    <div className="uof7mg8">{nextCita.hora} – {nextCita.horaFin}</div>
                   </div>
-                  <div style={{ flex: 1, background: "var(--surface-2)", padding: 12, borderRadius: 10 }}>
-                    <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>PRECIO</div>
-                    <div style={{ fontWeight: 800, fontSize: 16 }}>{fmtMoney(svc.precio)}</div>
+                  <div className="ucv2062">
+                    <div className="u1f8e08j">PRECIO</div>
+                    <div className="uof7mg8">{fmtMoney(svc.precio)}</div>
                   </div>
                 </div>
               </>
             );
-          })() : <div className="empty" style={{ padding: 20 }}><p>No hay más citas hoy</p></div>}
+          })() : <div className="empty un0jppl" ><p>No hay más citas hoy</p></div>}
         </div>
         <div className="card">
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Agenda por barbero hoy</h2>
+          <h2 className="uq9aw0y">Agenda por barbero hoy</h2>
           {state.barberos.map((b) => {
             const citas = todayCitas.filter((c) => c.barberoId === b.id);
             return (
-              <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
-                <div className="avatar" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{b.nombre}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-3)" }}>{citas.length} cita{citas.length !== 1 ? "s" : ""} hoy</div>
+              <div key={b.id} className="ue5wrer">
+                <ColorAvatar background={b.color}>{initials(b.nombre)}</ColorAvatar>
+                <div className="u1tlvrxq">
+                  <div className="uqw2m0j">{b.nombre}</div>
+                  <div className="ugg71w7">{citas.length} cita{citas.length !== 1 ? "s" : ""} hoy</div>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>
+                <div className="unovcmf">
                   {fmtMoney(citas.reduce((a, c) => a + (byId(state.servicios, c.servicioId)?.precio || 0), 0))}
                 </div>
               </div>

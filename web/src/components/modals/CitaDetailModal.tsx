@@ -1,6 +1,7 @@
 import { Check, Pencil, ShoppingBag, Trash2, X } from "lucide-react";
+import { ColorAvatar } from "@/components/ColorAvatar";
 import type { AppState } from "@/lib/types";
-import { byId, contrastTextColor, fmtDateShort, fmtMoney, initials } from "@/lib/utils";
+import { byId, fmtDateShort, fmtMoney, initials } from "@/lib/utils";
 
 type Props = {
   state: AppState;
@@ -30,22 +31,22 @@ export function CitaDetailModal({ state, id, closeModal, onPagar, onVender, onDe
           <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
         </div>
         <div className="modal-body">
-          <div style={{ display: "flex", gap: 10, alignItems: "center", padding: 14, background: "var(--surface-2)", borderRadius: 12 }}>
-            <div className="avatar" style={{ background: bar.color, color: contrastTextColor(bar.color) }}>{initials(bar.nombre)}</div>
+          <div className="uby2abh">
+            <ColorAvatar background={bar.color}>{initials(bar.nombre)}</ColorAvatar>
             <div>
-              <div style={{ fontWeight: 600, fontSize: 13 }}>{bar.nombre}</div>
-              <div style={{ fontSize: 12, color: "var(--text-3)" }}>Barbero</div>
+              <div className="uqw2m0j">{bar.nombre}</div>
+              <div className="u17mhj6o">Barbero</div>
             </div>
-            <div style={{ marginLeft: "auto", textAlign: "right" }}>
-              <div style={{ fontWeight: 700 }}>{c.hora} – {c.horaFin}</div>
-              <div style={{ fontSize: 12, color: "var(--text-3)" }}>{fmtDateShort(c.fecha)}</div>
+            <div className="u1wfhh66">
+              <div className="u18vw79x">{c.hora} – {c.horaFin}</div>
+              <div className="u17mhj6o">{fmtDateShort(c.fecha)}</div>
             </div>
           </div>
           <div>
             <span className={"badge " + c.estado}>{c.estado}</span>
-            {pago && <span className="badge atendida" style={{ marginLeft: 8 }}>Pagado {fmtMoney(pago.monto)}</span>}
+            {pago && <span className="badge atendida u5vbxeq" >Pagado {fmtMoney(pago.monto)}</span>}
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="u1kixvk5">
             {c.estado === "atendida" && !pago && (
               <button className="btn btn-success" onClick={() => onPagar(id)}><Check /> Registrar pago</button>
             )}
@@ -53,7 +54,7 @@ export function CitaDetailModal({ state, id, closeModal, onPagar, onVender, onDe
           </div>
         </div>
         <div className="modal-footer">
-          <button className="btn btn-danger btn-sm" onClick={() => onDelete(id)} style={{ marginRight: "auto" }}><Trash2 /> Eliminar</button>
+          <button className="btn btn-danger btn-sm u1yc30xs" onClick={() => onDelete(id)} ><Trash2 /> Eliminar</button>
           <button className="btn btn-ghost" onClick={closeModal}><X /> Cerrar</button>
           <button className="btn btn-primary" onClick={() => onEdit(id)}><Pencil  /> Editar</button>
         </div>

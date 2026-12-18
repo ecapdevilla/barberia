@@ -81,7 +81,7 @@ export function WalkInModal({ state, reload, closeModal, toast }: ModalBaseProps
               </select>
             </div>
             {svc && (
-              <div style={{ padding: "10px 12px", background: "var(--surface-2)", borderRadius: 10, fontSize: 13, fontWeight: 700 }}>
+              <div className="uopcl6b">
                 Total a cobrar: {fmtMoney(svc.precio)}
               </div>
             )}

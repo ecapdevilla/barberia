@@ -25,7 +25,7 @@ import { VentasView } from "./views/VentasView";
 import { BarberosView } from "./views/BarberosView";
 import { CajaView } from "./views/CajaView";
 const modalLoading = () => (
-  <div className="modal-body"><p style={{ textAlign: "center", color: "var(--text-2)" }}>Cargando...</p></div>
+  <div className="modal-body"><p className="u1fuyaul">Cargando...</p></div>
 );
 const BarberoModal = dynamic(() => import("./modals/BarberoModal").then((m) => m.BarberoModal), { loading: modalLoading });
 const GastoModal = dynamic(() => import("./modals/GastoModal").then((m) => m.GastoModal), { loading: modalLoading });
@@ -284,7 +284,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         </div>
       </div>
       {userOrgs.length > 1 && (
-        <div style={{ padding: "0 12px 12px" }}>
+        <div className="u1q0dg3x">
           <select
             value={state.organizacion?.id || ""}
             onChange={async (e) => {
@@ -295,7 +295,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
                 toast(errMsg(err), "error");
               }
             }}
-            style={{ width: "100%", padding: "6px 8px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}
+            className="u1dq81vm"
           >
             {userOrgs.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
           </select>
@@ -361,14 +361,14 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
       </button>
       <div className="sidebar-footer">
         <div className="user-chip" onClick={handleSignOut} title="Cerrar sesión">
-          <div className="user-avatar" style={{ background: "linear-gradient(135deg,#06b6d4,#3b82f6)" }}>
+          <div className="user-avatar u8cvi4x" >
             {state.currentUser.avatar || initials(state.currentUser.nombre)}
           </div>
           <div className="user-info">
             <div className="user-name">{state.currentUser.nombre}</div>
             <div className="user-role">{state.currentUser.rol === "admin" ? "Administrador" : "Barbero"}</div>
           </div>
-          <LogOut style={{ width: 16, height: 16, marginLeft: "auto", color: "var(--text-3)" }} />
+          <LogOut className="u1ld5sjy" />
         </div>
       </div>
     </aside>
@@ -533,7 +533,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
               <CalendarDays  />
               {fmtDateLong(agendaDate)}
             </button>
-            <input type="date" id="dateInput" aria-label="Seleccionar fecha de agenda" value={agendaDate} style={{ display: "none" }} onChange={(e) => setAgendaDate(e.target.value)} />
+            <input type="date" id="dateInput" aria-label="Seleccionar fecha de agenda" value={agendaDate} className="u1r0qtlw" onChange={(e) => setAgendaDate(e.target.value)} />
             <button type="button" className="btn btn-ghost btn-icon" aria-label="Día siguiente" onClick={() => shiftDate(1)}><ChevronRight  /></button>
           </div>
           <button className="btn btn-primary" onClick={() => openCitaModal()}><Plus  /> Nueva cita</button>
@@ -611,7 +611,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
       {renderSidebar()}
       <main className="main">
         <header className="topbar">
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div className="u1dc42t3">
             <button className="btn btn-ghost btn-icon mobile-menu-btn" onClick={() => setSidebarOpen((v) => !v)} aria-label="Menú">
               <Menu />
             </button>
@@ -624,23 +624,23 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         </header>
         <div className="content">
           {loading && !hasLoaded ? (
-            <div className="screen-center" style={{ minHeight: 200 }}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+            <div className="screen-center u1douxru" >
+              <div className="u3yeiz0">
                 <div className="spinner" />
-                <div style={{ fontSize: 13, color: "var(--text-3)", fontWeight: 600 }}>Cargando datos...</div>
+                <div className="uu747vt">Cargando datos...</div>
               </div>
             </div>
           ) : loadError && !hasLoaded ? (
-            <div className="screen-center" style={{ minHeight: 200 }}>
-              <div className="auth-card" style={{ maxWidth: 460 }}>
-                <div className="auth-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)" }}>
+            <div className="screen-center u1douxru" >
+              <div className="auth-card ueav6lj" >
+                <div className="auth-icon urom9te" >
                   <AlertTriangle />
                 </div>
                 <div className="auth-title">No se pudieron cargar los datos</div>
-                <div className="auth-sub" style={{ marginTop: 6 }}>{loadError}</div>
+                <div className="auth-sub u37zs3a" >{loadError}</div>
                 <button
-                  className="btn btn-primary"
-                  style={{ marginTop: 18, width: "100%" }}
+                  className="btn btn-primary uy9skxh"
+                  
                   onClick={() => void reload()}
                 >
                   <RefreshCw /> Reintentar
@@ -653,7 +653,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
                 <div className="sync-bar">
                   <AlertTriangle />
                   <span>Error al sincronizar: {loadError}</span>
-                  <button className="btn btn-ghost btn-sm" style={{ marginLeft: "auto" }} onClick={() => void reload(true)}>
+                  <button className="btn btn-ghost btn-sm u1gi2b41"  onClick={() => void reload(true)}>
                     <RefreshCw /> Reintentar
                   </button>
                 </div>
@@ -676,7 +676,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
             {t.type === "success" && <CheckCircle2 />}
             {t.type === "error" && <XCircle />}
             {t.type === "info" && <Info />}
-            <span style={{ fontWeight: 600, fontSize: 13 }}>{t.msg}</span>
+            <span className="uqw2m0j">{t.msg}</span>
           </div>
         ))}
       </div>

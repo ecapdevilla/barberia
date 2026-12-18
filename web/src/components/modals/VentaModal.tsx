@@ -65,21 +65,21 @@ export function VentaModal({ state, reload, closeModal, toast, presetClienteId =
           </div>
           <div className="modal-body">
             {activos.length === 0 ? (
-              <div className="empty" style={{ padding: 20 }}><p>No hay productos activos. Crea uno primero.</p></div>
+              <div className="empty un0jppl" ><p>No hay productos activos. Crea uno primero.</p></div>
             ) : (
               <>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="uhb3jd0">
                   {activos.map((prod) => {
                     const qty = cart[prod.id] || 0;
                     return (
-                      <div key={prod.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "var(--surface-2)", borderRadius: 10 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{prod.nombre}</div>
-                          <div style={{ fontSize: 12, color: "var(--text-3)" }}>{fmtMoney(prod.precio)} · Stock {prod.stock}{prod.stock <= 5 ? " · Bajo" : ""}</div>
+                      <div key={prod.id} className="u7460xz">
+                        <div className="umbcau1">
+                          <div className="u1v4vee8">{prod.nombre}</div>
+                          <div className="u17mhj6o">{fmtMoney(prod.precio)} · Stock {prod.stock}{prod.stock <= 5 ? " · Bajo" : ""}</div>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <div className="uklcv4a">
                           <button className="btn btn-ghost btn-icon btn-sm" onClick={() => addQty(prod.id, -1)} disabled={!qty} aria-label="Quitar">−</button>
-                          <span style={{ minWidth: 18, textAlign: "center", fontWeight: 700 }}>{qty}</span>
+                          <span className="u1g23r1h">{qty}</span>
                           <button className="btn btn-ghost btn-icon btn-sm" onClick={() => addQty(prod.id, 1)} disabled={qty >= prod.stock} aria-label="Agregar">+</button>
                         </div>
                       </div>
@@ -111,9 +111,9 @@ export function VentaModal({ state, reload, closeModal, toast, presetClienteId =
                   </select>
                 </div>
                 {sinStock && <div className="error-text show"><AlertTriangle /> Stock insuficiente para un producto.</div>}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: 12, background: "var(--surface-2)", borderRadius: 10 }}>
-                  <span style={{ fontWeight: 700 }}>Total</span>
-                  <span style={{ fontWeight: 800, fontSize: 18 }}>{fmtMoney(total)}</span>
+                <div className="u1pzor34">
+                  <span className="u18vw79x">Total</span>
+                  <span className="uhxkiie">{fmtMoney(total)}</span>
                 </div>
               </>
             )}

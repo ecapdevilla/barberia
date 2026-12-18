@@ -11,7 +11,7 @@ export function VentasView(props: Props) {
     <div className="view">
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Fecha</th><th>Cliente</th><th>Barbero</th><th>Productos</th><th>Método</th><th style={{ textAlign: "right" }}>Total</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Barbero</th><th>Productos</th><th>Método</th><th className="u1nyvh5p">Total</th></tr></thead>
           <tbody>
             {state.ventas.length ? [...state.ventas].reverse().map((v) => {
               const cli = v.clienteId ? byId(state.clientes, v.clienteId) : null;
@@ -22,12 +22,12 @@ export function VentasView(props: Props) {
               }).join(", ");
               return (
                 <tr key={v.id}>
-                  <td style={{ color: "var(--text-3)" }}>{new Date(v.fecha).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
-                  <td style={{ fontWeight: 600 }}>{cli?.nombre || "Mostrador"}</td>
-                  <td style={{ color: "var(--text-2)" }}>{bar?.nombre || "—"}</td>
-                  <td style={{ color: "var(--text-2)", maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{itemsText}</td>
+                  <td className="ums71qi">{new Date(v.fecha).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td className="u1a9h6vc">{cli?.nombre || "Mostrador"}</td>
+                  <td className="ud5xdal">{bar?.nombre || "—"}</td>
+                  <td className="u1tr3h55">{itemsText}</td>
                   <td><span className="badge confirmada">{v.metodo}</span></td>
-                  <td style={{ textAlign: "right", fontWeight: 700 }}>{fmtMoney(v.total)}</td>
+                  <td className="u1jzxrps">{fmtMoney(v.total)}</td>
                 </tr>
               );
             }) : (

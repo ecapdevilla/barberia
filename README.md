@@ -73,7 +73,7 @@ Abrir http://localhost:3000. Ver `web/README.md` para más detalle (scripts, des
 - Pruebas: 37 unitarias/componente/contrato (Vitest) + 8 E2E (Playwright + axe): públicas (incluye enforcement CSP) y panel autenticado con Supabase simulado, venta POS y recorrido axe de las 13 vistas y los 13 modales (`web/tests/e2e/panel.spec.ts`).
 - Resiliencia: error boundaries accesibles en `web/src/app/error.tsx` y `global-error.tsx` (solo registran el digest del error).
 - UI modular: 13 vistas en `web/src/components/views/` y 13 modales en `web/src/components/modals/`; `app-shell.tsx` ~29 KB.
-- CSP con nonce por petición: `web/src/proxy.ts` emite `script-src 'self' 'nonce-…' 'strict-dynamic'` (sin `'unsafe-inline'`), `style-src 'self'` y `style-src-attr 'unsafe-inline'` solo para atributos `style` inline; `/` y `/privacidad` se renderizan dinámicamente (`await connection()`). Los 13 modales usan `next/dynamic` (carga al abrirse).
+- CSP estricta: `web/src/proxy.ts` emite `script-src 'self' 'nonce-…' 'strict-dynamic'` y `style-src 'self'`, sin `'unsafe-inline'` ni `style-src-attr`; los estilos dinámicos usan CSSOM/refs y los estáticos `web/src/app/migrated.css`. `/` y `/privacidad` se renderizan dinámicamente (`await connection()`); los 13 modales usan `next/dynamic`.
 - Reglas de trabajo para personas y agentes: `AGENTS.md`.
 - Política de privacidad pública del sistema y portal de reservas: `/privacidad`.
 - Cabecera `Content-Security-Policy` con nonce por petición emitida en `web/src/proxy.ts`; `web/next.config.mjs` mantiene HSTS/X-Frame-Options/nosniff/Referrer-Policy/Permissions-Policy.

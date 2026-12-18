@@ -60,7 +60,7 @@ export function BarberoModal({ state, reload, closeModal, toast, id }: Props) {
             <div className="field-row">
               <div className="field">
                 <label htmlFor="modal-field-12">Color</label>
-                <input id="modal-field-12" type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ height: 40, padding: 4 }} />
+                <input id="modal-field-12" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="u1igf3nc" />
               </div>
               <div className="field">
                 <label htmlFor="modal-field-13">Telefono</label>
@@ -84,7 +84,7 @@ export function BarberoModal({ state, reload, closeModal, toast, id }: Props) {
             </div>
           </div>
           <div className="modal-footer">
-            {b && <button className="btn btn-danger" onClick={del} style={{ marginRight: "auto" }}><Trash2 /> Eliminar</button>}
+            {b && <button className="btn btn-danger u1yc30xs" onClick={del} ><Trash2 /> Eliminar</button>}
             <button className="btn btn-ghost" onClick={closeModal}>Cancelar</button>
             <button className="btn btn-primary" onClick={save}><Check /> Guardar</button>
           </div>

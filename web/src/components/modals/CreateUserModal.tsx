@@ -91,7 +91,7 @@ export function CreateUserModal({ state, closeModal }: Props) {
               </div>
             </div>
             {msg && (
-              <div className={msg.startsWith("Usuario creado") ? "auth-user" : "auth-error"} style={{ marginTop: 10 }}>
+              <div className={[msg.startsWith("Usuario creado") ? "auth-user" : "auth-error", "uw1toz5"].join(" ")} >
                 {msg}
               </div>
             )}

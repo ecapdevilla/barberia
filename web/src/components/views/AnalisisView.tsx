@@ -94,13 +94,13 @@ export function AnalisisView(props: Props) {
 
     return (
       <div className="view">
-        <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="u9cvliu">
           {(["7", "30", "all"] as const).map((p) => (
             <button key={p} className={"btn btn-sm " + (analisisPeriodo === p ? "btn-primary" : "btn-ghost")} onClick={() => setAnalisisPeriodo(p)}>
               {p === "7" ? "7 dias" : p === "30" ? "30 dias" : "Todo"}
             </button>
           ))}
-          <select aria-label="Filtrar análisis por barbero" value={analisisBarbero} onChange={(e) => setAnalisisBarbero(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}>
+          <select aria-label="Filtrar análisis por barbero" value={analisisBarbero} onChange={(e) => setAnalisisBarbero(e.target.value)} className="u4a6l2m">
             <option value="">Todos los barberos</option>
             {state.barberos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
           </select>
@@ -125,7 +125,7 @@ export function AnalisisView(props: Props) {
           }}>Exportar CSV</button>
         </div>
 
-        <div className="grid grid-4" style={{ marginBottom: 20 }}>
+        <div className="grid grid-4 u5a1hc4" >
           <div className="card stat-card">
             <div className="stat-icon green"><DollarSign /></div>
             <div className="stat-label">Ingresos totales</div>
@@ -133,7 +133,7 @@ export function AnalisisView(props: Props) {
             <div className="stat-hint">
               {analisisPeriodo === "all" ? "Historico" : "Ultimos " + analisisPeriodo + " dias"}
               {deltaPct !== null && (
-                <span style={{ marginLeft: 8, color: deltaPct >= 0 ? "var(--success)" : "var(--danger)", fontWeight: 700 }}>
+                <span className={"delta-badge " + (deltaPct >= 0 ? "up" : "down")}>
                   {deltaPct >= 0 ? "+" : ""}{deltaPct}% vs periodo anterior
                 </span>
               )}
@@ -152,23 +152,23 @@ export function AnalisisView(props: Props) {
             <div className="stat-hint">Servicios + productos</div>
           </div>
           <div className="card stat-card">
-            <div className="stat-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)" }}><ShoppingBag /></div>
+            <div className="stat-icon urom9te" ><ShoppingBag /></div>
             <div className="stat-label">Ventas de productos</div>
             <div className="stat-value">{ventasR.length}</div>
             <div className="stat-hint">{fmtMoney(ventasR.reduce((a, v) => a + v.total, 0))}</div>
           </div>
         </div>
 
-        <div className="card" style={{ marginBottom: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>Ingresos por dia</h2>
+        <div className="card u5a1hc4" >
+          <h2 className="u7kqhv3">Ingresos por dia</h2>
           <div className="bar-chart">
             {days.slice(-14).map((d) => {
               const idx = days.indexOf(d);
               const h = (ingresosPorDia[idx] / maxDia) * 100;
               return (
                 <div key={d} className="bar-item">
-                  <div style={{ flex: 1, display: "flex", alignItems: "flex-end", width: "100%" }}>
-                    <div className="bar" style={{ height: Math.max(h, 2) + "%" }} title={fmtMoney(ingresosPorDia[idx])} />
+                  <div className="uvvc53s">
+                    <div className="bar" ref={(el) => { if (el) el.style.height = Math.max(h, 2) + "%"; }} title={fmtMoney(ingresosPorDia[idx])} />
                   </div>
                   <div className="bar-label">{fmtDateShort(d)}</div>
                 </div>
@@ -177,69 +177,69 @@ export function AnalisisView(props: Props) {
           </div>
         </div>
 
-        <div className="grid grid-2" style={{ marginBottom: 20 }}>
+        <div className="grid grid-2 u5a1hc4" >
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Top barberos por ingresos</h2>
+            <h2 className="uq9aw0y">Top barberos por ingresos</h2>
             {porBarbero.map((x) => (
-              <div key={x.barbero.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.barbero.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{fmtMoney(x.total)} · {x.citas} citas</span>
+              <div key={x.barbero.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.barbero.nombre}</span>
+                  <span className="uagih5i">{fmtMoney(x.total)} · {x.citas} citas</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.total / maxBarbero) * 100 + "%", background: x.barbero.color, borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar" ref={(el) => { if (el) { el.style.width = (x.total / maxBarbero) * 100 + "%"; el.style.background = x.barbero.color; } }} />
                 </div>
               </div>
             ))}
-            {porBarbero.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin datos</div>}
+            {porBarbero.length === 0 && <div className="ub9kc4h">Sin datos</div>}
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Metodos de pago</h2>
+            <h2 className="uq9aw0y">Metodos de pago</h2>
             {metodoEntries.map(([metodo, monto]) => (
-              <div key={metodo} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, textTransform: "capitalize" }}>{metodo}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{fmtMoney(monto)}</span>
+              <div key={metodo} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u1chswfl">{metodo}</span>
+                  <span className="uagih5i">{fmtMoney(monto)}</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (monto / maxMetodo) * 100 + "%", background: "linear-gradient(90deg,#8b5cf6,#ec4899)", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-purple" ref={(el) => { if (el) el.style.width = (monto / maxMetodo) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {metodoEntries.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin pagos en el periodo</div>}
+            {metodoEntries.length === 0 && <div className="ub9kc4h">Sin pagos en el periodo</div>}
           </div>
         </div>
 
-        <div className="grid grid-2" style={{ marginBottom: 20 }}>
+        <div className="grid grid-2 u5a1hc4" >
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Servicios mas solicitados</h2>
+            <h2 className="uq9aw0y">Servicios mas solicitados</h2>
             {porServicio.map((x) => (
-              <div key={x.servicio.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.servicio.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{x.count} · {fmtMoney(x.ingreso)}</span>
+              <div key={x.servicio.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.servicio.nombre}</span>
+                  <span className="uagih5i">{x.count} · {fmtMoney(x.ingreso)}</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.count / maxServ) * 100 + "%", background: "linear-gradient(90deg,var(--accent),var(--accent-3))", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-accent" ref={(el) => { if (el) el.style.width = (x.count / maxServ) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {porServicio.length === 0 && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin servicios</div>}
+            {porServicio.length === 0 && <div className="ub9kc4h">Sin servicios</div>}
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Productos mas vendidos</h2>
+            <h2 className="uq9aw0y">Productos mas vendidos</h2>
             {porProducto.map((x) => (
-              <div key={x.producto.id} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{x.producto.nombre}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{x.count} u. · {fmtMoney(x.ingreso)}</span>
+              <div key={x.producto.id} className="u7bzhch">
+                <div className="u1t17xna">
+                  <span className="u6eja1f">{x.producto.nombre}</span>
+                  <span className="uagih5i">{x.count} u. · {fmtMoney(x.ingreso)}</span>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: (x.count / maxProd) * 100 + "%", background: "linear-gradient(90deg,#10b981,#3b82f6)", borderRadius: 4, transition: "width 0.5s" }} />
+                <div className="u1tsgujh">
+                  <div className="dyn-bar grad-green-blue" ref={(el) => { if (el) el.style.width = (x.count / maxProd) * 100 + "%"; }} />
                 </div>
               </div>
             ))}
-            {porProducto.every((x) => x.count === 0) && <div style={{ fontSize: 13, color: "var(--text-3)" }}>Sin ventas de productos</div>}
+            {porProducto.every((x) => x.count === 0) && <div className="ub9kc4h">Sin ventas de productos</div>}
           </div>
         </div>
       </div>

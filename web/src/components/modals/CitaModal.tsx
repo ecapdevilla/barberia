@@ -129,9 +129,9 @@ export function CitaModal({ state, reload, closeModal, toast, editId, preselectB
             <div className={"error-text" + (overlap ? " show" : "")}><AlertTriangle /> Este horario ya está ocupado para este barbero.</div>
           </div>
           <div className="modal-footer">
-            {isEdit && <button className="btn btn-danger btn-sm" onClick={del} style={{ marginRight: "auto" }}><Trash2 /> Eliminar</button>}
+            {isEdit && <button className="btn btn-danger btn-sm u1yc30xs" onClick={del} ><Trash2 /> Eliminar</button>}
             <button className="btn btn-ghost" onClick={closeModal}><X  /> Cancelar</button>
-            <button className="btn btn-primary" onClick={save} disabled={overlap} style={overlap ? { opacity: 0.5, cursor: "not-allowed" } : {}}>{isEdit ? <><Check  /> Guardar cambios</> : <><Plus  /> Crear cita</>}</button>
+            <button className={"btn btn-primary" + (overlap ? " btn-overlap-disabled" : "")} onClick={save} disabled={overlap}>{isEdit ? <><Check  /> Guardar cambios</> : <><Plus  /> Crear cita</>}</button>
           </div>
         </>
       );

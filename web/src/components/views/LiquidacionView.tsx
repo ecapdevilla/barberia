@@ -1,7 +1,8 @@
 import type { AppState } from "@/lib/types";
 import { createGasto } from "@/lib/data";
-import { fmtMoney, byId, initials, contrastTextColor } from "@/lib/utils";
+import { fmtMoney, byId, initials } from "@/lib/utils";
 import { Check } from "lucide-react";
+import { ColorAvatar } from "@/components/ColorAvatar";
 
 const errMsg = (e: unknown) =>
   e instanceof Error ? e.message : typeof e === "string" ? e : "Error inesperado";
@@ -47,12 +48,12 @@ export function LiquidacionView(props: Props) {
 
     return (
       <div className="view">
-        <div className="card" style={{ marginBottom: 20, padding: 14 }}>
-          <div style={{ fontSize: 13, color: "var(--text-3)" }}>
+        <div className="card u1tois7g" >
+          <div className="ub9kc4h">
             Liquidacion de los ultimos {periodo} dias. Comision calculada sobre los servicios atendidos por cada barbero.
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="u403i7t">
           {state.barberos.map((b) => {
             const pagosBarbero = state.pagos.filter((p) => {
               const c = byId(state.citas, p.citaId);
@@ -68,32 +69,32 @@ export function LiquidacionView(props: Props) {
             const pendiente = Math.max(0, totalGanado - yaLiquidado);
             return (
               <div key={b.id} className="card">
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
-                  <div className="avatar lg" style={{ background: b.color, color: contrastTextColor(b.color) }}>{initials(b.nombre)}</div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, fontSize: 16 }}>{b.nombre}</div>
-                    <div style={{ color: "var(--text-3)", fontSize: 12 }}>Comision: {b.comisionPct}%</div>
+                <div className="uqtmmga">
+                  <ColorAvatar background={b.color} className="lg">{initials(b.nombre)}</ColorAvatar>
+                  <div className="u1tlvrxq">
+                    <div className="uof7mg8">{b.nombre}</div>
+                    <div className="u1oolbwg">Comision: {b.comisionPct}%</div>
                   </div>
-                  <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>PENDIENTE</div>
-                    <div style={{ fontSize: 22, fontWeight: 800, color: pendiente > 0 ? "var(--warning)" : "var(--success)" }}>{fmtMoney(pendiente)}</div>
+                  <div className="u1nyvh5p">
+                    <div className="u1f8e08j">PENDIENTE</div>
+                    <div className={"liq-amount " + (pendiente > 0 ? "warn" : "ok")}>{fmtMoney(pendiente)}</div>
                   </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
-                  <div style={{ background: "var(--surface-2)", padding: 10, borderRadius: 10 }}>
-                    <div style={{ fontSize: 10, color: "var(--text-3)", fontWeight: 600 }}>SERVICIOS</div>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>{fmtMoney(ingresosServicios)}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-3)" }}>Comision {fmtMoney(comisionServicios)}</div>
+                <div className="unp78nv">
+                  <div className="u8xjety">
+                    <div className="u5etilq">SERVICIOS</div>
+                    <div className="u1kbxgr9">{fmtMoney(ingresosServicios)}</div>
+                    <div className="ugg71w7">Comision {fmtMoney(comisionServicios)}</div>
                   </div>
-                  <div style={{ background: "var(--surface-2)", padding: 10, borderRadius: 10 }}>
-                    <div style={{ fontSize: 10, color: "var(--text-3)", fontWeight: 600 }}>PRODUCTOS</div>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>{fmtMoney(ingresosProductos)}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-3)" }}>Comision {fmtMoney(comisionProductos)}</div>
+                  <div className="u8xjety">
+                    <div className="u5etilq">PRODUCTOS</div>
+                    <div className="u1kbxgr9">{fmtMoney(ingresosProductos)}</div>
+                    <div className="ugg71w7">Comision {fmtMoney(comisionProductos)}</div>
                   </div>
-                  <div style={{ background: "var(--surface-2)", padding: 10, borderRadius: 10 }}>
-                    <div style={{ fontSize: 10, color: "var(--text-3)", fontWeight: 600 }}>YA LIQUIDADO</div>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>{fmtMoney(yaLiquidado)}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-3)" }}>En el periodo</div>
+                  <div className="u8xjety">
+                    <div className="u5etilq">YA LIQUIDADO</div>
+                    <div className="u1kbxgr9">{fmtMoney(yaLiquidado)}</div>
+                    <div className="ugg71w7">En el periodo</div>
                   </div>
                 </div>
                 <button className="btn btn-success" onClick={() => liquidar(b.id, pendiente)} disabled={pendiente <= 0}>

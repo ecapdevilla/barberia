@@ -136,22 +136,22 @@ export default function ReservarPage() {
 
   if (loading) {
     return (
-      <div role="main" style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
-        <div style={{ maxWidth: 520, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <div aria-hidden="true" style={{ height: 32, width: 220, maxWidth: "70%", margin: "0 auto", borderRadius: 8, background: "#1a1a27" }} />
-            <div aria-hidden="true" style={{ height: 18, width: 170, maxWidth: "55%", margin: "10px auto 0", borderRadius: 6, background: "#141420" }} />
+      <div role="main" className="u1mczido">
+        <div className="u17a6gy7">
+          <div className="u1jxxgio">
+            <div aria-hidden="true" className="uyra5t5" />
+            <div aria-hidden="true" className="u1cs8w82" />
           </div>
-          <div aria-hidden="true" style={{ background: "#12121c", border: "1px solid #262636", borderRadius: 16, padding: 20, minHeight: 620 }}>
-            <div style={{ height: 14, width: 90, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
-            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
-            <div style={{ height: 14, width: 80, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
-            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
-            <div style={{ height: 14, width: 70, borderRadius: 6, background: "#1f1f2e", marginBottom: 10 }} />
-            <div style={{ height: 40, borderRadius: 10, background: "#1a1a27", marginBottom: 18 }} />
-            <div style={{ height: 48, borderRadius: 10, background: "#1a1a27", marginTop: 26 }} />
+          <div aria-hidden="true" className="u11yjvwm">
+            <div className="u1onjx6t" />
+            <div className="u1uv5lb8" />
+            <div className="uascpvu" />
+            <div className="u1uv5lb8" />
+            <div className="u8mt6nb" />
+            <div className="u1uv5lb8" />
+            <div className="u1b1fsm1" />
           </div>
-          <p role="status" style={{ textAlign: "center", color: "#94a3b8", marginTop: 14, fontSize: 13 }}>Cargando...</p>
+          <p role="status" className="u18riq3h">Cargando...</p>
         </div>
       </div>
     );
@@ -159,10 +159,10 @@ export default function ReservarPage() {
 
   if (error || !org) {
     return (
-      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
-        <div style={{ textAlign: "center" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800 }}>Barbería no encontrada</h1>
-          <p style={{ color: "#94a3b8" }}>{error || "Verifica el enlace."}</p>
+      <div role="main" className="u1fjugaj">
+        <div className="u1o3hu1o">
+          <h1 className="uv7bcyz">Barbería no encontrada</h1>
+          <p className="u1ww2xn">{error || "Verifica el enlace."}</p>
         </div>
       </div>
     );
@@ -170,20 +170,20 @@ export default function ReservarPage() {
 
   if (success) {
     return (
-      <div role="main" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080d", color: "#f1f5f9", padding: 24 }}>
-        <div style={{ maxWidth: 420, textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>¡Cita agendada!</h1>
-          <p style={{ color: "#94a3b8", marginBottom: 20 }}>
+      <div role="main" className="u1fjugaj">
+        <div className="u1dtl833">
+          <div className="u1p41mgi">✅</div>
+          <h1 className="u1v0b03z">¡Cita agendada!</h1>
+          <p className="ujwfu09">
             Tu cita en <strong>{org.nombre}</strong> ha sido registrada.
           </p>
-          <div style={{ background: "#12121c", border: "1px solid #262636", borderRadius: 16, padding: 20, textAlign: "left" }}>
-            <div style={{ marginBottom: 8 }}><strong>Servicio:</strong> {success.servicio}</div>
-            <div style={{ marginBottom: 8 }}><strong>Barbero:</strong> {success.barbero}</div>
-            <div style={{ marginBottom: 8 }}><strong>Fecha:</strong> {success.fecha}</div>
+          <div className="u1k9g5dy">
+            <div className="u18ja87w"><strong>Servicio:</strong> {success.servicio}</div>
+            <div className="u18ja87w"><strong>Barbero:</strong> {success.barbero}</div>
+            <div className="u18ja87w"><strong>Fecha:</strong> {success.fecha}</div>
             <div><strong>Hora:</strong> {success.hora} – {success.hora_fin}</div>
           </div>
-          <p style={{ color: "#94a3b8", fontSize: 12, marginTop: 20 }}>
+          <p className="u1xyem7z">
             Recibirás confirmación del equipo. Si necesitas cancelar, comunícate con la barbería.
           </p>
         </div>
@@ -195,22 +195,22 @@ export default function ReservarPage() {
   const hoy = new Date().toISOString().split("T")[0];
 
   return (
-    <div role="main" style={{ minHeight: "100vh", background: "#08080d", color: "#f1f5f9", padding: "24px 16px 58px" }}>
-      <div style={{ maxWidth: 520, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{org.nombre}</h1>
-          <p style={{ color: "#94a3b8", marginTop: 4 }}>Reserva tu cita en línea</p>
-          {org.direccion && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 2 }}>{org.direccion}</p>}
+    <div role="main" className="u1mczido">
+      <div className="u17a6gy7">
+        <div className="u1jxxgio">
+          <h1 className="uw4rbhp">{org.nombre}</h1>
+          <p className="uhi4gfx">Reserva tu cita en línea</p>
+          {org.direccion && <p className="un7vzz0">{org.direccion}</p>}
         </div>
 
-        <form onSubmit={submit} style={{ background: "#12121c", border: "1px solid #262636", borderRadius: 16, padding: 20 }}>
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="reserva-servicio" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Servicio</label>
+        <form onSubmit={submit} className="u1pckmpi">
+          <div className="u7bzhch">
+            <label htmlFor="reserva-servicio" className="u1oku8rk">Servicio</label>
             <select
               id="reserva-servicio"
               value={servicioId}
               onChange={(e) => { setServicioId(e.target.value); setHora(""); }}
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
+              className="uufxsow"
             >
               <option value="">Selecciona un servicio</option>
               {servicios.map((s) => (
@@ -221,13 +221,13 @@ export default function ReservarPage() {
             </select>
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="reserva-barbero" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Barbero</label>
+          <div className="u7bzhch">
+            <label htmlFor="reserva-barbero" className="u1oku8rk">Barbero</label>
             <select
               id="reserva-barbero"
               value={barberoId}
               onChange={(e) => { setBarberoId(e.target.value); setHora(""); }}
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
+              className="uufxsow"
             >
               <option value="">Selecciona un barbero</option>
               {barberos.map((b) => (
@@ -236,71 +236,63 @@ export default function ReservarPage() {
             </select>
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="reserva-fecha" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Fecha</label>
+          <div className="u7bzhch">
+            <label htmlFor="reserva-fecha" className="u1oku8rk">Fecha</label>
             <input
               id="reserva-fecha"
               type="date"
               min={hoy}
               value={fecha}
               onChange={(e) => { setFecha(e.target.value); setHora(""); }}
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
+              className="uufxsow"
             />
           </div>
 
           {fecha && barberoId && servicioId && (
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Hora disponible</label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <div className="u7bzhch">
+              <label className="u1oku8rk">Hora disponible</label>
+              <div className="um0u6y7">
                 {slots.map((s) => (
                   <button
                     type="button"
                     key={s}
                     onClick={() => setHora(s)}
-                    style={{
-                      padding: "8px 12px",
-                      borderRadius: 8,
-                      border: "1px solid " + (hora === s ? "#8b5cf6" : "#262636"),
-                      background: hora === s ? "rgba(139,92,246,0.2)" : "#1a1a27",
-                      color: "#f1f5f9",
-                      fontSize: 13,
-                      cursor: "pointer",
-                    }}
+                    className={"time-slot-btn" + (hora === s ? " selected" : "")}
                   >
                     {s}
                   </button>
                 ))}
-                {slots.length === 0 && <span style={{ color: "#94a3b8", fontSize: 13 }}>Sin horarios disponibles para este día.</span>}
+                {slots.length === 0 && <span className="u1bjf0g2">Sin horarios disponibles para este día.</span>}
               </div>
             </div>
           )}
 
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="reserva-nombre" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu nombre</label>
+          <div className="u7bzhch">
+            <label htmlFor="reserva-nombre" className="u1oku8rk">Tu nombre</label>
             <input
               id="reserva-nombre"
               type="text"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Ej: Juan Pérez"
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
+              className="uufxsow"
             />
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="reserva-telefono" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Tu teléfono</label>
+          <div className="u7bzhch">
+            <label htmlFor="reserva-telefono" className="u1oku8rk">Tu teléfono</label>
             <input
               id="reserva-telefono"
               type="tel"
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               placeholder="300 123 4567"
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10, background: "#1a1a27", border: "1px solid #262636", color: "#f1f5f9", fontSize: 14 }}
+              className="uufxsow"
             />
           </div>
 
           {submitError && (
-            <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: 10, color: "#fca5a5", fontSize: 13, marginBottom: 14 }}>
+            <div className="u1t3c60p">
               {submitError}
             </div>
           )}
@@ -308,25 +300,15 @@ export default function ReservarPage() {
           <button
             type="submit"
             disabled={submitting || !hora}
-            style={{
-              width: "100%",
-              padding: "12px",
-              borderRadius: 10,
-              border: "none",
-              background: submitting ? "#64748b" : "linear-gradient(135deg,#8b5cf6,#ec4899)",
-              color: "#fff",
-              fontSize: 15,
-              fontWeight: 700,
-              cursor: submitting ? "not-allowed" : "pointer",
-            }}
+            className={"submit-reserva" + (submitting ? " submitting" : "")}
           >
             {submitting ? "Reservando..." : "Reservar cita"}
           </button>
         </form>
 
-        <p style={{ textAlign: "center", color: "#94a3b8", fontSize: 12, marginTop: 20 }}>
+        <p className="ukv190f">
           {org.nombre} · Reservas en línea ·{" "}
-          <a href="/privacidad" style={{ color: "#c4b5fd", textDecoration: "underline" }}>
+          <a href="/privacidad" className="u13ulz2k">
             Política de privacidad
           </a>
         </p>

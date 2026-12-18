@@ -43,14 +43,14 @@ export function CierreCajaModal({ today, totalEfec, totalDig, reload, closeModal
             <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>
           <div className="modal-body">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
-              <div style={{ padding: 14, background: "var(--surface-2)", borderRadius: 10 }}>
-                <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>EFECTIVO ESPERADO</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{fmtMoney(totalEfec)}</div>
+            <div className="uc5e6qd">
+              <div className="u1vxs9fe">
+                <div className="u1f8e08j">EFECTIVO ESPERADO</div>
+                <div className="u1lhjre1">{fmtMoney(totalEfec)}</div>
               </div>
-              <div style={{ padding: 14, background: "var(--surface-2)", borderRadius: 10 }}>
-                <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>DIGITAL ESPERADO</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{fmtMoney(totalDig)}</div>
+              <div className="u1vxs9fe">
+                <div className="u1f8e08j">DIGITAL ESPERADO</div>
+                <div className="u1lhjre1">{fmtMoney(totalDig)}</div>
               </div>
             </div>
             <div className="field">

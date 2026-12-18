@@ -7,12 +7,12 @@ Script: `web/scripts/check-budget.mjs` (`npm run check:budget`, se ejecuta tras 
 
 | Ruta | Límite raw | Límite gzip | Medido tras Fase 3 (raw / gzip) |
 |---|---:|---:|---:|
-| `/` (login + app shell) | 850 KB | 240 KB | 780 KB / 223 KB |
-| `/reservar/[slug]` | 500 KB | 150 KB | 475 KB / 144 KB |
-| `/privacidad` | 500 KB | 150 KB | 466 KB / 141 KB |
-| `/_not-found` | 500 KB | 150 KB | 466 KB / 141 KB |
+| `/` (login + app shell) | 850 KB | 240 KB | 776 KB / 222 KB |
+| `/reservar/[slug]` | 500 KB | 150 KB | 472 KB / 143 KB |
+| `/privacidad` | 500 KB | 150 KB | 465 KB / 141 KB |
+| `/_not-found` | 500 KB | 150 KB | 465 KB / 141 KB |
 
-> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 9 (13 vistas y 13 modales con `next/dynamic`, CSP con nonce, `style-src` restringido y error boundaries: `/` **780 KB raw / 223 KB gzip**, dentro del límite 850/240; 770/219 antes de añadir `error.tsx`/`global-error.tsx`). La extracción de los 13 modales a `components/modals/` y su carga con `next/dynamic` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas y el JS de primer render en ~34 KB raw. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
+> Tamaños en KB binarios (1 KB = 1024 bytes), gzip nivel 9. La fuente es `.next/diagnostics/route-bundle-stats.json` del build de Next.js 16. Última medición tras la iteración 10 (13 vistas y 13 modales con `next/dynamic`, CSP con nonce, error boundaries y estilos inline migrados a CSS/CSSOM: `/` **776 KB raw / 222 KB gzip**, dentro del límite 850/240). Los estilos estáticos pasaron a `web/src/app/migrated.css` (~35 KB, 363 clases) y los dinámicos a CSSOM/refs. La extracción de los 13 modales a `components/modals/` y su carga con `next/dynamic` reduce el código fuente de `app-shell.tsx` a 29,1 KB / 682 líneas y el JS de primer render en ~34 KB raw. Si el presupuesto se excede, CI falla; cualquier aumento debe justificarse y reflejarse aquí.
 
 ## 2. División de `app-shell.tsx` (Fase 3)
 - **Antes:** `web/src/components/app-shell.tsx` ~134 KB / 2.776 líneas; todas las vistas en un solo módulo y cargadas en el primer render de `/`. Primer render de `/`: **831.935 bytes raw** (≈ 812 KB).
@@ -37,7 +37,7 @@ Medición con Playwright + Chromium sobre `https://barberia-three-sigma.vercel.a
 
 ## 4. Otras medidas de rendimiento y resiliencia
 - **Cache/estáticos:** `/`, `/privacidad` y `/_not-found` se prerenderizan; API routes y `/reservar/[slug]` son dinámicas.
-- **CSP y fuentes:** CSP con nonce por petición + `strict-dynamic` en scripts y `style-src 'self'` + `style-src-attr 'unsafe-inline'` (`proxy.ts`); `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
+- **CSP y fuentes:** CSP con nonce por petición + `strict-dynamic` en scripts y `style-src 'self'` estricto (`proxy.ts`); `next/font` autohospeda Plus Jakarta Sans (`display: swap`), sin conexiones a fuentes de terceros; imágenes solo desde Supabase.
 - **Supabase:** timeout de 8 s y reintento solo en GET/HEAD; mutaciones sin reintento para evitar duplicados.
 - **Rate limit:** 10 reservas/hora por IP; Upstash compartido si está configurado, fallback local si no.
 - **Presupuesto de E2E/axe:** 4 pruebas Playwright con `AxeBuilder` sin violaciones en login, privacidad y flujo de reserva.

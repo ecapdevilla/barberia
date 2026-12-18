@@ -13,9 +13,9 @@ export function ProductosView(props: Props) {
   return (
     <div className="view">
       {state.productos.filter((p) => p.stock <= 5).length > 0 && (
-        <div className="card" style={{ marginBottom: 20, borderColor: "rgba(245,158,11,0.3)" }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: "#fbbf24", marginBottom: 8 }}>Stock bajo</h2>
-          <div style={{ fontSize: 13, color: "var(--text-2)" }}>
+        <div className="card u1wfbr05" >
+          <h2 className="u1mxas07">Stock bajo</h2>
+          <div className="u1ahgpou">
             {state.productos.filter((p) => p.stock <= 5).map((p) => `${p.nombre} (${p.stock})`).join(" · ")}
           </div>
         </div>
@@ -23,25 +23,25 @@ export function ProductosView(props: Props) {
       <div className="grid grid-3">
         {state.productos.map((p) => (
           <div key={p.id} className="card">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
+            <div className="un69j05">
               <div>
-                <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{p.nombre}</div>
-                <div style={{ color: "var(--text-3)", fontSize: 12 }}>{p.categoria || "General"} · Stock {p.stock}</div>
-                <span className={"badge " + (p.stock <= 5 ? "pendiente" : "atendida")} style={{ marginTop: 8 }}>{p.stock <= 0 ? "Agotado" : p.stock <= 5 ? "Stock bajo" : "Disponible"}</span>
+                <div className="uvnmnp0">{p.nombre}</div>
+                <div className="u1oolbwg">{p.categoria || "General"} · Stock {p.stock}</div>
+                <span className={["badge " + (p.stock <= 5 ? "pendiente" : "atendida"), "u1vs8l9k"].join(" ")} >{p.stock <= 0 ? "Agotado" : p.stock <= 5 ? "Stock bajo" : "Disponible"}</span>
               </div>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "linear-gradient(135deg,rgba(16,185,129,0.2),rgba(59,130,246,0.2))", display: "grid", placeItems: "center", color: "#6ee7b7" }}>
+              <div className="ua0c9xx">
                 <Package />
               </div>
             </div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: "#c4b5fd", marginBottom: 16 }}>{fmtMoney(p.precio)}</div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => openProductoModal(p.id)}><Pencil /> Editar</button>
+            <div className="uwrkslw">{fmtMoney(p.precio)}</div>
+            <div className="u1qm1y7h">
+              <button className="btn btn-ghost btn-sm u1tlvrxq"  onClick={() => openProductoModal(p.id)}><Pencil /> Editar</button>
               <button className="btn btn-danger btn-icon btn-sm" title="Eliminar" aria-label="Eliminar" onClick={() => deleteProducto(p.id)}><Trash2 /></button>
             </div>
           </div>
         ))}
         {state.productos.length === 0 && (
-          <div className="empty" style={{ gridColumn: "1 / -1" }}><h2>Sin productos</h2><p>Crea tu primer producto para vender en tienda</p></div>
+          <div className="empty ujpc7o7" ><h2>Sin productos</h2><p>Crea tu primer producto para vender en tienda</p></div>
         )}
       </div>
     </div>

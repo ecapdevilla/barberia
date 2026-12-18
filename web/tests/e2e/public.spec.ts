@@ -41,14 +41,19 @@ test.describe("Páginas públicas de Barbería El Corte", () => {
       <h1>Prueba CSP</h1>
       <script>window.__xss = 1;</script>
       <img src="/imagen-que-no-existe.png" onerror="window.__xss = 2" alt="">
+      <p id="inline-style" style="color: rgb(1, 2, 3)">texto</p>
     </body></html>`;
     await page.route("**/csp-test.html", (route) =>
       route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", headers: { "Content-Security-Policy": csp }, body })
     );
     await page.goto("/csp-test.html");
     await page.waitForTimeout(400);
-    const xss = await page.evaluate(() => (window as unknown as { __xss?: number }).__xss);
-    expect(xss).toBeUndefined();
+    const result = await page.evaluate(() => ({
+      xss: (window as unknown as { __xss?: number }).__xss,
+      inlineStyleColor: getComputedStyle(document.getElementById("inline-style") as HTMLElement).color,
+    }));
+    expect(result.xss).toBeUndefined();
+    expect(result.inlineStyleColor).not.toBe("rgb(1, 2, 3)");
   });
 
   test("reserva pública: flujo completo con API simulada", async ({ page }) => {

@@ -21,7 +21,7 @@ export function CajaView(props: Props) {
 
     return (
       <div className="view">
-        <div className="grid grid-4" style={{ marginBottom: 20 }}>
+        <div className="grid grid-4 u5a1hc4" >
           <div className="card stat-card">
             <div className="stat-icon green"><Banknote /></div>
             <div className="stat-label">Efectivo</div>
@@ -49,18 +49,18 @@ export function CajaView(props: Props) {
         </div>
 
         {citasAtendidasSinPago.length > 0 && (
-          <div className="card" style={{ marginBottom: 20, borderColor: "rgba(245,158,11,0.3)" }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12, color: "#fbbf24" }}>
+          <div className="card u1wfbr05" >
+            <h2 className="udn8w2u">
               {citasAtendidasSinPago.length} cita{citasAtendidasSinPago.length !== 1 ? "s" : ""} atendida{citasAtendidasSinPago.length !== 1 ? "s" : ""} sin cobrar
             </h2>
             {citasAtendidasSinPago.map((c) => {
               const cli = byId(state.clientes, c.clienteId);
               const svc = byId(state.servicios, c.servicioId);
               return (
-                <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 0", borderTop: "1px solid var(--border)" }}>
+                <div key={c.id} className="u13a5r1j">
                   <div>
-                    <div style={{ fontWeight: 600 }}>{cli?.nombre}</div>
-                    <div style={{ fontSize: 12, color: "var(--text-3)" }}>{svc?.nombre} · {c.hora}</div>
+                    <div className="u1a9h6vc">{cli?.nombre}</div>
+                    <div className="u17mhj6o">{svc?.nombre} · {c.hora}</div>
                   </div>
                   <button className="btn btn-primary btn-sm" onClick={() => openPagoModal(c.id)}><Check  /> Cobrar {fmtMoney(svc?.precio || 0)}</button>
                 </div>
@@ -70,12 +70,12 @@ export function CajaView(props: Props) {
         )}
 
         <div className="table-wrap">
-          <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800 }}>Movimientos de hoy</h2>
-            <span style={{ fontSize: 12, color: "var(--text-3)" }}>{pagosHoy.length + ventasHoy.length} movimiento{(pagosHoy.length + ventasHoy.length) !== 1 ? "s" : ""} · {ventasHoy.length} venta{ventasHoy.length !== 1 ? "s" : ""} de productos</span>
+          <div className="u1a792w7">
+            <h2 className="u1lle3r">Movimientos de hoy</h2>
+            <span className="u17mhj6o">{pagosHoy.length + ventasHoy.length} movimiento{(pagosHoy.length + ventasHoy.length) !== 1 ? "s" : ""} · {ventasHoy.length} venta{ventasHoy.length !== 1 ? "s" : ""} de productos</span>
           </div>
           <table>
-            <thead><tr><th>Hora</th><th>Tipo</th><th>Detalle</th><th>Método</th><th style={{ textAlign: "right" }}>Monto</th></tr></thead>
+            <thead><tr><th>Hora</th><th>Tipo</th><th>Detalle</th><th>Método</th><th className="u1nyvh5p">Monto</th></tr></thead>
             <tbody>
               {pagosHoy.length + ventasHoy.length ? (
                 <>
@@ -85,11 +85,11 @@ export function CajaView(props: Props) {
                     const svc = cita ? byId(state.servicios, cita.servicioId) : null;
                     return (
                       <tr key={p.id}>
-                        <td style={{ color: "var(--text-3)" }}>{new Date(p.fecha).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</td>
+                        <td className="ums71qi">{new Date(p.fecha).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</td>
                         <td><span className="badge confirmada">Servicio</span></td>
-                        <td style={{ fontWeight: 600 }}>{cli?.nombre || "—"} <span style={{ color: "var(--text-3)", fontWeight: 400 }}>· {svc?.nombre || ""}</span></td>
+                        <td className="u1a9h6vc">{cli?.nombre || "—"} <span className="uq67800">· {svc?.nombre || ""}</span></td>
                         <td><span className="badge confirmada">{p.metodo}</span></td>
-                        <td style={{ textAlign: "right", fontWeight: 700 }}>{fmtMoney(p.monto)}</td>
+                        <td className="u1jzxrps">{fmtMoney(p.monto)}</td>
                       </tr>
                     );
                   })}
@@ -98,11 +98,11 @@ export function CajaView(props: Props) {
                     const items = v.items.map((it) => { const prod = byId(state.productos, it.productoId); return `${prod?.nombre || "Producto"} ×${it.cantidad}`; }).join(", ");
                     return (
                       <tr key={v.id}>
-                        <td style={{ color: "var(--text-3)" }}>{new Date(v.fecha).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</td>
+                        <td className="ums71qi">{new Date(v.fecha).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</td>
                         <td><span className="badge atendida">Producto</span></td>
-                        <td style={{ fontWeight: 600 }}>{cli?.nombre || "Mostrador"} <span style={{ color: "var(--text-3)", fontWeight: 400 }}>· {items}</span></td>
+                        <td className="u1a9h6vc">{cli?.nombre || "Mostrador"} <span className="uq67800">· {items}</span></td>
                         <td><span className="badge confirmada">{v.metodo}</span></td>
-                        <td style={{ textAlign: "right", fontWeight: 700 }}>{fmtMoney(v.total)}</td>
+                        <td className="u1jzxrps">{fmtMoney(v.total)}</td>
                       </tr>
                     );
                   })}

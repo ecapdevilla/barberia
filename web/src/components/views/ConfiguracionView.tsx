@@ -19,9 +19,9 @@ export function ConfiguracionView(props: Props) {
     return (
       <div className="view">
         {isMaster && (
-          <div className="card" style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Códigos de invitación (master)</h2>
-            <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+          <div className="card u5a1hc4" >
+            <h2 className="un0oy8r">Códigos de invitación (master)</h2>
+            <p className="ui8gzvm">
               Genera un código para que otra persona pueda crear su barbería. Compártelo con el cliente.
             </p>
             <button className="btn btn-primary btn-sm" onClick={async () => {
@@ -37,9 +37,9 @@ export function ConfiguracionView(props: Props) {
           </div>
         )}
 
-        <div className="card" style={{ marginBottom: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Mi barbería</h2>
-          <div style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.8, marginBottom: 12 }}>
+        <div className="card u5a1hc4" >
+          <h2 className="un0oy8r">Mi barbería</h2>
+          <div className="u1dapaok">
             <div><strong>Nombre:</strong> {state.organizacion?.nombre || "—"}</div>
             <div><strong>Slug:</strong> {state.organizacion?.slug || "—"}</div>
           </div>
@@ -47,23 +47,23 @@ export function ConfiguracionView(props: Props) {
         </div>
 
         {isMaster && (
-          <div className="card" style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Crear usuario</h2>
-            <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+          <div className="card u5a1hc4" >
+            <h2 className="un0oy8r">Crear usuario</h2>
+            <p className="ui8gzvm">
               Crea un usuario en Supabase Auth y le asigna perfil de barbería. Requiere
-              <code style={{ margin: "0 4px" }}>SUPABASE_SERVICE_ROLE_KEY</code> en el servidor (Vercel).
+              <code className="u8nqn2q">SUPABASE_SERVICE_ROLE_KEY</code> en el servidor (Vercel).
             </p>
             <button className="btn btn-primary" onClick={openCreateUserModal}><Plus /> Nuevo usuario</button>
           </div>
         )}
-        <div className="grid grid-2" style={{ marginBottom: 20 }}>
+        <div className="grid grid-2 u5a1hc4" >
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Enlace de reservas (clientes)</h2>
-            <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+            <h2 className="un0oy8r">Enlace de reservas (clientes)</h2>
+            <p className="ui8gzvm">
               Comparte este enlace para que tus clientes agenden citas en línea.
             </p>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <code style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 13, color: "var(--text)", flex: 1, minWidth: 200, overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div className="uashrni">
+              <code className="ujopp6u">
                 {typeof window !== "undefined" ? window.location.origin : ""}/reservar/{state.organizacion?.slug || "tu-slug"}
               </code>
               <button className="btn btn-ghost btn-sm" onClick={() => {
@@ -74,20 +74,20 @@ export function ConfiguracionView(props: Props) {
           </div>
 
           <div className="card">
-            <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Respaldo de datos</h2>
-            <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+            <h2 className="un0oy8r">Respaldo de datos</h2>
+            <p className="ui8gzvm">
               Descarga un JSON con todos los datos actuales (barberos, servicios, productos, clientes, citas, pagos, ventas, cierres).
             </p>
             <button className="btn btn-success" onClick={exportarRespaldo}><Package /> Descargar respaldo (JSON)</button>
           </div>
         </div>
 
-        <div className="card" style={{ marginBottom: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Exportar CSV</h2>
-          <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+        <div className="card u5a1hc4" >
+          <h2 className="un0oy8r">Exportar CSV</h2>
+          <p className="ui8gzvm">
             Descarga los datos en formato CSV para abrir en Excel.
           </p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="u1kixvk5">
             <button className="btn btn-ghost btn-sm" onClick={() => exportarCSV("ventas")}>Ventas</button>
             <button className="btn btn-ghost btn-sm" onClick={() => exportarCSV("pagos")}>Pagos</button>
             <button className="btn btn-ghost btn-sm" onClick={() => exportarCSV("citas")}>Citas</button>
@@ -95,13 +95,13 @@ export function ConfiguracionView(props: Props) {
         </div>
 
         <div className="card">
-          <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>Información del sistema</h2>
-          <div style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.8 }}>
+          <h2 className="un0oy8r">Información del sistema</h2>
+          <div className="u2dan8h">
             <div><strong>Schema:</strong> barberia (proyecto Supabase compartido)</div>
             <div><strong>Usuario actual:</strong> {state.currentUser.nombre} ({state.currentUser.rol})</div>
             <div><strong>Barberos:</strong> {state.barberos.length} · <strong>Servicios:</strong> {state.servicios.length} · <strong>Productos:</strong> {state.productos.length}</div>
             <div><strong>Clientes:</strong> {state.clientes.length} · <strong>Citas:</strong> {state.citas.length} · <strong>Ventas:</strong> {state.ventas.length}</div>
-            <div style={{ marginTop: 8, color: "var(--text-3)", fontSize: 12 }}>
+            <div className="u1ha0sro">
               Para respaldo completo de la BD (SQL dump), usa Supabase Dashboard → Database → Backups, o pg_dump con la connection string.
             </div>
           </div>

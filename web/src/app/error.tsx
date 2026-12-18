@@ -12,37 +12,20 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <main
       role="main"
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        background: "var(--bg)",
-        color: "var(--text)",
-        padding: 24,
-        textAlign: "center",
-      }}
+      className="u1y642y2"
     >
-      <div style={{ maxWidth: 440 }}>
+      <div className="u70e8pt">
         <div
           aria-hidden="true"
-          style={{
-            width: 56,
-            height: 56,
-            margin: "0 auto 16px",
-            borderRadius: 16,
-            display: "grid",
-            placeItems: "center",
-            background: "linear-gradient(135deg,#f59e0b,#ef4444)",
-            fontSize: 26,
-          }}
+          className="u9m5wfd"
         >
           ⚠️
         </div>
-        <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 8 }}>Algo salió mal</h1>
-        <p style={{ color: "var(--text-2)", marginBottom: 20 }}>
+        <h1 className="u1nbq6f1">Algo salió mal</h1>
+        <p className="u1rnmhkv">
           Ocurrió un error inesperado en la aplicación. Puedes reintentar o volver al inicio.
         </p>
-        <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+        <div className="uj20ivx">
           <button type="button" className="btn btn-primary" onClick={() => reset()}>
             Reintentar
           </button>

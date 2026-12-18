@@ -24,7 +24,7 @@ Revisión interna (preparación de pentest) al cierre de la iteración 8, 2026-1
 | A02 Fallos criptográficos | Mitigado | HTTPS/HSTS Vercel; claves Supabase gestionadas; sin criptografía propia; secretos fuera del repo |
 | A03 Inyección | Mitigado | Consultas parametrizadas (PostgREST/Supabase); validación estricta de entradas; sin SQL dinámico en la app |
 | A04 Diseño inseguro | Mitigado | Separación cliente/servidor; service key solo servidor; rate limit; RLS; ADR documentados |
-| A05 Configuración incorrecta | Mitigado | CSP con nonce, `frame-ancestors 'self'`, `object-src 'none'`, `nosniff`, Permissions-Policy; sin `x-powered-by`; `.env*` ignorado; `style-src-attr` acotado |
+| A05 Configuración incorrecta | Mitigado | CSP con nonce, `style-src 'self'` estricto (sin inline), `frame-ancestors 'self'`, `object-src 'none'`, `nosniff`, Permissions-Policy; sin `x-powered-by`; `.env*` ignorado |
 | A06 Componentes vulnerables | Mitigado | `npm audit --omit=dev` en CI (0 altas), SBOM CycloneDX, Dependabot semanal, CodeQL |
 | A07 Fallos de identificación/autenticación | Mitigado | Supabase Auth; perfil activo; sin login propio; sesiones persistidas por SDK; pendiente política MFA del proveedor |
 | A08 Fallos de integridad de datos/software | Mitigado | `npm ci` con lockfile; SBOM; CodeQL; revisión de PRs; Dependabot; sin scripts postinstall propios |
@@ -33,7 +33,7 @@ Revisión interna (preparación de pentest) al cierre de la iteración 8, 2026-1
 
 ## 4. CSP y excepciones
 - `script-src 'self' 'nonce-…' 'strict-dynamic'` en producción (nonce único por petición generado en `proxy.ts`); `'unsafe-eval'` y WebSocket local solo en desarrollo.
-- `style-src 'self'` sin `'unsafe-inline'`; `style-src-attr 'unsafe-inline'` se mantiene porque la UI usa atributos `style` inline (React/Next). No hay etiquetas `<style>` inline en `/` ni `/privacidad`.
+- `style-src 'self'` estricto, sin `'unsafe-inline'` ni `style-src-attr`: 363 estilos estáticos viven en `web/src/app/migrated.css` y 45 dinámicos se aplican por CSSOM/refs (`ColorAvatar`, Agenda, Reportes, Análisis, estados); 0 atributos `style` en TSX y en HTML SSR.
 - `connect-src`/`img-src` limitados a self + `*.supabase.co`; `frame-ancestors 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `upgrade-insecure-requests` en producción.
 - Las páginas son dinámicas para permitir el nonce; el impacto medido en rendimiento es aceptable (`docs/RENDIMIENTO.md`).
 
@@ -55,11 +55,11 @@ Revisión interna (preparación de pentest) al cierre de la iteración 8, 2026-1
 - [ ] Verificar MFA/2FA en cuentas de Supabase, Vercel, GitHub, Upstash y correo del responsable.
 - [ ] Revisar que `backups/` y `.env.local` sigan fuera de Git (`git check-ignore`).
 - [ ] Revisar hallazgos abiertos de CodeQL/Dependabot (`gh api .../code-scanning/alerts?state=open`, `gh pr list`).
-- [ ] Ejecutar `npm run verify`, `npm run test:e2e` y `npm run test:e2e:prod` antes de la ventana.
+- [ ] Ejecutar `npm run verify`, `npm run test:e2e` y `npm run test:e2e:prod` antes de la ventana; confirmar que el E2E de enforcement CSP (script inline, `onerror` y `style="..."`) siga en verde.
 - [ ] Definir criterio de parada y plan de rollback (Vercel Promote/Rollback + restore).
 
 ## 8. Riesgos residuales aceptados
-- `style-src-attr 'unsafe-inline'` por estilos inline (mitigado parcialmente; no permite `<style>` ni scripts).
+- CSS migrado con `!important` en `migrated.css` (deuda de mantenibilidad, sin impacto de seguridad).
 - Sin MFA obligatorio a nivel de aplicación (depende de la configuración de Supabase Auth/cuentas del personal).
 - Monitor basado en GitHub Actions (puede retrasarse; sin SLA de terceros).
 - Sin pruebas de carga formales ni pentest externo a la fecha.

@@ -15,7 +15,7 @@ export function GastosView(props: Props) {
     state.gastos.forEach((g) => { porCategoria[g.categoria] = (porCategoria[g.categoria] || 0) + g.monto; });
     return (
       <div className="view">
-        <div className="grid grid-3" style={{ marginBottom: 20 }}>
+        <div className="grid grid-3 u5a1hc4" >
           <div className="card stat-card">
             <div className="stat-icon danger"><DollarSign /></div>
             <div className="stat-label">Total gastos</div>
@@ -24,8 +24,8 @@ export function GastosView(props: Props) {
           </div>
           {Object.entries(porCategoria).map(([cat, monto]) => (
             <div className="card stat-card" key={cat}>
-              <div className="stat-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)" }}><Receipt /></div>
-              <div className="stat-label" style={{ textTransform: "capitalize" }}>{cat}</div>
+              <div className="stat-icon urom9te" ><Receipt /></div>
+              <div className="stat-label u1khl0r2" >{cat}</div>
               <div className="stat-value">{fmtMoney(monto)}</div>
             </div>
           ))}
@@ -40,11 +40,11 @@ export function GastosView(props: Props) {
               {gastosOrdenados.length ? gastosOrdenados.map((g) => (
                 <tr key={g.id}>
                   <td>{fmtDateShort(g.fecha)}</td>
-                  <td style={{ fontWeight: 600 }}>{g.concepto}</td>
-                  <td><span className="badge confirmada" style={{ textTransform: "capitalize" }}>{g.categoria}</span></td>
-                  <td style={{ fontWeight: 700 }}>{fmtMoney(g.monto)}</td>
-                  <td style={{ color: "var(--text-2)" }}>{g.barberoId ? (byId(state.barberos, g.barberoId)?.nombre || "—") : "—"}</td>
-                  <td style={{ color: "var(--text-2)" }}>{g.productoId ? (byId(state.productos, g.productoId)?.nombre || "—") + (g.cantidad ? " x" + g.cantidad : "") : "—"}</td>
+                  <td className="u1a9h6vc">{g.concepto}</td>
+                  <td><span className="badge confirmada u1khl0r2" >{g.categoria}</span></td>
+                  <td className="u18vw79x">{fmtMoney(g.monto)}</td>
+                  <td className="ud5xdal">{g.barberoId ? (byId(state.barberos, g.barberoId)?.nombre || "—") : "—"}</td>
+                  <td className="ud5xdal">{g.productoId ? (byId(state.productos, g.productoId)?.nombre || "—") + (g.cantidad ? " x" + g.cantidad : "") : "—"}</td>
                   <td>
                     <button className="btn btn-danger btn-icon btn-sm" title="Eliminar" aria-label="Eliminar" onClick={() => onDelete(g.id)}><Trash2 /></button>
                   </td>
