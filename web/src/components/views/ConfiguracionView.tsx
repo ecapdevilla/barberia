@@ -1,5 +1,6 @@
 import type { AppState } from "@/lib/types";
-import { Pencil, Plus, Package } from "lucide-react";
+import { TUTORIAL_URL } from "@/lib/utils";
+import { Pencil, Plus, Package, PlayCircle } from "lucide-react";
 
 const errMsg = (e: unknown) =>
   e instanceof Error ? e.message : typeof e === "string" ? e : "Error inesperado";
@@ -80,6 +81,14 @@ export function ConfiguracionView(props: Props) {
             </p>
             <button className="btn btn-success" onClick={exportarRespaldo}><Package /> Descargar respaldo (JSON)</button>
           </div>
+        </div>
+
+        <div className="card u5a1hc4" >
+          <h2 className="un0oy8r">Tutorial del sistema</h2>
+          <p className="ui8gzvm">
+            Mira la guía completa en video: agenda, reservas en línea, mostrador, clientes, productos, ventas, caja, reportes y configuración.
+          </p>
+          <a className="btn btn-primary" href={TUTORIAL_URL} target="_blank" rel="noopener noreferrer"><PlayCircle /> Ver tutorial en YouTube</a>
         </div>
 
         <div className="card u5a1hc4" >

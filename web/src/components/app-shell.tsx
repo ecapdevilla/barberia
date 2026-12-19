@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { ModalDialog } from "./ModalDialog";
 import type { AppState, Profile } from "@/lib/types";
-import { uid, fmtDateLong, initials, todayStr } from "@/lib/utils";
+import { uid, fmtDateLong, initials, todayStr, TUTORIAL_URL } from "@/lib/utils";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   loadAppState,
@@ -62,7 +62,7 @@ import {
   LayoutDashboard, Calendar, Users, Scissors, User, Wallet, BarChart3,
   Menu, CalendarDays,
   XCircle, CheckCircle2, Info, AlertTriangle, Package, ShoppingBag,
-  LogOut, RefreshCw, TrendingUp, Settings, Receipt, HandCoins
+  LogOut, RefreshCw, TrendingUp, Settings, Receipt, HandCoins, PlayCircle
 } from "lucide-react";
 
 const VIEW_META: Record<string, { title: string; sub: string }> = {
@@ -360,6 +360,10 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         <Settings  />
         <span>Configuración</span>
       </button>
+      <a className="nav-item" href={TUTORIAL_URL} target="_blank" rel="noopener noreferrer">
+        <PlayCircle />
+        <span>Tutorial en video</span>
+      </a>
       <div className="sidebar-footer">
         <button type="button" className="user-chip" onClick={handleSignOut} title="Cerrar sesión" aria-label={`Cerrar sesión (${state.currentUser.nombre})`}>
           <div className="user-avatar u8cvi4x" >

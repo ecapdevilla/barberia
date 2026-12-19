@@ -27,6 +27,7 @@ export const toHHMM = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 export const BOGOTA_TZ = "America/Bogota";
+export const TUTORIAL_URL = "https://youtu.be/AZzxJQzMz8A";
 
 /** Fecha (YYYY-MM-DD) y minutos desde medianoche actuales en hora de Colombia. */
 export function bogotaNow(now: Date = new Date()): { fecha: string; minutos: number } {

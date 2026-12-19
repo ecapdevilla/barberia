@@ -4,6 +4,9 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 
 ## [Sin publicar] — 2026-12-19 · QA funcional de día normal y correcciones
 
+### Añadido
+- **Tutorial completo en video:** `Tutorial completo de Barbería El Corte | Manejo paso a paso del sistema` (6:09, 1080p, voz ElevenLabs Mateo, subtítulos y capítulos) publicado en YouTube como **no listado**: https://youtu.be/AZzxJQzMz8A. Enlace agregado al menú lateral («Tutorial en video») y a la vista Configuración mediante `TUTORIAL_URL` (`web/src/lib/utils.ts`).
+
 ### Corregido
 - **Cierre de caja en producción:** `cerrarCaja` ahora hace `upsert` con `onConflict: "organizacion_id,fecha"`, acorde a la unicidad compuesta creada por la migración `0013`. Antes fallaba siempre con `there is no unique or exclusion constraint matching the ON CONFLICT specification`.
 - **Atención directa sin cliente registrado:** `CitaDetailModal`, `PagoModal` y `DashboardView` manejan `clienteId` nulo y muestran “Cliente de mostrador”; se acabó el error `Cannot read properties of undefined (reading 'nombre')` al abrir en Agenda una cita de mostrador. `CitaModal` permite editar citas sin cliente conservando “Sin cliente / mostrador”, y `Cita.clienteId` queda tipado como `string | null`.
