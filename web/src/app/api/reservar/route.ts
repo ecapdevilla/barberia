@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { supabaseFetch } from "@/lib/fetch-timeout";
 import { logServer } from "@/lib/logger";
+import { bogotaNow } from "@/lib/utils";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
@@ -79,10 +80,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Fecha inválida." }, { status: 400 });
   }
 
-  // Fecha no en el pasado
-  const hoy = new Date().toISOString().split("T")[0];
+  // Fecha no en el pasado (fecha y hora actuales en Colombia)
+  const { fecha: hoy, minutos: ahoraMin } = bogotaNow();
   if (fecha < hoy) {
     return NextResponse.json({ error: "No se puede reservar en el pasado." }, { status: 400 });
+  }
+  const startMin = Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+  if (fecha === hoy && startMin <= ahoraMin) {
+    return NextResponse.json(
+      { error: "La hora seleccionada ya pasó. Elige un horario posterior." },
+      { status: 400 }
+    );
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
@@ -151,7 +159,6 @@ export async function POST(req: NextRequest) {
   const toHHMM = (min: number) =>
     `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-  const startMin = toMin(hora);
   const endMin = startMin + servicio.duracion;
   if (startMin < 9 * 60 || endMin > 20 * 60 || startMin % 30 !== 0) {
     return NextResponse.json(

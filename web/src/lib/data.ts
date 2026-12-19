@@ -32,7 +32,7 @@ type ProductoRow = {
 type ClienteRow = { id: string; nombre: string; telefono: string; notas: string | null };
 type CitaRow = {
   id: string;
-  cliente_id: string;
+  cliente_id: string | null;
   barbero_id: string;
   servicio_id: string;
   fecha: string;
@@ -316,7 +316,7 @@ export async function cerrarCaja(input: {
         notas: input.notas,
         cerrado_en: new Date().toISOString(),
       },
-      { onConflict: "fecha" }
+      { onConflict: "organizacion_id,fecha" }
     );
   if (error) throw new Error(error.message);
 }

@@ -9,7 +9,7 @@ type Props = ModalBaseProps & { citaId: string };
 export function PagoModal({ state, reload, closeModal, toast, citaId }: Props) {
     const c = byId(state.citas, citaId)!;
     const svc = byId(state.servicios, c.servicioId)!;
-    const cli = byId(state.clientes, c.clienteId)!;
+    const cli = c.clienteId ? byId(state.clientes, c.clienteId) : null;
 
       const [monto, setMonto] = useState(svc.precio);
       const [metodo, setMetodo] = useState("efectivo");
@@ -29,7 +29,7 @@ export function PagoModal({ state, reload, closeModal, toast, citaId }: Props) {
           <div className="modal-header">
             <div>
               <h2 id="modal-title" className="modal-title">Registrar pago</h2>
-              <div className="modal-sub">{cli.nombre} · {svc.nombre}</div>
+              <div className="modal-sub">{cli?.nombre || "Cliente de mostrador"} · {svc.nombre}</div>
             </div>
             <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
           </div>

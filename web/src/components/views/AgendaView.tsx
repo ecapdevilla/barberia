@@ -85,7 +85,7 @@ export function AgendaView(props: Props) {
                     onClick={() => openCitaDetail(c.id)}
                   >
                     <div className="appt-time">{c.hora} – {c.horaFin}</div>
-                    <div className="appt-name">{cli?.nombre || "—"}</div>
+                    <div className="appt-name">{cli?.nombre || "Mostrador"}</div>
                     {height > 60 && <div className="appt-service">{svc?.nombre || ""}</div>}
                   </button>
                 );

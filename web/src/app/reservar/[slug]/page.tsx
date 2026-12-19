@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { bogotaNow } from "@/lib/utils";
 
 type Org = { id: string; nombre: string; slug: string; telefono?: string; direccion?: string };
 type Barbero = { id: string; nombre: string; color: string; activo: boolean };
@@ -18,6 +19,7 @@ function fmtMoney(n: number) { return "$" + Number(n).toLocaleString("es-CO"); }
 export default function ReservarPage() {
   const params = useParams();
   const slug = (params?.slug as string) || "";
+  const { fecha: hoy, minutos: ahoraMin } = bogotaNow();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export default function ReservarPage() {
   const slots: string[] = [];
   if (fecha && barberoId && servicio) {
     const duracion = servicio.duracion;
+    const esHoy = fecha === hoy;
     for (let h = START_HOUR; h < END_HOUR; h++) {
       for (let m = 0; m < 60; m += SLOT_MIN) {
         const slotMin = h * 60 + m;
@@ -90,7 +93,8 @@ export default function ReservarPage() {
             const oe = toMin(o.hora_fin);
             return slotMin < oe && endSlot > os;
           });
-          if (!overlap) slots.push(slotStr);
+          const yaPaso = esHoy && slotMin <= ahoraMin;
+          if (!overlap && !yaPaso) slots.push(slotStr);
         }
       }
     }
@@ -190,9 +194,6 @@ export default function ReservarPage() {
       </div>
     );
   }
-
-  // fecha mínima = hoy
-  const hoy = new Date().toISOString().split("T")[0];
 
   return (
     <div role="main" className="u1mczido">

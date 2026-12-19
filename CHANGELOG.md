@@ -2,6 +2,19 @@
 
 Todos los cambios relevantes de Barbería El Corte se documentan en este archivo. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar] — 2026-12-19 · QA funcional de día normal y correcciones
+
+### Corregido
+- **Cierre de caja en producción:** `cerrarCaja` ahora hace `upsert` con `onConflict: "organizacion_id,fecha"`, acorde a la unicidad compuesta creada por la migración `0013`. Antes fallaba siempre con `there is no unique or exclusion constraint matching the ON CONFLICT specification`.
+- **Atención directa sin cliente registrado:** `CitaDetailModal`, `PagoModal` y `DashboardView` manejan `clienteId` nulo y muestran “Cliente de mostrador”; se acabó el error `Cannot read properties of undefined (reading 'nombre')` al abrir en Agenda una cita de mostrador. `CitaModal` permite editar citas sin cliente conservando “Sin cliente / mostrador”, y `Cita.clienteId` queda tipado como `string | null`.
+- **Cruce de horarios en atención directa:** `WalkInModal` valida `hasOverlap` antes de crear la cita y bloquea con “Este horario ya está ocupado para este barbero”.
+- **Horas pasadas en reservas públicas:** el portal oculta los horarios ya pasados cuando la fecha es hoy y `/api/reservar` los rechaza con HTTP 400; la validación usa la zona horaria `America/Bogota` (`bogotaNow`).
+- **Ocupación del dashboard:** se calcula con la cantidad real de barberos activos y los bloques de 30 minutos (`occupancyPct`), sin asumir 3 barberos.
+
+### Pruebas
+- Nuevas pruebas unitarias/componente: `utils.test.ts` (hora Colombia y ocupación), `api-reservar.test.ts` (hora pasada 400), `data.test.ts` (`onConflict` de cierre de caja) y `panel-regressions.test.tsx` (mostrador sin cliente, pago, edición y cruce en atención directa). Total **51 Vitest**.
+- QA real aislado contra Supabase (organización temporal eliminada al terminar): reserva pública anónima, bloqueo de doble reserva, venta POS sin cliente, atención directa sin cliente, cruce bloqueado, cita online atendida y cobrada, caja y cierre cuadrado. Evidencia en `C:\Users\capde\AppData\Local\Temp\opencode\barberia-qa\`.
+
 ## [Sin publicar] — 2026-12-17 · Endurecimiento continuo posterior a v1.0.0
 
 ### Añadido

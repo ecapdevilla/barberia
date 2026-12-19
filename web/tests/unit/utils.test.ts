@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fmtMoney, toMin, toHHMM, initials, byId, hasOverlap, contrastTextColor, START_HOUR, END_HOUR, SLOT_MIN } from "@/lib/utils";
+import { fmtMoney, toMin, toHHMM, initials, byId, hasOverlap, contrastTextColor, bogotaNow, occupancyPct, START_HOUR, END_HOUR, SLOT_MIN } from "@/lib/utils";
 
 describe("utilidades de agenda y formato", () => {
   it("formatea montos en pesos colombianos", () => {
@@ -35,6 +35,20 @@ describe("utilidades de agenda y formato", () => {
     expect(contrastTextColor("#10b981")).toBe("#000000");
     expect(contrastTextColor("linear-gradient(135deg,#6366f1,#8b5cf6)")).toBe("#000000");
     expect(contrastTextColor("no-es-color")).toBe("#ffffff");
+  });
+});
+
+describe("hora de Colombia y ocupación diaria", () => {
+  it("convierte un instante UTC a fecha y minutos locales de Colombia (UTC-5)", () => {
+    expect(bogotaNow(new Date("2026-12-20T01:30:00.000Z"))).toEqual({ fecha: "2026-12-19", minutos: 20 * 60 + 30 });
+    expect(bogotaNow(new Date("2026-12-20T05:00:00.000Z"))).toEqual({ fecha: "2026-12-20", minutos: 0 });
+  });
+
+  it("calcula ocupación con la cantidad real de barberos activos", () => {
+    expect(occupancyPct(2, 2)).toBe(5);
+    expect(occupancyPct(66, 3)).toBe(100);
+    expect(occupancyPct(5, 0)).toBe(0);
+    expect(occupancyPct(100, 2)).toBe(100);
   });
 });
 

@@ -70,6 +70,18 @@ describe("POST /api/reservar (validación de entrada)", () => {
     expect((await res.json()).error).toMatch(/pasado/i);
   });
 
+  it("rechaza una hora ya pasada del día actual (hora Colombia)", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-19T14:52:00.000Z")); // 09:52 en Bogotá
+    try {
+      const res = await POST(req({ ...valid, fecha: "2026-12-19", hora: "09:00" }));
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toMatch(/ya pasó/i);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rechaza fechas imposibles con 400", async () => {
     const res = await POST(req({ ...valid, fecha: "2026-02-31" }));
     expect(res.status).toBe(400);

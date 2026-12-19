@@ -8,33 +8,36 @@ type Props = {
   id: string;
   closeModal: () => void;
   onPagar: (id: string) => void;
-  onVender: (clienteId: string, barberoId: string, citaId: string) => void;
+  onVender: (clienteId: string | null, barberoId: string, citaId: string) => void;
   onDelete: (id: string) => void;
   onEdit: (id: string) => void;
 };
 
 export function CitaDetailModal({ state, id, closeModal, onPagar, onVender, onDelete, onEdit }: Props) {
   const c = byId(state.citas, id)!;
-    const cli = byId(state.clientes, c.clienteId)!;
-    const bar = byId(state.barberos, c.barberoId)!;
-    const svc = byId(state.servicios, c.servicioId)!;
-    const pago = state.pagos.find((p) => p.citaId === id);
+  const cli = c.clienteId ? byId(state.clientes, c.clienteId) : null;
+  const bar = byId(state.barberos, c.barberoId);
+  const svc = byId(state.servicios, c.servicioId);
+  const pago = state.pagos.find((p) => p.citaId === id);
+  const clienteNombre = cli?.nombre || "Cliente de mostrador";
+  const barberoNombre = bar?.nombre || "Barbero no disponible";
+  const servicioNombre = svc?.nombre || "Servicio no disponible";
 
 
   return (
       <>
         <div className="modal-header">
           <div>
-            <h2 id="modal-title" className="modal-title">{cli.nombre}</h2>
-            <div className="modal-sub">{svc.nombre} · {fmtMoney(svc.precio)}</div>
+            <h2 id="modal-title" className="modal-title">{clienteNombre}</h2>
+            <div className="modal-sub">{servicioNombre}{svc ? ` · ${fmtMoney(svc.precio)}` : ""}</div>
           </div>
           <button type="button" className="modal-close" aria-label="Cerrar" onClick={closeModal}><X  /></button>
         </div>
         <div className="modal-body">
           <div className="uby2abh">
-            <ColorAvatar background={bar.color}>{initials(bar.nombre)}</ColorAvatar>
+            <ColorAvatar background={bar?.color || "#64748b"}>{initials(barberoNombre)}</ColorAvatar>
             <div>
-              <div className="uqw2m0j">{bar.nombre}</div>
+              <div className="uqw2m0j">{barberoNombre}</div>
               <div className="u17mhj6o">Barbero</div>
             </div>
             <div className="u1wfhh66">

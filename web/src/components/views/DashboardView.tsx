@@ -1,6 +1,6 @@
 import type { AppState } from "@/lib/types";
 import { ColorAvatar } from "@/components/ColorAvatar";
-import { fmtMoney, byId, initials, toMin, todayStr } from "@/lib/utils";
+import { fmtMoney, byId, initials, toMin, todayStr, occupancyPct } from "@/lib/utils";
 import { Calendar, DollarSign, Clock, XCircle } from "lucide-react";
 
 type Props = { state: AppState };
@@ -12,7 +12,7 @@ export function DashboardView({ state }: Props) {
   const ingresosPagos = state.pagos.filter((p) => p.fecha && p.fecha.startsWith(today)).reduce((a, p) => a + p.monto, 0);
   const ingresosVentas = state.ventas.filter((v) => v.fecha.startsWith(today)).reduce((a, v) => a + v.total, 0);
   const ingresos = ingresosPagos + ingresosVentas;
-  const ocupacion = Math.round((todayCitas.length / (3 * 22 * 0.5)) * 100);
+  const ocupacion = occupancyPct(todayCitas.length, state.barberos.filter((b) => b.activo).length);
   const noShows = todayCitas.filter((c) => c.estado === "no_show").length;
   const nextCita = todayCitas
     .filter((c) => toMin(c.hora) >= new Date().getHours() * 60 + new Date().getMinutes() && c.estado !== "atendida")
@@ -53,7 +53,7 @@ export function DashboardView({ state }: Props) {
             {nextCita && <span className={"badge " + nextCita.estado}>{nextCita.estado}</span>}
           </div>
           {nextCita ? (() => {
-            const cli = byId(state.clientes, nextCita.clienteId)!;
+            const cli = nextCita.clienteId ? byId(state.clientes, nextCita.clienteId) : null;
             const bar = byId(state.barberos, nextCita.barberoId)!;
             const svc = byId(state.servicios, nextCita.servicioId)!;
             return (
@@ -61,7 +61,7 @@ export function DashboardView({ state }: Props) {
                 <div className="u1pipke0">
                   <ColorAvatar background={bar.color} className="lg">{initials(bar.nombre)}</ColorAvatar>
                   <div>
-                    <div className="u1jysdet">{cli.nombre}</div>
+                    <div className="u1jysdet">{cli?.nombre || "Cliente de mostrador"}</div>
                     <div className="uax62sd">{svc.nombre} · con {bar.nombre}</div>
                   </div>
                 </div>

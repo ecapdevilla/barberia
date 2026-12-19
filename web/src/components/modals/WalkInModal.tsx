@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import type { ModalBaseProps } from "./types";
-import { byId, errMsg, fmtMoney, toHHMM, toMin, todayStr } from "@/lib/utils";
+import { byId, errMsg, fmtMoney, hasOverlap, toHHMM, toMin, todayStr } from "@/lib/utils";
 import { createCita, registrarPago } from "@/lib/data";
 
 export function WalkInModal({ state, reload, closeModal, toast }: ModalBaseProps) {
@@ -21,6 +21,10 @@ export function WalkInModal({ state, reload, closeModal, toast }: ModalBaseProps
         const hora = hh + ":" + mm;
         const horaFin = toHHMM(toMin(hora) + svc.duracion);
         const fecha = todayStr();
+        if (hasOverlap(state.citas, barberoId, fecha, hora, horaFin)) {
+          toast("Este horario ya está ocupado para este barbero", "error");
+          return;
+        }
         try {
           const citaId = await createCita({
             clienteId: clienteId || null,

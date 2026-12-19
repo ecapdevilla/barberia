@@ -18,7 +18,7 @@ export function CitaModal({ state, reload, closeModal, toast, editId, preselectB
     const barberosOpts = state.barberos;
     const serviciosOpts = state.servicios;
 
-      const [clienteId, setClienteId] = useState(cita?.clienteId || state.clientes[0]?.id || "");
+      const [clienteId, setClienteId] = useState(cita ? (cita.clienteId || "") : (state.clientes[0]?.id || ""));
       const [barberoId, setBarberoId] = useState(cita?.barberoId || preselectBarbero || state.barberos[0]?.id || "");
       const [servicioId, setServicioId] = useState(cita?.servicioId || state.servicios[0]?.id || "");
       const [fecha, setFecha] = useState(cita?.fecha || preselectFecha);
@@ -40,7 +40,7 @@ export function CitaModal({ state, reload, closeModal, toast, editId, preselectB
 
       const save = async () => {
         if (!svc) return;
-        if (!clienteId || !barberoId || !servicioId) {
+        if (!barberoId || !servicioId) {
           toast("Faltan datos de la cita", "error");
           return;
         }
@@ -51,7 +51,7 @@ export function CitaModal({ state, reload, closeModal, toast, editId, preselectB
           return;
         }
         try {
-          const input = { clienteId, barberoId, servicioId, fecha, hora, horaFin, estado };
+          const input = { clienteId: clienteId || null, barberoId, servicioId, fecha, hora, horaFin, estado };
           if (editId) {
             await updateCita(editId, input);
             toast("Cita actualizada", "success");
@@ -91,6 +91,7 @@ export function CitaModal({ state, reload, closeModal, toast, editId, preselectB
             <div className="field">
               <label htmlFor="modal-field-1">Cliente</label>
               <select id="modal-field-1" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
+                <option value="">Sin cliente / mostrador</option>
                 {clientesOpts.map((c) => <option key={c.id} value={c.id}>{c.nombre} — {c.telefono}</option>)}
               </select>
             </div>

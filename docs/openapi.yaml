@@ -107,8 +107,8 @@ paths:
       tags: [Reservas públicas]
       summary: Crear una reserva pública
       description: |
-        Valida campos, UUID, fecha real/no pasada, horario de atención (09:00–20:00, bloques de 30 min)
-        y cruces con citas activas. Rate limit: 10 solicitudes por hora por IP (Upstash Redis si está
+        Valida campos, UUID, fecha real/no pasada, hora no pasada cuando la fecha es hoy (hora Colombia),
+        horario de atención (09:00-20:00, bloques de 30 min) y cruces con citas activas. Rate limit: 10 solicitudes por hora por IP (Upstash Redis si está
         configurado; fallback a memoria por instancia).
       requestBody:
         required: true

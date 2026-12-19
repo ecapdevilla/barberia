@@ -26,6 +26,33 @@ export const toMin = (hhmm: string) => {
 export const toHHMM = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
+export const BOGOTA_TZ = "America/Bogota";
+
+/** Fecha (YYYY-MM-DD) y minutos desde medianoche actuales en hora de Colombia. */
+export function bogotaNow(now: Date = new Date()): { fecha: string; minutos: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: BOGOTA_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+  return {
+    fecha: `${part("year")}-${part("month")}-${part("day")}`,
+    minutos: Number(part("hour")) * 60 + Number(part("minute")),
+  };
+}
+
+/** Porcentaje de ocupación diaria según citas y barberos activos (09:00–20:00, bloques de 30 min). */
+export function occupancyPct(citasCount: number, activeBarberos: number): number {
+  const slots = (END_HOUR - START_HOUR) * (60 / SLOT_MIN) * activeBarberos;
+  if (slots <= 0) return 0;
+  return Math.min(100, Math.round((citasCount / slots) * 100));
+}
+
 export const initials = (name: string) =>
   name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
