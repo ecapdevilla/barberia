@@ -42,6 +42,14 @@
 - Capturas: `C:\Users\capde\AppData\Local\Temp\opencode\barberia-qa\shots\` (QA de producción) y `shots-local\` (QA de correcciones).
 - Informe original: `C:\Users\capde\AppData\Local\Temp\opencode\barberia-qa\REPORTE-QA.md`.
 
+## Tutorial en video (2026-12-19)
+- **Publicado en YouTube (no listado):** https://youtu.be/AZzxJQzMz8A — “Tutorial completo de Barbería El Corte | Manejo paso a paso del sistema”, 6:10, 1080p, voz ElevenLabs (Mateo), subtítulos y capítulos; miniatura personalizada.
+- **En la aplicación:** enlace «Tutorial en video» en el menú lateral y tarjeta «Tutorial del sistema / Ver tutorial en YouTube» en Configuración (`TUTORIAL_URL` en `web/src/lib/utils.ts`).
+- **Commit:** `0d32537`; deploy Vercel `dpl_3p4c5Q2iLmvTFjuNrrdNGEvxK3bN`; health `commit=0d32537`; `check:prod` OK; `test:e2e:prod` 9/9; enlace verificado en producción real con usuario temporal (datos eliminados).
+- **Archivos del video:** `C:\Users\capde\Downloads\Tutorial-Barberia-El-Corte\` (MP4, poster, SRT, VTT, guion).
+- **Nota Vercel:** el correo “Production deployment failed for barberia … 00e4cfa” correspondió al intento manual fallido por ejecutar `vercel deploy` desde `web/` (Root Directory `web`); se corrigió desplegando desde la raíz del repo y los deployments posteriores/activo están Ready.
+- **Rollback:** `git revert 0d32537` + push/deploy; el video en YouTube puede cambiarse a privado o eliminarse desde Studio si se requiere.
+
 ## Rollback
 - Código: `git revert <sha>` + push, o promover en Vercel el deploy anterior (`f977b2b` / deployment anterior en Vercel).
 - Datos: no hubo migraciones ni cambios permanentes; los datos QA fueron eliminados.
