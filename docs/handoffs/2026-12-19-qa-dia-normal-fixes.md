@@ -1,10 +1,11 @@
 # Handoff — QA funcional de día normal y correcciones (2026-12-19)
 
 ## Estado
-- **Producción aún NO tiene estos cambios:** el deploy queda pendiente de aprobación del usuario.
-- Repo base: `f977b2b`; cambios locales sin commit.
-- Base de datos de producción sin cambios de esquema. Datos de prueba QA eliminados (0 filas QA, usuario Auth eliminado, conteos globales restaurados).
-- `npm run verify` OK y `npm run test:e2e` OK antes de cerrar (ver evidencia abajo).
+- **Desplegado en producción:** commit `00e4cfa` (push a `main`) + deploy Vercel `dpl_EFGdrqgQH9e32w4xU2g3jBPrCygP`; health `commit=00e4cfa`; `check:prod` OK; `test:e2e:prod` 9/9.
+- Commit base previo: `f977b2b`. La migración de esquema no fue necesaria.
+- QA real aislado en producción: 9/9 OK (mostrador sin cliente, cruce bloqueado, POS, portal/API hora pasada, reserva anónima futura, atención+pago, caja $82.000 y cierre cuadrado, dashboard $82.000 / ocupación 2%).
+- Datos QA eliminados (0 filas QA, usuario Auth eliminado, conteos globales restaurados).
+- `npm run verify` OK (51 Vitest, 9 E2E, build, presupuesto).
 
 ## Hallazgos de la QA real (producción, organización temporal aislada)
 1. **Crítico:** cierre de caja fallaba siempre (`onConflict: "fecha"` vs `UNIQUE (organizacion_id, fecha)` de la migración 0013).
@@ -41,11 +42,6 @@
 - Capturas: `C:\Users\capde\AppData\Local\Temp\opencode\barberia-qa\shots\` (QA de producción) y `shots-local\` (QA de correcciones).
 - Informe original: `C:\Users\capde\AppData\Local\Temp\opencode\barberia-qa\REPORTE-QA.md`.
 
-## Pendiente / siguiente paso
-1. Aprobación del usuario para desplegar a producción (`git commit` + push o `vercel deploy --prod`).
-2. Tras desplegar: `npm run check:prod`, `npm run test:e2e:prod` y prueba real aislada de cierre de caja + horario pasado en producción; luego cleanup QA.
-3. Actualizar `docs/PLAN_FASES.md` con hash de commit/deploy cuando exista.
-
 ## Rollback
-- Código: `git revert <sha>` + push, o promover en Vercel el deploy anterior (`f977b2b` / `dpl_...` actual).
+- Código: `git revert <sha>` + push, o promover en Vercel el deploy anterior (`f977b2b` / deployment anterior en Vercel).
 - Datos: no hubo migraciones ni cambios permanentes; los datos QA fueron eliminados.
