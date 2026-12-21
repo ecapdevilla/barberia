@@ -21,6 +21,7 @@ Sistema de gestión para barberías (multi-organización): agenda, clientes, ven
 - Gastos, liquidación de barberos y reportes/análisis con exportación CSV.
 - Portal público de reservas por slug: `/reservar/[slug]`.
 - Tutorial completo en video (YouTube, no listado): https://youtu.be/AZzxJQzMz8A — disponible en el menú lateral («Tutorial en video») y en Configuración.
+- Instalable en el celular como PWA (Android Chrome: «Instalar aplicación»; iPhone Safari: Compartir → Agregar a pantalla de inicio), sin cambiar la versión web ni cerrar sesiones.
 - Multi-tenant: organizaciones, membresías, invitaciones (solo `master`) y cambio de organización activa.
 - Configuración: datos de la barbería, respaldo JSON, exportación CSV y creación de usuarios (solo `master`, requiere `SUPABASE_SERVICE_ROLE_KEY` en servidor).
 

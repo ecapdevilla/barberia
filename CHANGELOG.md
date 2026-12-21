@@ -5,6 +5,7 @@ Todos los cambios relevantes de Barbería El Corte se documentan en este archivo
 ## [Sin publicar] — 2026-12-19 · QA funcional de día normal y correcciones
 
 ### Añadido
+- **PWA instalable (sin cambios visuales):** `web/public/manifest.webmanifest`, íconos 192/512/maskable y apple-touch-icon, service worker (`web/public/sw.js`) que cachea solo recursos estáticos y ofrece `/offline.html`, registro silencioso en producción (`PwaRegister`) y CSP con `worker-src 'self'` / `manifest-src 'self'`. La sesión y los datos de Supabase no se cachean ni se cierran. En Android Chrome aparece “Instalar aplicación”; en iPhone Safari: Compartir → Agregar a pantalla de inicio.
 - **Tutorial completo en video:** `Tutorial completo de Barbería El Corte | Manejo paso a paso del sistema` (6:09, 1080p, voz ElevenLabs Mateo, subtítulos y capítulos) publicado en YouTube como **no listado**: https://youtu.be/AZzxJQzMz8A. Enlace agregado al menú lateral («Tutorial en video») y a la vista Configuración mediante `TUTORIAL_URL` (`web/src/lib/utils.ts`).
 
 ### Corregido

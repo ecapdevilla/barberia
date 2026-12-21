@@ -65,6 +65,28 @@ test.describe("Páginas públicas de Barbería El Corte", () => {
     expect(result.inlineStyleColor).not.toBe("rgb(1, 2, 3)");
   });
 
+  test("PWA: manifest, íconos y service worker disponibles", async ({ page, request }) => {
+    await page.goto("/");
+    const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+    expect(href).toBeTruthy();
+    const manifestRes = await request.get(href!);
+    expect(manifestRes.status()).toBe(200);
+    const manifest = await manifestRes.json();
+    expect(manifest.name).toMatch(/Barbería El Corte/);
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.start_url).toBe("/");
+    for (const src of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png", "/offline.html"]) {
+      const res = await request.get(src);
+      expect(res.status(), src).toBe(200);
+    }
+    const sw = await request.get("/sw.js");
+    expect(sw.status()).toBe(200);
+    expect(sw.headers()["content-type"] || "").toContain("javascript");
+    const theme = await page.locator('meta[name="theme-color"]').getAttribute("content");
+    expect(theme).toBe("#050816");
+    await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
+  });
+
   test("reserva pública: flujo completo con API simulada", async ({ page }) => {
     const future = new Date();
     future.setDate(future.getDate() + 2);
