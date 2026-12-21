@@ -1,8 +1,9 @@
 ﻿"use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ModalDialog } from "./ModalDialog";
 import type { AppState, Profile } from "@/lib/types";
+import { readAppCache, writeAppCache, clearAppCache, readSessionHint } from "@/lib/app-cache";
 import { uid, fmtDateLong, initials, todayStr, TUTORIAL_URL } from "@/lib/utils";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -15,7 +16,7 @@ import {
   getUserOrgs,
   cambiarOrgActiva,
 } from "@/lib/data";
-import { LoginScreen, LoadingScreen, ConfigScreen, NoProfileScreen, CreateOrgScreen } from "./auth-screens";
+import { LoginScreen, ConfigScreen, NoProfileScreen, CreateOrgScreen } from "./auth-screens";
 import dynamic from "next/dynamic";
 import { DashboardView } from "./views/DashboardView";
 import { AgendaView } from "./views/AgendaView";
@@ -26,7 +27,13 @@ import { VentasView } from "./views/VentasView";
 import { BarberosView } from "./views/BarberosView";
 import { CajaView } from "./views/CajaView";
 const modalLoading = () => (
-  <div className="modal-body"><p className="u1fuyaul">Cargando...</p></div>
+  <div className="modal-body" aria-hidden="true" />
+);
+const viewLoading = () => (
+  <div className="view" aria-hidden="true" />
+);
+const SilentBoot = () => (
+  <div className="screen-center u1douxru" role="main" aria-busy="true" aria-label="Cargando aplicación" />
 );
 const BarberoModal = dynamic(() => import("./modals/BarberoModal").then((m) => m.BarberoModal), { loading: modalLoading });
 const GastoModal = dynamic(() => import("./modals/GastoModal").then((m) => m.GastoModal), { loading: modalLoading });
@@ -42,21 +49,11 @@ const CitaModal = dynamic(() => import("./modals/CitaModal").then((m) => m.CitaM
 const CitaDetailModal = dynamic(() => import("./modals/CitaDetailModal").then((m) => m.CitaDetailModal), { loading: modalLoading });
 const WalkInModal = dynamic(() => import("./modals/WalkInModal").then((m) => m.WalkInModal), { loading: modalLoading });
 
-const ReportesView = dynamic(() => import("./views/ReportesView").then((m) => m.ReportesView), {
-  loading: () => <div className="view"><div className="empty"><p>Cargando reportes...</p></div></div>,
-});
-const AnalisisView = dynamic(() => import("./views/AnalisisView").then((m) => m.AnalisisView), {
-  loading: () => <div className="view"><div className="empty"><p>Cargando análisis...</p></div></div>,
-});
-const ConfiguracionView = dynamic(() => import("./views/ConfiguracionView").then((m) => m.ConfiguracionView), {
-  loading: () => <div className="view"><div className="empty"><p>Cargando configuración...</p></div></div>,
-});
-const GastosView = dynamic(() => import("./views/GastosView").then((m) => m.GastosView), {
-  loading: () => <div className="view"><div className="empty"><p>Cargando gastos...</p></div></div>,
-});
-const LiquidacionView = dynamic(() => import("./views/LiquidacionView").then((m) => m.LiquidacionView), {
-  loading: () => <div className="view"><div className="empty"><p>Cargando liquidación...</p></div></div>,
-});
+const ReportesView = dynamic(() => import("./views/ReportesView").then((m) => m.ReportesView), { loading: viewLoading });
+const AnalisisView = dynamic(() => import("./views/AnalisisView").then((m) => m.AnalisisView), { loading: viewLoading });
+const ConfiguracionView = dynamic(() => import("./views/ConfiguracionView").then((m) => m.ConfiguracionView), { loading: viewLoading });
+const GastosView = dynamic(() => import("./views/GastosView").then((m) => m.GastosView), { loading: viewLoading });
+const LiquidacionView = dynamic(() => import("./views/LiquidacionView").then((m) => m.LiquidacionView), { loading: viewLoading });
 import {
   Plus, Check, ChevronLeft, ChevronRight, Search,
   LayoutDashboard, Calendar, Users, Scissors, User, Wallet, BarChart3,
@@ -114,25 +111,63 @@ export default function AppShell() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [checkingProfile, setCheckingProfile] = useState(true);
+  const profileRef = useRef<Profile | null>(null);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
 
   useEffect(() => {
     let alive = true;
     const sb = getSupabase();
 
+    // Pintar al instante desde la caché local si la sesión guardada coincide.
+    const cached = readAppCache();
+    const hint = readSessionHint();
+    if (
+      cached &&
+      hint &&
+      cached.userId === hint.id &&
+      cached.profile.id === hint.id &&
+      cached.profile.activo &&
+      cached.profile.organizacion_id
+    ) {
+      setProfile(cached.profile);
+      setProfileError(null);
+      setCheckingProfile(false);
+      setSessionUser({ id: hint.id, email: hint.email });
+    }
+
     sb.auth.getSession().then(({ data }) => {
       if (!alive) return;
-      setSessionUser(
-        data.session
-          ? { id: data.session.user.id, email: data.session.user.email ?? undefined }
-          : null
-      );
+      const su = data.session
+        ? { id: data.session.user.id, email: data.session.user.email ?? undefined }
+        : null;
+      if (!su) {
+        clearAppCache();
+        setProfile(null);
+        setProfileError(null);
+        setCheckingProfile(false);
+      } else if (cached && cached.userId !== su.id) {
+        // Otra persona inició sesión en este navegador: nunca mostrar su caché anterior.
+        clearAppCache();
+      }
+      setSessionUser(su);
     });
 
     const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
       if (!alive) return;
-      setSessionUser(
-        session ? { id: session.user.id, email: session.user.email ?? undefined } : null
-      );
+      if (!session) {
+        clearAppCache();
+        setProfile(null);
+        setProfileError(null);
+        setCheckingProfile(false);
+        setSessionUser(null);
+      } else {
+        const currentCache = readAppCache();
+        if (currentCache && currentCache.userId !== session.user.id) clearAppCache();
+        setSessionUser({ id: session.user.id, email: session.user.email ?? undefined });
+      }
     });
 
     return () => {
@@ -143,13 +178,21 @@ export default function AppShell() {
 
   useEffect(() => {
     let alive = true;
+    // Al montar, sessionUser aún es undefined: esperar a que la pista de caché o
+    // Supabase Auth resuelvan la sesión sin borrar el perfil cacheado.
+    if (sessionUser === undefined) return;
     if (!sessionUser) {
       setProfile(null);
       setCheckingProfile(false);
       return;
     }
 
-    setCheckingProfile(true);
+    const cached = profileRef.current;
+    const hasCachedProfile = Boolean(
+      cached && cached.id === sessionUser.id && cached.activo && cached.organizacion_id
+    );
+    if (!hasCachedProfile) setCheckingProfile(true);
+
     getSupabase()
       .from("profiles")
       .select("id, nombre, rol, barbero_id, organizacion_id, activo, master")
@@ -158,12 +201,21 @@ export default function AppShell() {
       .then(({ data, error }) => {
         if (!alive) return;
         if (error) {
-          setProfileError(error.message);
-          setProfile(null);
+          // Si ya había perfil en caché, un fallo pasajero de red no borra la pantalla.
+          if (!hasCachedProfile) {
+            setProfileError(error.message);
+            setProfile(null);
+          }
         } else {
           const p = data as Profile | null;
-          setProfile(p && p.activo ? p : null);
-          setProfileError(p && !p.activo ? "Tu perfil está inactivo." : null);
+          if (p && p.activo) {
+            setProfile(p);
+            setProfileError(null);
+          } else {
+            clearAppCache();
+            setProfile(null);
+            setProfileError(p && !p.activo ? "Tu perfil está inactivo." : null);
+          }
         }
         setCheckingProfile(false);
       });
@@ -174,15 +226,16 @@ export default function AppShell() {
   }, [sessionUser]);
 
   const signOut = useCallback(async () => {
-    await getSupabase().auth.signOut();
+    clearAppCache();
     setProfile(null);
+    setProfileError(null);
     setSessionUser(null);
+    await getSupabase().auth.signOut();
   }, []);
 
   if (!isSupabaseConfigured) return <ConfigScreen />;
-  if (sessionUser === undefined) return <LoadingScreen label="Conectando con Supabase..." />;
+  if (sessionUser === undefined) return <SilentBoot />;
   if (!sessionUser) return <LoginScreen />;
-  if (checkingProfile) return <LoadingScreen label="Cargando perfil..." />;
   if (!profile && profileError) {
     return (
       <NoProfileScreen
@@ -192,8 +245,9 @@ export default function AppShell() {
       />
     );
   }
+  if (!profile || checkingProfile) return <SilentBoot />;
 
-  if (!profile || !profile.organizacion_id) {
+  if (!profile.organizacion_id) {
     return (
       <CreateOrgScreen
         onCreated={() => { window.location.reload(); }}
@@ -202,13 +256,32 @@ export default function AppShell() {
     );
   }
 
-  return <BarberiaApp profile={profile} onSignOut={signOut} />;
+  return (
+    <BarberiaApp
+      key={`${profile.id}:${profile.organizacion_id ?? ""}`}
+      profile={profile}
+      onSignOut={signOut}
+    />
+  );
 }
 
 function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () => Promise<void> }) {
-  const [state, setState] = useState<AppState>(() => emptyState(profile));
-  const [loading, setLoading] = useState(true);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [initialCache] = useState(() => {
+    const cached = readAppCache();
+    if (
+      cached &&
+      cached.userId === profile.id &&
+      cached.profile.id === profile.id &&
+      cached.orgId === profile.organizacion_id &&
+      cached.state
+    ) {
+      return cached;
+    }
+    return null;
+  });
+  const [state, setState] = useState<AppState>(() => initialCache?.state ?? emptyState(profile));
+  const [loading, setLoading] = useState(!initialCache);
+  const [hasLoaded, setHasLoaded] = useState(Boolean(initialCache));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [view, setView] = useState("dashboard");
   const [agendaDate, setAgendaDate] = useState(() => todayStr());
@@ -232,6 +305,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         setState(next);
         setLoadError(null);
         setHasLoaded(true);
+        writeAppCache(profile, next);
       } catch (e) {
         setLoadError(errMsg(e));
       } finally {
@@ -629,12 +703,7 @@ function BarberiaApp({ profile, onSignOut }: { profile: Profile; onSignOut: () =
         </header>
         <div className="content">
           {loading && !hasLoaded ? (
-            <div className="screen-center u1douxru" >
-              <div className="u3yeiz0">
-                <div className="spinner" />
-                <div className="uu747vt">Cargando datos...</div>
-              </div>
-            </div>
+            <div className="screen-center u1douxru" aria-hidden="true" />
           ) : loadError && !hasLoaded ? (
             <div className="screen-center u1douxru" >
               <div className="auth-card ueav6lj" >

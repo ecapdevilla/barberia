@@ -140,24 +140,7 @@ export default function ReservarPage() {
 
   if (loading) {
     return (
-      <div role="main" className="u1mczido">
-        <div className="u17a6gy7">
-          <div className="u1jxxgio">
-            <div aria-hidden="true" className="uyra5t5" />
-            <div aria-hidden="true" className="u1cs8w82" />
-          </div>
-          <div aria-hidden="true" className="u11yjvwm">
-            <div className="u1onjx6t" />
-            <div className="u1uv5lb8" />
-            <div className="uascpvu" />
-            <div className="u1uv5lb8" />
-            <div className="u8mt6nb" />
-            <div className="u1uv5lb8" />
-            <div className="u1b1fsm1" />
-          </div>
-          <p role="status" className="u18riq3h">Cargando...</p>
-        </div>
-      </div>
+      <div role="main" className="u1mczido" aria-busy="true" aria-label="Cargando reserva" />
     );
   }
 
