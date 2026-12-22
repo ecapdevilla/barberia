@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 Todos los cambios relevantes de Barbería El Corte se documentan en este archivo. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
@@ -107,3 +107,16 @@ Primera versión estable del sistema de gestión y portal de reservas, con el pl
 
 ## [0.1.0] — versión base inicial
 - Sistema de gestión multi-organización con Supabase Auth + RLS, agenda, clientes, servicios, productos, ventas POS, caja, gastos, barberos, liquidación, reportes, análisis, portal público `/reservar/[slug]` y 12 migraciones SQL de esquema/seguridad.
+## [Sin publicar] - 2026-12-21 - Integración WhatsApp para citas (WABridge)
+
+### Añadido
+- **Migración `0014_whatsapp_citas.sql`:** `organizaciones.whatsapp_admin_phone`, `origen='whatsapp'` en citas, tabla `whatsapp_operaciones` para idempotencia y RPCs `whatsapp_crear_cita`, `whatsapp_listar_citas`, `whatsapp_reagendar_cita`, `whatsapp_cancelar_cita` (solo `service_role`, con bloqueo por organización/fecha y validación de propiedad por teléfono).
+- **Endpoints internos** `/api/whatsapp/catalogo`, `/api/whatsapp/disponibilidad`, `/api/whatsapp/citas` (GET/POST), `/api/whatsapp/citas/reagendar` y `/api/whatsapp/citas/cancelar`, protegidos con `BARBERIA_WHATSAPP_TOKEN`.
+- **Configuración:** campo “WhatsApp del administrador” en Configuración/Editar barbería (`organizaciones.whatsapp_admin_phone`), editable por barbería.
+- **Pruebas:** `web/tests/unit/api-whatsapp.test.ts` (auth y validación); verificación real de crear/consultar/reagendar/cancelar con idempotencia en producción; datos de prueba eliminados.
+
+### Notas
+- La integración no modifica el portal público `/reservar/[slug]`; se mantiene compatible.
+- El número del administrador de la org `default` quedó en `573023233326` y se puede cambiar desde Configuración.
+- Ver handoff `docs/handoffs/2026-12-21-whatsapp-citas.md`.
+

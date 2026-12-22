@@ -18,7 +18,14 @@ export type Profile = {
   activo: boolean;
   master: boolean;
 };
-export type Organizacion = { id: string; nombre: string; slug: string };
+export type Organizacion = {
+  id: string;
+  nombre: string;
+  slug: string;
+  telefono?: string | null;
+  direccion?: string | null;
+  whatsappAdminPhone?: string | null;
+};
 export type AppState = {
   currentUser: CurrentUser;
   organizacion: Organizacion | null;

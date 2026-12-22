@@ -214,11 +214,29 @@ export async function loadAppState(profile: Profile): Promise<AppState> {
 
   const gastosData = gastos.error ? [] : (gastos.data ?? []);
 
-  const orgData = (org as { data: { id: string; nombre: string; slug: string } | null }).data;
+  const orgData = (org as {
+    data: {
+      id: string;
+      nombre: string;
+      slug: string;
+      telefono?: string | null;
+      direccion?: string | null;
+      whatsapp_admin_phone?: string | null;
+    } | null;
+  }).data;
 
   return {
     currentUser: currentUserFromProfile(profile),
-    organizacion: orgData ? { id: orgData.id, nombre: orgData.nombre, slug: orgData.slug } : null,
+    organizacion: orgData
+      ? {
+          id: orgData.id,
+          nombre: orgData.nombre,
+          slug: orgData.slug,
+          telefono: orgData.telefono ?? null,
+          direccion: orgData.direccion ?? null,
+          whatsappAdminPhone: orgData.whatsapp_admin_phone ?? null,
+        }
+      : null,
     barberos: (ensure(barberos.data, barberos.error) as BarberoRow[]).map(mapBarbero),
     servicios: (ensure(servicios.data, servicios.error) as ServicioRow[]).map(mapServicio),
     productos: (ensure(productos.data, productos.error) as ProductoRow[]).map(mapProducto),

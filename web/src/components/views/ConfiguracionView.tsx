@@ -41,8 +41,9 @@ export function ConfiguracionView(props: Props) {
         <div className="card u5a1hc4" >
           <h2 className="un0oy8r">Mi barbería</h2>
           <div className="u1dapaok">
-            <div><strong>Nombre:</strong> {state.organizacion?.nombre || "—"}</div>
-            <div><strong>Slug:</strong> {state.organizacion?.slug || "—"}</div>
+            <div><strong>Nombre:</strong> {state.organizacion?.nombre || "-"}</div>
+            <div><strong>Slug:</strong> {state.organizacion?.slug || "-"}</div>
+            <div><strong>WhatsApp del administrador:</strong> {state.organizacion?.whatsappAdminPhone || "Sin configurar"}</div>
           </div>
           <button className="btn btn-primary btn-sm" onClick={openOrgModal}><Pencil /> Editar datos</button>
         </div>

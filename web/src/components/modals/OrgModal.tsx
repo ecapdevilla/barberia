@@ -13,17 +13,28 @@ type Props = {
 
 export function OrgModal({ org, reload, closeModal, toast }: Props) {
       const [nombre, setNombre] = useState(org.nombre);
-      const [telefono, setTelefono] = useState("");
-      const [direccion, setDireccion] = useState("");
+      const [telefono, setTelefono] = useState(org.telefono ?? "");
+      const [direccion, setDireccion] = useState(org.direccion ?? "");
+      const [whatsappAdmin, setWhatsappAdmin] = useState(org.whatsappAdminPhone ?? "");
       const [saving, setSaving] = useState(false);
       const save = async () => {
         const n = nombre.trim();
         if (!n) { toast("Nombre obligatorio", "error"); return; }
+        const adminDigits = whatsappAdmin.replace(/[^\d]/g, "");
+        if (adminDigits && !/^\d{7,15}$/.test(adminDigits)) {
+          toast("WhatsApp del administrador inválido: usa solo dígitos con indicativo (ej. 573001234567)", "error");
+          return;
+        }
         setSaving(true);
         try {
           const { error } = await getSupabase()
             .from("organizaciones")
-            .update({ nombre: n, telefono: telefono.trim() || null, direccion: direccion.trim() || null })
+            .update({
+              nombre: n,
+              telefono: telefono.trim() || null,
+              direccion: direccion.trim() || null,
+              whatsapp_admin_phone: adminDigits || null,
+            })
             .eq("id", org.id);
           if (error) throw new Error(error.message);
           await reload(true);
@@ -56,6 +67,19 @@ export function OrgModal({ org, reload, closeModal, toast }: Props) {
             <div className="field">
               <label htmlFor="modal-field-26">Dirección</label>
               <input id="modal-field-26" type="text" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Calle 123 #45-67" />
+            </div>
+            <div className="field">
+              <label htmlFor="modal-field-27">WhatsApp del administrador</label>
+              <input
+                id="modal-field-27"
+                type="tel"
+                inputMode="numeric"
+                value={whatsappAdmin}
+                onChange={(e) => setWhatsappAdmin(e.target.value)}
+                placeholder="573001234567"
+                aria-describedby="modal-field-27-help"
+              />
+              <small id="modal-field-27-help">Recibirá los avisos de citas nuevas, reagendadas y canceladas por WhatsApp (solo dígitos con indicativo).</small>
             </div>
           </div>
           <div className="modal-footer">
