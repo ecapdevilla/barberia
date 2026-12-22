@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { requireBridgeAuth } from "@/lib/whatsapp-auth";
 import {
   createBarberiaAdmin,
@@ -25,6 +26,14 @@ export async function GET(req: NextRequest) {
   const telefono = normalizeDigits(req.nextUrl.searchParams.get("telefono"));
   if (!slug) return validationError("Slug requerido.");
   if (telefono.length < 7 || telefono.length > 15) return validationError("Teléfono inválido.");
+
+  const limit = await checkRateLimit(`wa:listar:${telefono}`, { limit: 40, windowSec: 60 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { ok: false, code: "RATE_LIMITED", error: "Demasiadas consultas. Intenta de nuevo en unos minutos." },
+      { status: 429, headers: limit.retryAfterSec ? { "Retry-After": String(limit.retryAfterSec) } : undefined }
+    );
+  }
 
   const admin = createBarberiaAdmin();
   if (!admin) return jsonError(503, "NO_CONFIG", "Servicio no disponible.");
@@ -67,6 +76,14 @@ export async function POST(req: NextRequest) {
   if (barberoId !== null && !isValidUuid(barberoId)) return validationError("Barbero inválido.");
   if (!isValidDate(fecha)) return validationError("Fecha inválida.");
   if (!isValidTime(hora)) return validationError("Hora inválida.");
+
+  const limit = await checkRateLimit(`wa:crear:${telefono}`, { limit: 10, windowSec: 600 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { ok: false, code: "RATE_LIMITED", error: "Demasiadas solicitudes. Intenta de nuevo en unos minutos." },
+      { status: 429, headers: limit.retryAfterSec ? { "Retry-After": String(limit.retryAfterSec) } : undefined }
+    );
+  }
 
   const admin = createBarberiaAdmin();
   if (!admin) return jsonError(503, "NO_CONFIG", "Servicio no disponible.");

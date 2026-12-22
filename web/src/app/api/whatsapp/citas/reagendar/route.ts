@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { requireBridgeAuth } from "@/lib/whatsapp-auth";
 import {
   createBarberiaAdmin,
@@ -46,6 +47,14 @@ export async function POST(req: NextRequest) {
   if (barberoId !== null && !isValidUuid(barberoId)) return validationError("Barbero inválido.");
   if (!isValidDate(fecha)) return validationError("Fecha inválida.");
   if (!isValidTime(hora)) return validationError("Hora inválida.");
+
+  const limit = await checkRateLimit(`wa:reagendar:${telefono}`, { limit: 15, windowSec: 600 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { ok: false, code: "RATE_LIMITED", error: "Demasiadas solicitudes. Intenta de nuevo en unos minutos." },
+      { status: 429, headers: limit.retryAfterSec ? { "Retry-After": String(limit.retryAfterSec) } : undefined }
+    );
+  }
 
   const admin = createBarberiaAdmin();
   if (!admin) return jsonError(503, "NO_CONFIG", "Servicio no disponible.");
